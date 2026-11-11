@@ -10,7 +10,7 @@
 - Same-server production serving, docs/setup/controls/licenses and friend-agent handoff.
 - “Continue” entry point through workspace and repository AGENTS.md → RESUME.md → this matrix → docs/requirements.md. No reconstruction from chat required.
 
-## Completed checkpoint 2
+## Completed checkpoint 2 — signed8e7f4d2, uploaded to private feature branch
 - Rhythm Plus core now playable:4 lanes, D/F/J/K/touch, taps/holds/releases, calibration, score/combo/accuracy/results/bests, recording/editor/import/export and local saved charts. Full V2 parity remains open.
 - Eight selected authorized recordings copied and transcoded to160kbps MP3 (41.9MiB), with SHA256 manifest and editable automatic draft charts. Umbrel originals unchanged; no Umbrel SSH used.
 - Radio now loads copied Club library through backend routes. Actual Safari music playback and return from Rhythm Plus restored Dancing Queen at6.5s, same queue, paused.
@@ -61,4 +61,4 @@
 Owner confirmed permission for the whole library, then clarified only some songs are needed. Eight selected copies are now bundled (ABBA, Eminem, Queen×2, Nirvana, Linkin Park, Michael Jackson, Coldplay). No need to re-ask. Copies stay in private-media outside client/public and are served through the protected Node app, not public GitHub raw/Pages URLs. Mixed recordings are not isolated stems; Layered/Bandle still needs stems/rule research. Private repository upload authorized on codex/game-club-expansion; do not deploy or merge main. Anonymous GitHub API404 plus successful SSH/private repository baseline rechecked before upload.
 
 ## Collaboration
-Friend has a more available/higher-usage agent, especially useful for external tasks. Suggested handoffs and module boundaries in docs/AGENT_HANDOFF.md; no messages/assignments sent. Origin/main rechecked2026-11-10 and still59c2286. Feature branch isolated; check RESUME.md and remote Git state for upload checkpoint. No deployment.
+Friend has a more available/higher-usage agent, especially useful for external tasks. Suggested handoffs and module boundaries in docs/AGENT_HANDOFF.md; no messages/assignments sent. Origin/main rechecked2026-11-10 and still59c2286. Signed feature commits a2b5ce5 and8e7f4d2 uploaded to origin/codex/game-club-expansion; remote SHA matched8e7f4d25cbd07c9e65ea8507608aa07e6180a5b3. No main merge or deployment.

@@ -1,12 +1,12 @@
 # Resume checkpoint — 2026-11-10
 
-**Stage1 signed commit a2b5ce5. Stage2 Rhythm Plus, copied starter audio and private access implemented and verified. This checkpoint is being committed for the authorized private feature-branch upload; inspect Git log/remote for the exact result. Full requested scope remains open.**
+**Stage1 a2b5ce5 and stage2 8e7f4d2 are signed and uploaded to private origin/codex/game-club-expansion. Remote SHA matched local 8e7f4d25cbd07c9e65ea8507608aa07e6180a5b3 after push. This documentation checkpoint follows them. Full requested scope remains open; next implementation is Songless solo/multiplayer.**
 
 When the owner says **continue**, read this file, IMPLEMENTATION_PROGRESS.md, docs/requirements.md and docs/AGENT_HANDOFF.md, then current source/Git state. Do the next concrete stage; do not repeat resolved questions. Update this file as work changes. The owner explicitly expects credit-limited sessions.
 
 ## Live checkout / Git
 `/Users/sgranados/Documents/ChatGPT/Vibe Coding in a Google Doc/Game-Website-main`
-Remote `git@github.com:Asumdoud/Game-Website.git`; SSH works. GitHub MCP can't access private repo; gh unauthenticated, neither blocks Git. Branch `codex/game-club-expansion`, base/main59c22865766473e883dc2da13f451d9a05b6b7d5, remote rechecked and unchanged. No push/deployment yet. Check git log/status for checkpoint commit and current stage2 edits.
+Remote `git@github.com:Asumdoud/Game-Website.git`; SSH works. GitHub MCP can't access private repo; gh unauthenticated, neither blocks Git. Branch `codex/game-club-expansion`, base/main59c22865766473e883dc2da13f451d9a05b6b7d5, remote rechecked and unchanged. Private feature branch uploaded successfully. No main merge or site deployment. Check git log/status for the latest documentation checkpoint and any concurrent edits.
 
 Parent folder has the original ZIP and baseline backup, not current source. Parent AGENTS.md points to this checkout.
 
@@ -46,7 +46,7 @@ Eight selected recordings have been copied via MCP to /Home/Downloads/Game-Websi
 
 scripts/import-starter-audio.py accepts --source-dir for a directory of verified copies. scripts/build-starter-charts.py creates editable onset-detected beginner drafts; eight generated charts validate but are not expert-reviewed. Mixed recordings are not Bandle stems; none isolated yet.
 
-Server/library.js serves metadata/charts and byte-range audio through /api/library routes. The universal radio now uses Club library (copies), not live Jellyfin. Audio remains outside client/public. createAccessGate protects production HTTP app/media and Socket.IO; npm start sets production mode and requires CLUB_PASSWORD>=12 chars. Cookie sessions are HttpOnly/SameSite and Secure in production. No password generated/committed; configure privately when hosting. Still no deployment. Stage2 changes/copies have **not been committed or pushed yet**; test then sign checkpoint and push the private feature branch as now requested.
+Server/library.js serves metadata/charts and byte-range audio through /api/library routes. The universal radio now uses Club library (copies), not live Jellyfin. Audio remains outside client/public. createAccessGate protects production HTTP app/media and Socket.IO; npm start sets production mode and requires CLUB_PASSWORD>=12 chars. Cookie sessions are HttpOnly/SameSite and Secure in production. No password generated/committed; configure privately when hosting. Still no deployment. Stage2 changes/copies are in signed commit **8e7f4d2**, pushed successfully to **origin/codex/game-club-expansion**. Git remote SHA was independently checked and matched. No main merge/deployment.
 
 Optional prior Jellyfin proxy remains available in server/media.js, not the default player source. No live API key acquired or committed. Original live location: /External/WDPASSPORT/Media/Music under Jellyfin Downloads mount /downloads/Music. App ready12.4 http://umbrel.local:8096. No separate stems found.
 

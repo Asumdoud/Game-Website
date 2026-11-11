@@ -22,7 +22,7 @@ These are **suggested handoff tasks**, not assignments that have been sent:
 - Every new game uses the shared Afterhours theme. Audio-clue/rhythm games declare `audioFocus: 'exclusive'` and a canonical id; `useGameAudioFocus` hides/pauses the persistent player. No background music during Songless, Bandle/Layered, Rhythm Plus, or equivalent games.
 
 ## Updated concrete stage2 status
-- Stage1 signed commit: a2b5ce5. Stage2 adds Rhythm Plus and eight copied recordings/draft charts. The owner explicitly authorized copying a small fun selection to the private GitHub repo; no need to transfer the whole library. Whole-library permission question was answered then narrowed in quantity.
+- Stage1 signed commit: a2b5ce5. Stage2 signed commit8e7f4d2 is pushed to private origin/codex/game-club-expansion and adds Rhythm Plus and eight copied recordings/draft charts. The owner explicitly authorized copying a small fun selection to the private GitHub repo; no need to transfer the whole library. Whole-library permission question was answered then narrowed in quantity.
 - Production shared-password gate protects HTTP app/media and Socket.IO; npm start requires CLUB_PASSWORD. Local dev stays loopback. Hosting remains undone; private HTTPS service configuration is a useful external task.
 - Media now lives in private-media/ and player uses /api/library. Keep originals/staging recoverable; no deletions. Avoid public raw/Pages media URLs. Exact GitHub push state is recorded in RESUME.md; inspect it rather than assuming.
 - High-value follow-up: manually refine automatic song charts, add permitted stems for Layered/Bandle, implement remaining Play Daily games and full reference-specific modes.
