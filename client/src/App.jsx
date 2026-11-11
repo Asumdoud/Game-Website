@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { io } from 'socket.io-client'
 
 const serverUrl = import.meta.env.VITE_SERVER_URL || 'http://localhost:3001'
-const names = { cards: 'Wild Cards', strategy: 'Frontier' }
+const openFrontUrl = import.meta.env.VITE_OPENFRONT_URL || 'https://openfront.io'
+const names = { cards: 'Wild Cards' }
 const words = ['APPLE', 'BEACH', 'BRAVE', 'CLOUD', 'DREAM', 'FLAME', 'GRAPE', 'HOUSE', 'LIGHT', 'MOUSE', 'OCEAN', 'PLANT', 'RIVER', 'SMILE', 'STONE', 'TIGER', 'TRAIN', 'WATER', 'WORLD', 'ZEBRA']
 
 function DailyPuzzle({ onBack }) {
@@ -73,8 +74,6 @@ function App() {
   const [page, setPage] = useState('hub')
   const [error, setError] = useState('')
   const [connected, setConnected] = useState(false)
-  const [selected, setSelected] = useState(null)
-  const [troops, setTroops] = useState(1)
   const socketRef = useRef(null)
 
   function socket() {
@@ -130,7 +129,6 @@ function App() {
     socketRef.current = null
     setRoom(null)
     setPage('hub')
-    setSelected(null)
     setError('')
   }
   const playerName = id => room?.players.find(player => player.id === id)?.name || 'Unknown'
@@ -142,7 +140,7 @@ function App() {
       {error && <div className="error" role="alert">{error}<button onClick={() => setError('')} aria-label="Dismiss error">×</button></div>}
       {page === 'puzzle' ? <DailyPuzzle onBack={() => setPage('hub')} /> : room && page === 'room' ? <>
         <div className="room-heading">
-          <div><button className="text-button" onClick={leave}>← Leave room</button><div className="eyebrow">{room.type === 'cards' ? 'MULTIPLAYER · PARTY' : 'MULTIPLAYER · STRATEGY'}</div><h1>{names[room.type]}</h1><p>{connected ? 'Your room is ready for friends.' : 'Connection lost. Reconnecting…'}</p></div>
+          <div><button className="text-button" onClick={leave}>← Leave room</button><div className="eyebrow">MULTIPLAYER · PARTY</div><h1>{names[room.type]}</h1><p>{connected ? 'Your room is ready for friends.' : 'Connection lost. Reconnecting…'}</p></div>
           <div className="room-code"><span>ROOM CODE</span><strong>{room.code}</strong><small>Share this code with friends</small></div>
         </div>
         <div className="room-layout">
@@ -155,30 +153,16 @@ function App() {
               </div>}
               <button className="primary wide" disabled={!host || !connected} onClick={() => action({ type: 'start' })}>{host ? 'Start game →' : 'Waiting for the host'}</button>
               <p className="hint">{room.type === 'cards' ? 'Requires at least 3 players.' : 'Requires at least 2 players.'}</p>
-            </> : room.type === 'cards' ? <>
+            </> : <>
               <div className="section-title"><div><div className="eyebrow">CARD CZAR · {playerName(room.game.czarId).toUpperCase()}</div><h2>{room.phase === 'result' ? 'Round complete' : room.phase === 'judge' ? 'Time to judge' : 'Make it memorable.'}</h2></div><span className="pill">{room.game.submittedCount} / {room.players.length - 1} SUBMITTED</span></div>
               <div className="prompt-card"><span>THE PROMPT ✳</span><strong>{room.game.prompt}</strong></div>
               {room.phase === 'submit' && (room.me === room.game.czarId ? <p className="notice">You’re the Card Czar. Wait for everyone to submit.</p> : room.game.submitted ? <p className="notice">Your card is in. Waiting for the others…</p> : <><h3>Pick a card from your hand</h3><div className="cards-grid">{room.game.hand.map(card => <button className="answer-card" key={card.id} onClick={() => action({ type: 'submit', cardId: card.id })}>{card.text}<span>✳</span></button>)}</div></>)}
               {room.phase === 'judge' && <><h3>{room.me === room.game.czarId ? 'Choose your favorite' : 'The Card Czar is choosing…'}</h3><div className="cards-grid">{room.game.submissions.map(card => <button className="answer-card" key={card.id} disabled={room.me !== room.game.czarId} onClick={() => action({ type: 'judge', submissionId: card.id })}>{card.text}<span>✳</span></button>)}</div></>}
               {room.phase === 'result' && <><p className="notice">{room.game.winner ? `${playerName(room.game.winner.playerId)} wins with “${room.game.winner.text}”` : 'The winning player left the room.'}</p>{host && <button className="primary" onClick={() => action({ type: 'next' })}>Next round →</button>}</>}
-            </> : <>
-              <div className="section-title"><div><div className="eyebrow">LIVE STRATEGY</div><h2>{room.phase === 'finished' ? `${playerName(room.game.winner)} wins!` : 'Claim the frontier.'}</h2></div><span className="pill">1 SECOND TICKS</span></div>
-              <p>Select one of your territories, choose an adjacent tile, and send troops. Territories generate one troop per second, up to 100. Defeat every other player to win.</p>
-              <div className="territory-grid">{room.game.territories.map(tile => {
-                const owner = room.players.find(player => player.id === tile.owner)
-                return <button key={tile.id} className={`territory ${selected === tile.id ? 'selected' : ''}`} style={{ '--territory-color': owner?.color || '#64748b' }} disabled={room.phase !== 'playing'} onClick={() => {
-                  if (selected === null) { if (tile.owner === room.me) setSelected(tile.id); return }
-                  if (selected === tile.id) { setSelected(null); return }
-                  action({ type: 'move', from: selected, to: tile.id, troops: Number(troops) })
-                  setSelected(null)
-                }} aria-label={`Territory ${tile.id + 1}, ${owner?.name || 'neutral'}, ${tile.troops} troops`}><strong>{tile.troops}</strong><small>{owner?.name || 'Neutral'}</small></button>
-              })}</div>
-              <label className="troop-control">Troops to send <input type="number" min="1" max="99" value={troops} onChange={event => setTroops(event.target.value)} /></label>
-              <p className="hint">{selected === null ? 'Select your territory to begin.' : 'Now select an adjacent destination.'}</p>
             </>}
-            {host && room.phase !== 'lobby' && <button className="text-button return-lobby" onClick={() => { action({ type: 'lobby' }); setSelected(null) }}>End game and return to lobby</button>}
+            {host && room.phase !== 'lobby' && <button className="text-button return-lobby" onClick={() => action({ type: 'lobby' })}>End game and return to lobby</button>}
           </section>
-          <aside className="panel players-panel"><div className="eyebrow">THE CREW</div><h2>Players <span>{room.players.length}</span></h2><div className="players">{room.players.map(player => <div className="player" key={player.id}><div className="avatar" style={{ background: player.color }}>{player.name[0].toUpperCase()}</div><div className="player-info"><strong>{player.name} {player.id === room.me && '(you)'}</strong><small>{player.id === room.hostId ? 'Host · ' : ''}{player.connected ? 'Connected' : 'Reconnecting…'}</small></div>{room.type === 'cards' && <b>{player.score}</b>}</div>)}</div><div className="aside-note">Good games are better together. Invite up to 10 players.</div></aside>
+          <aside className="panel players-panel"><div className="eyebrow">THE CREW</div><h2>Players <span>{room.players.length}</span></h2><div className="players">{room.players.map(player => <div className="player" key={player.id}><div className="avatar" style={{ background: player.color }}>{player.name[0].toUpperCase()}</div><div className="player-info"><strong>{player.name} {player.id === room.me && '(you)'}</strong><small>{player.id === room.hostId ? 'Host · ' : ''}{player.connected ? 'Connected' : 'Reconnecting…'}</small></div><b>{player.score}</b></div>)}</div><div className="aside-note">Good games are better together. Invite up to 10 players.</div></aside>
         </div>
       </> : <>
         <section className="hero"><div><div className="eyebrow"><span className="status-dot" /> YOUR PRIVATE GAME NIGHT</div><h1>Good times.<br /><span>Great company.</span></h1><p>A little corner of the internet for big laughs, friendly rivalries, and one more round.</p><div className="hero-tags"><span>✳ &nbsp; PLAY TOGETHER</span><span>◷ &nbsp; STAY A WHILE</span></div></div><div className="hero-art" aria-hidden="true"><div className="art-card art-one">✳<small>GOOD<br />TIMES</small></div><div className="art-card art-two">☺<small>GAME<br />NIGHT</small></div><div className="art-spark">✦</div></div></section>
@@ -186,7 +170,7 @@ function App() {
         <section className="catalog"><div className="catalog-head"><div><div className="eyebrow">PICK YOUR PLAY</div><h2>The game shelf<span>.</span></h2></div><p>Something for every kind of night.</p></div>
           <div className="category"><span>MULTIPLAYER</span><small>BETTER TOGETHER</small></div>
           <div className="game-grid"><article className="game-card purple"><div className="game-icon">✳</div><span className="game-label">PARTY GAME · 3–10 PLAYERS</span><h3>Wild Cards</h3><p>Ridiculous prompts, unexpected answers, and a judge with questionable taste.</p><button onClick={() => enter('create', { type: 'cards' })}>Create room <span>↗</span></button></article>
-            <article className="game-card blue"><div className="game-icon">⚑</div><span className="game-label">STRATEGY · 2–10 PLAYERS</span><h3>Frontier</h3><p>Build your forces, expand your territory, and outplay your friends.</p><button onClick={() => enter('create', { type: 'strategy' })}>Create room <span>↗</span></button></article></div>
+            <article className="game-card blue"><div className="game-icon">⚑</div><span className="game-label">OPENFRONT FORK · REAL-TIME STRATEGY</span><h3>Frontier</h3><p>Expand across the map, build your nation, and outplay your rivals. Forked from OpenFrontIO.</p><a className="game-link" href={openFrontUrl} target="_blank" rel="noopener noreferrer">Play OpenFront <span>↗</span></a></article></div>
           <div className="category"><span>SOLO PLAY</span><small>A LITTLE ME TIME</small></div>
           <div className="game-grid"><article className="game-card orange"><div className="game-icon">▦</div><span className="game-label">DAILY PUZZLE · SINGLE PLAYER</span><h3>Daily Five</h3><p>One word, six guesses. A fresh little challenge every day.</p><button onClick={() => { setError(''); setPage('puzzle') }}>Play today’s puzzle <span>↗</span></button></article><article className="coming-card"><div>✦</div><h3>More good things ahead.</h3><p>This shelf has room to grow. Stay tuned for more games.</p></article></div>
         </section>

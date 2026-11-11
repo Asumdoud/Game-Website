@@ -5,17 +5,17 @@ A lightweight game night hub for up to 10 friends per room. The React/Vite clien
 ## Games
 
 - **Wild Cards** is a party-card game for 3–10 players. The host chooses packs in the lobby; players submit answers, a rotating Card Czar picks a winner, and the server tracks scores. The host advances each round.
-- **Frontier** is a small real-time territory game for 2–10 players. Select your territory, set a troop count, then select an adjacent territory to move or attack. Each owned territory gains one troop per second, up to 100. An attack must exceed the defending troops to capture a territory; the last remaining owner wins.
+- **Frontier** launches a separately hosted fork of [OpenFrontIO](https://github.com/openfrontio/OpenFrontIO), a real-time territory strategy game. The forked source is in `openfront/`; it retains OpenFront attribution and licenses and includes the World 4000, Europe, and North America maps.
 - **Daily Five** is a browser-only daily word puzzle. Guesses are stored locally and the puzzle changes at midnight UTC. It does not need a server or socket connection.
 
 The included Core and Arcade cards are **original sample content**, not Cards Against Humanity's core game or expansion packs. Cards Against Humanity and its expansions are not included; check the rights and license for any third-party cards before adding or distributing them. To add your own packs, edit `server/cards.js` using the existing `name`, `prompts`, and `answers` format.
 
-Frontier is an independent, deliberately simplified game inspired by territory-control games; it is **not a port or adaptation of OpenFront** and does not include its code or assets. The official open-source OpenFront project is [openfrontio/OpenFrontIO](https://github.com/openfrontio/OpenFrontIO). Its code and assets have their own licenses and restrictions; consult that repository before using them.
+The `openfront/` application is forked from OpenFrontIO at commit `5bc2925873d94b12484cf7b6e8d2b4f8b4fe237b`. Its code is licensed under AGPL-3.0; the included open assets are CC BY-SA 4.0. OpenFront copyright notices are retained in the game UI. Restricted `proprietary/` assets are not included. The game footer provides a downloadable source archive at `/openfront-source.tar.gz` for network users; keep this link and archive available when deploying the fork.
 
 ## Run locally
 
-1. Install Node.js 20.19+ or 22.12+ (a current Node 22 or 24 LTS release is recommended) and npm.
-2. From the repository root, install all workspace dependencies:
+1. Install Node.js 20.19+ or 22.12+ and npm for the game hub.
+2. From the repository root, install the hub dependencies:
 
    ```sh
    npm ci
@@ -47,7 +47,29 @@ PORT=3001 CLIENT_ORIGIN=http://localhost:5173 npm run dev:server
 VITE_SERVER_URL=http://localhost:3001 npm run dev:client
 ```
 
+The Frontier card defaults to the official `https://openfront.io`. Set `VITE_OPENFRONT_URL` when starting or building the hub to use your own fork instead:
+
+```sh
+VITE_OPENFRONT_URL=https://your-openfront.example.com npm run dev:client
+```
+
 Run `npm test` for the server integration test, `npm run lint` for the client lint check, and `npm run build` for a production client build.
+
+## Run the OpenFront fork
+
+The fork runs its own client and multiplayer server; it does not use this site's Socket.IO room server or root dependencies. It requires Node.js 24.15+ and npm 12.1+. From the repository root, install its dependencies and start it:
+
+```sh
+cd openfront
+npm run inst
+npm run dev
+```
+
+Open the fork at `http://localhost:9000`. To link the hub's Frontier card to this local fork, start the hub client with `VITE_OPENFRONT_URL=http://localhost:9000 npm run dev:client` from the repository root.
+
+For production, build from `openfront/` with `npm run build-prod` and deploy using its included `Dockerfile`. Configure the OpenFront server environment as described in `openfront/OPENFRONT-README.md` and `openfront/example.env`, then set the hub's `VITE_OPENFRONT_URL` to the deployed fork's origin. The fork's development and production builds generate the AGPL source archive linked in its footer; keep that download available when deploying.
+
+The fork's map catalog is intentionally reduced to World 4000, Europe, and North America to keep this repository practical to clone. The source archive is generated during OpenFront builds and served from the game footer so users of a network deployment can obtain the corresponding source even though this repository is private.
 
 ## Deploy separately
 

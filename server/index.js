@@ -81,7 +81,6 @@ function snapshot(room, player) {
       winner: game.winner,
     }
   }
-  if (room.type === 'strategy' && room.game) state.game = room.game
   return state
 }
 
@@ -113,25 +112,7 @@ function removePlayer(room, player) {
       checkSubmissions(room)
     }
   }
-  if (room.type === 'strategy' && room.game) {
-    for (const territory of room.game.territories) {
-      if (territory.owner === player.id) {
-        territory.owner = null
-        territory.troops = 5
-      }
-    }
-    checkStrategyWinner(room)
-  }
   broadcast(room)
-}
-
-function checkStrategyWinner(room) {
-  if (room.phase !== 'playing') return
-  const owners = new Set(room.game.territories.map(t => t.owner).filter(Boolean))
-  if (owners.size === 1) {
-    room.game.winner = [...owners][0]
-    room.phase = 'finished'
-  }
 }
 
 function join(socket, room, player) {
@@ -157,7 +138,7 @@ io.on('connection', socket => {
   socket.on('create', (data, callback) => {
     if (playerFor(socket).player) return respond(callback, { error: 'Leave your current room first.' })
     const name = typeof data?.name === 'string' ? data.name.trim().slice(0, 20) : ''
-    if (!name || !['cards', 'strategy'].includes(data?.type)) return respond(callback, { error: 'Choose a game and enter a nickname.' })
+    if (!name || data?.type !== 'cards') return respond(callback, { error: 'Choose a game and enter a nickname.' })
     const room = { code: code(), type: data.type, phase: 'lobby', players: [], enabled: ['core'], game: null }
     const player = { id: randomUUID(), token: randomBytes(24).toString('hex'), name, score: 0, hand: [], color: colors[0] }
     room.hostId = player.id
@@ -207,12 +188,6 @@ io.on('connection', socket => {
         room.players.forEach(p => { p.score = 0; p.hand = [] })
         room.game = { czarIndex: 0 }
         startRound(room)
-      } else {
-        if (room.players.length < 2) return fail('At least 2 players are needed.')
-        room.game = { territories: Array.from({ length: 20 }, (_, id) => ({
-          id, owner: room.players[id]?.id || null, troops: id < room.players.length ? 20 : 5,
-        })), winner: null }
-        room.phase = 'playing'
       }
     } else if (data.type === 'submit' && room.type === 'cards' && room.phase === 'submit' && player.id !== room.game.czarId) {
       if (room.game.submissions.some(s => s.playerId === player.id)) return fail('You already submitted.')
@@ -232,17 +207,6 @@ io.on('connection', socket => {
     } else if (data.type === 'next' && room.type === 'cards' && room.phase === 'result' && room.hostId === player.id) {
       room.game.czarIndex = (room.game.czarIndex + 1) % room.players.length
       startRound(room)
-    } else if (data.type === 'move' && room.type === 'strategy' && room.phase === 'playing') {
-      const from = room.game.territories.find(t => t.id === data.from)
-      const to = room.game.territories.find(t => t.id === data.to)
-      if (!from || !to || from.owner !== player.id || !Number.isInteger(data.troops) || data.troops < 1 || data.troops >= from.troops) return fail('Invalid troop movement.')
-      const adjacent = (Math.abs(from.id - to.id) === 1 && Math.floor(from.id / 5) === Math.floor(to.id / 5)) || Math.abs(from.id - to.id) === 5
-      if (!adjacent) return fail('Choose an adjacent territory.')
-      from.troops -= data.troops
-      if (to.owner === player.id) to.troops += data.troops
-      else if (data.troops > to.troops) { to.owner = player.id; to.troops = data.troops - to.troops }
-      else to.troops -= data.troops
-      checkStrategyWinner(room)
     } else if (data.type === 'lobby' && room.hostId === player.id && room.phase !== 'lobby') {
       room.phase = 'lobby'
       room.game = null
@@ -259,17 +223,6 @@ io.on('connection', socket => {
     broadcast(room)
   })
 })
-
-const tick = setInterval(() => {
-  for (const room of rooms.values()) {
-    if (room.type !== 'strategy' || room.phase !== 'playing') continue
-    for (const territory of room.game.territories) {
-      if (territory.owner) territory.troops = Math.min(territory.troops + 1, 100)
-    }
-    broadcast(room)
-  }
-}, 1000)
-tick.unref()
 
 const port = Number(process.env.PORT) || 3001
 http.listen(port, () => console.log(`Game server listening on ${port}`))
