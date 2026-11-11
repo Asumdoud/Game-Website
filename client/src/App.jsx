@@ -4,6 +4,7 @@ import { multiplayer, solo, roomTypes } from '../../shared/catalog.mjs'
 import { ClubControls } from './club/ClubContext'
 import { useGameAudioFocus } from './club/club-state'
 import DrawingGame from './games/DrawingGame'
+import RhythmPlus from './games/RhythmPlus'
 import { Snake, Minesweeper } from './games/SoloClassics'
 
 const serverUrl =
@@ -331,12 +332,14 @@ function App() {
             </button>
           </div>
         )}
-        {['snake', 'mines', 'adarkroom'].includes(page) ? (
+        {['snake', 'mines', 'adarkroom', 'rhythm-plus'].includes(page) ? (
           <section className={`panel solo-panel ${page === 'adarkroom' ? 'full-game' : ''}`}>
             <button className="text-button" onClick={() => setPage('hub')}>
               ← Back to hub
             </button>
-            {page === 'snake' ? (
+            {page === 'rhythm-plus' ? (
+              <RhythmPlus />
+            ) : page === 'snake' ? (
               <Snake />
             ) : page === 'mines' ? (
               <Minesweeper />

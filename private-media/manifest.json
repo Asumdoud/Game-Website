@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "tracks": [
+    {
+      "id": "abba-dancing-queen",
+      "name": "Dancing Queen",
+      "artist": "ABBA",
+      "file": "abba-dancing-queen.mp3",
+      "duration": 230.421769,
+      "bytes": 4609611,
+      "sha256": "830990f10ddc239ce9bf5c7e33e6147ad0e157c5dc9034c6018d32fe75156dfa",
+      "chartStatus": "automatic-draft"
+    },
+    {
+      "id": "eminem-lose-yourself",
+      "name": "Lose Yourself",
+      "artist": "Eminem",
+      "file": "eminem-lose-yourself.mp3",
+      "duration": 320.293333,
+      "bytes": 6407084,
+      "sha256": "1c2f150d036b457f2479fe974071b9cec1975e8c0ea427a578d1850014cb2e63",
+      "chartStatus": "automatic-draft"
+    },
+    {
+      "id": "queen-bohemian-rhapsody",
+      "name": "Bohemian Rhapsody",
+      "artist": "Queen",
+      "file": "queen-bohemian-rhapsody.mp3",
+      "duration": 354.3335,
+      "bytes": 7087724,
+      "sha256": "6f2760c209ea691dbcc4f02f4542ab1c57cc64c33d8bba255c4174ca0862c3a8",
+      "chartStatus": "automatic-draft"
+    },
+    {
+      "id": "queen-dont-stop-me-now",
+      "name": "Don't Stop Me Now",
+      "artist": "Queen",
+      "file": "queen-dont-stop-me-now.mp3",
+      "duration": 209.4135,
+      "bytes": 4189484,
+      "sha256": "013d21fe1b8e9ece17d6a4d7088ea81fe9a32e86458d85f4b90a91e3bbec6188",
+      "chartStatus": "automatic-draft"
+    },
+    {
+      "id": "nirvana-smells-like-teen-spirit",
+      "name": "Smells Like Teen Spirit",
+      "artist": "Nirvana",
+      "file": "nirvana-smells-like-teen-spirit.mp3",
+      "duration": 301.92,
+      "bytes": 6039404,
+      "sha256": "3aa4add355c26efb0391cac236f84d76ea9c14f43cfa0adb3e23e216f8dfe389",
+      "chartStatus": "automatic-draft"
+    },
+    {
+      "id": "linkin-park-in-the-end",
+      "name": "In the End",
+      "artist": "Linkin Park",
+      "file": "linkin-park-in-the-end.mp3",
+      "duration": 216.8,
+      "bytes": 4337324,
+      "sha256": "2f7dc3c091070255d211ec353c0839d95edcb6762c35278022d653b35bed862b",
+      "chartStatus": "automatic-draft"
+    },
+    {
+      "id": "michael-jackson-billie-jean",
+      "name": "Billie Jean",
+      "artist": "Michael Jackson",
+      "file": "michael-jackson-billie-jean.mp3",
+      "duration": 294.2335,
+      "bytes": 5885804,
+      "sha256": "b2c8d13266933a6da7a362dc78d226dbe390ef308c6f3be675666f4e942b3387",
+      "chartStatus": "automatic-draft"
+    },
+    {
+      "id": "coldplay-yellow",
+      "name": "Yellow",
+      "artist": "Coldplay",
+      "file": "coldplay-yellow.mp3",
+      "duration": 266.7735,
+      "bytes": 5336684,
+      "sha256": "df3416af337eb6fdb8e14eb764ce754563141bd464fa439177c97388199a2029",
+      "chartStatus": "automatic-draft"
+    }
+  ]
+}

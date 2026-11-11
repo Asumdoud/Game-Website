@@ -43,6 +43,15 @@ export const multiplayer = [
 ]
 export const solo = [
   {
+    id: 'rhythm-plus',
+    name: 'Rhythm Plus',
+    category: 'Rhythm',
+    icon: '♫',
+    audioFocus: 'exclusive',
+    description:
+      'Four lanes, your favorite songs. Play tap-and-hold charts, or record and share your own.',
+  },
+  {
     id: 'puzzle',
     name: 'Daily Five',
     category: 'Daily',

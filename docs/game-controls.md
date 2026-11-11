@@ -26,3 +26,15 @@ Songless, Songless Multiplayer, Bandle/Layered and Rhythm Plus reserve audio: th
 Optional Jellyfin library uses backend-only JELLYFIN_URL and JELLYFIN_API_KEY. Client receives sanitized metadata and streams through the backend. No key is sent to the browser. Without configuration, local files still work. Live authenticated Jellyfin playback not yet verified. The music library is never modified by this app.
 
 `client/qa/audio-focus.html` is a developer-only Vite fixture for testing the real player against audio-policy switches; it is not a game implementation and isn't linked/built into the production hub.
+
+# Rhythm Plus checkpoint
+
+Choose original practice audio, one of the eight copied club recordings, or a local file with its matching chart. D/F/J/K or the four touch pads activate lanes. Press as a note head reaches the white line; for holds, keep the lane down and release at the tail. Space pauses; leaving focus pauses. Restart resets the run. Audio offset is ±300ms; approach speed and upscroll change note presentation.
+
+Current original scoring: Perfect≤45ms=1000; Great≤90ms=700; Good≤135ms=400; otherwise miss. Hold head and release are separate judgments. Wrong extra presses break combo and count against accuracy. Results show score, best combo, accuracy, counts and mean timing; a chart-specific best is stored locally. These windows/score are explicitly documented implementation choices, not verified exact upstream V2 scoring parity.
+
+Record new chart starts the selected audio from zero. Each key press/release records a tap or hold (longer than180ms). Stop saves the notes; editor can change title, add/remove timed notes and export JSON. Import validates time/lane/hold ranges and prevents overlapping notes on one lane. Club/local-recording charts save on the device keyed to that recording. Practice-chart edits can be exported. Sharing JSON does not embed the audio; friends need the matching recording.
+
+Eight starter charts are energy-onset automatic drafts. They give playable sessions but require musical/manual refinement before expert-chart quality. Current scope lacks full upstream discovery/community/accounts/multiplayer features, variable scroll-event editing and exact score compatibility. No standalone promise that every V2 feature is complete.
+
+The **Club library** now uses copied recordings served through the private backend, replacing the earlier default Jellyfin tab. Authenticated production access is required for those files. The optional old Jellyfin proxy is still present for future use, not active player sourcing.

@@ -1,0 +1,2932 @@
+{
+  "version": 1,
+  "title": "Bohemian Rhapsody",
+  "artist": "Queen",
+  "notes": [
+    {
+      "lane": 0,
+      "time": 2.384,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 4.368,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 4.784,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 5.136,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 6.0,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 7.728,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 8.272,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 8.624,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 9.52,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 9.904,
+      "duration": 0.6
+    },
+    {
+      "lane": 0,
+      "time": 11.216,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 11.6,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 11.92,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 12.336,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 14.832,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 15.312,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 15.792,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 16.144,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 16.656,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 17.168,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 17.936,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 18.32,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 18.96,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 19.696,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 20.272,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 20.688,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 21.136,
+      "duration": 0.6
+    },
+    {
+      "lane": 2,
+      "time": 21.584,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 22.64,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 23.024,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 23.536,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 24.144,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 25.264,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 25.744,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 26.192,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 26.576,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 27.024,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 27.408,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 28.24,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 28.72,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 29.232,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 29.968,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 30.608,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 31.216,
+      "duration": 0.6
+    },
+    {
+      "lane": 2,
+      "time": 31.6,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 32.016,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 32.528,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 32.88,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 34.096,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 34.544,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 35.312,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 35.76,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 36.112,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 36.912,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 37.36,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 37.776,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 38.608,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 39.12,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 39.504,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 39.952,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 40.368,
+      "duration": 0.6
+    },
+    {
+      "lane": 1,
+      "time": 41.168,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 41.616,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 42.064,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 42.448,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 42.864,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 43.28,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 43.92,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 44.24,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 44.784,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 45.776,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 46.128,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 46.608,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 46.96,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 47.984,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 48.496,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 48.816,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 50.544,
+      "duration": 0.6
+    },
+    {
+      "lane": 3,
+      "time": 51.376,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 52.272,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 53.936,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 54.8,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 55.632,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 57.328,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 58.192,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 58.608,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 59.024,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 59.664,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 60.688,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 61.168,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 61.552,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 61.968,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 62.416,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 64.112,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 64.528,
+      "duration": 0.6
+    },
+    {
+      "lane": 1,
+      "time": 64.944,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 65.36,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 65.808,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 67.44,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 69.168,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 70.832,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 71.664,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 72.112,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 72.528,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 74.704,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 75.088,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 75.568,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 75.92,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 76.816,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 77.232,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 77.648,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 78.448,
+      "duration": 0.6
+    },
+    {
+      "lane": 2,
+      "time": 79.312,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 81.04,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 81.904,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 82.224,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 82.736,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 84.464,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 84.88,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 85.296,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 86.16,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 86.576,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 87.024,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 87.856,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 88.272,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 88.688,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 89.2,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 89.552,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 90.416,
+      "duration": 0.6
+    },
+    {
+      "lane": 1,
+      "time": 90.832,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 91.248,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 91.664,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 92.08,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 92.912,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 93.776,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 94.416,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 95.248,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 95.824,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 96.24,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 97.104,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 97.936,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 98.352,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 98.768,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 99.6,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 100.496,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 101.328,
+      "duration": 0.6
+    },
+    {
+      "lane": 0,
+      "time": 102.064,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 102.736,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 104.752,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 105.136,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 105.552,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 105.968,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 106.384,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 106.8,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 107.216,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 107.664,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 108.08,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 109.808,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 110.256,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 110.672,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 111.536,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 113.232,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 113.68,
+      "duration": 0.6
+    },
+    {
+      "lane": 3,
+      "time": 114.096,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 114.544,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 114.928,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 115.344,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 115.792,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 116.656,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 117.072,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 117.488,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 117.936,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 118.352,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 118.768,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 119.216,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 120.08,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 120.464,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 120.912,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 121.392,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 121.744,
+      "duration": 0.6
+    },
+    {
+      "lane": 0,
+      "time": 123.44,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 123.856,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 124.272,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 125.136,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 125.552,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 126.8,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 127.248,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 127.664,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 128.08,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 128.496,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 130.192,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 131.024,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 131.504,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 131.888,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 132.752,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 133.616,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 134.032,
+      "duration": 0.6
+    },
+    {
+      "lane": 2,
+      "time": 134.448,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 134.928,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 135.28,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 136.144,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 136.624,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 136.976,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 137.84,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 138.672,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 139.984,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 140.4,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 140.816,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 141.232,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 141.68,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 142.096,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 142.96,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 143.792,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 144.24,
+      "duration": 0.6
+    },
+    {
+      "lane": 2,
+      "time": 144.688,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 145.072,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 145.52,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 146.384,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 147.216,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 147.632,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 148.08,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 148.496,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 148.912,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 149.808,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 150.192,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 150.608,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 151.44,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 152.304,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 152.976,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 153.584,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 154.224,
+      "duration": 0.6
+    },
+    {
+      "lane": 1,
+      "time": 154.832,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 155.312,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 156.144,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 156.784,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 157.36,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 157.776,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 158.64,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 159.056,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 159.536,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 159.92,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 160.56,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 161.232,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 161.584,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 162.032,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 162.448,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 162.864,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 163.312,
+      "duration": 0.6
+    },
+    {
+      "lane": 3,
+      "time": 163.728,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 164.112,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 165.008,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 165.872,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 166.32,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 166.704,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 167.536,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 167.984,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 168.368,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 168.784,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 169.264,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 169.648,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 170.096,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 170.512,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 170.96,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 171.312,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 171.792,
+      "duration": 0.6
+    },
+    {
+      "lane": 1,
+      "time": 172.208,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 172.624,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 173.104,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 173.488,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 173.904,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 174.352,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 174.768,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 175.216,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 176.048,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 177.296,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 177.744,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 178.576,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 179.408,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 179.824,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 180.816,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 181.232,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 181.936,
+      "duration": 0.6
+    },
+    {
+      "lane": 2,
+      "time": 182.736,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 183.184,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 183.6,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 184.016,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 184.432,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 184.848,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 185.264,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 185.68,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 186.128,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 186.544,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 186.96,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 187.344,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 187.984,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 188.368,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 189.008,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 189.392,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 189.808,
+      "duration": 0.6
+    },
+    {
+      "lane": 1,
+      "time": 190.224,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 190.576,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 191.344,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 191.76,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 192.176,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 192.56,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 193.136,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 193.744,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 194.16,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 194.544,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 194.96,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 195.376,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 195.76,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 197.744,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 198.704,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 199.344,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 199.696,
+      "duration": 0.6
+    },
+    {
+      "lane": 0,
+      "time": 200.24,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 200.624,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 201.392,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 202.096,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 202.672,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 203.184,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 203.6,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 203.984,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 204.368,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 204.784,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 205.2,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 205.616,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 206.0,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 206.384,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 206.768,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 207.184,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 207.568,
+      "duration": 0.6
+    },
+    {
+      "lane": 3,
+      "time": 207.984,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 208.368,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 208.752,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 209.168,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 209.968,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 210.384,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 210.8,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 211.184,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 211.6,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 213.2,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 213.584,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 213.968,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 214.384,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 214.768,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 215.216,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 215.6,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 215.984,
+      "duration": 0.6
+    },
+    {
+      "lane": 0,
+      "time": 216.4,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 216.784,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 217.2,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 217.584,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 217.968,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 218.608,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 218.992,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 219.376,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 219.792,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 220.176,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 220.784,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 221.2,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 221.584,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 222.384,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 222.768,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 223.344,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 223.984,
+      "duration": 0.6
+    },
+    {
+      "lane": 2,
+      "time": 224.336,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 224.752,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 225.552,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 225.936,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 226.736,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 227.12,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 227.504,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 227.92,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 228.336,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 228.72,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 229.104,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 229.488,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 229.872,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 230.416,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 231.44,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 231.792,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 232.208,
+      "duration": 0.6
+    },
+    {
+      "lane": 2,
+      "time": 232.592,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 233.008,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 233.424,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 233.808,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 234.288,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 234.64,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 235.024,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 235.376,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 236.208,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 236.944,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 237.776,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 238.384,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 238.992,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 239.376,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 239.792,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 240.176,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 240.592,
+      "duration": 0.6
+    },
+    {
+      "lane": 1,
+      "time": 240.976,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 241.648,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 242.256,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 242.672,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 243.312,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 243.984,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 244.4,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 244.816,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 245.232,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 245.68,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 246.224,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 246.928,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 247.344,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 247.824,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 248.432,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 249.168,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 249.872,
+      "duration": 0.6
+    },
+    {
+      "lane": 3,
+      "time": 250.448,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 250.896,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 251.312,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 251.792,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 252.176,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 252.624,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 253.04,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 253.488,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 253.936,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 254.384,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 255.088,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 255.664,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 256.112,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 256.528,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 256.944,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 257.392,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 257.872,
+      "duration": 0.6
+    },
+    {
+      "lane": 1,
+      "time": 258.256,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 258.608,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 259.184,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 259.728,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 260.272,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 260.88,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 261.328,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 261.776,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 262.384,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 262.928,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 263.504,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 263.952,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 264.368,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 264.816,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 265.52,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 266.096,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 266.512,
+      "duration": 0.6
+    },
+    {
+      "lane": 2,
+      "time": 267.408,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 267.824,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 268.272,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 268.72,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 269.168,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 269.584,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 270.448,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 270.896,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 271.344,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 271.76,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 272.208,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 272.656,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 273.36,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 273.936,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 274.544,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 275.088,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 275.664,
+      "duration": 0.6
+    },
+    {
+      "lane": 1,
+      "time": 276.112,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 276.528,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 276.976,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 277.808,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 278.288,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 278.704,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 279.12,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 279.568,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 280.464,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 281.328,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 281.744,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 282.192,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 282.608,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 283.056,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 283.792,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 284.368,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 284.816,
+      "duration": 0.6
+    },
+    {
+      "lane": 0,
+      "time": 285.232,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 285.84,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 287.024,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 287.504,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 288.496,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 288.848,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 289.52,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 290.032,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 290.672,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 291.184,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 291.664,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 292.048,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 292.56,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 292.912,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 293.36,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 294.288,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 294.64,
+      "duration": 0.6
+    },
+    {
+      "lane": 3,
+      "time": 295.056,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 295.92,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 296.752,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 297.104,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 297.616,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 298.416,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 298.832,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 299.248,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 299.6,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 300.08,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 300.656,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 301.168,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 301.776,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 302.544,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 303.344,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 303.76,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 304.176,
+      "duration": 0.6
+    },
+    {
+      "lane": 0,
+      "time": 305.712,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 306.096,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 306.608,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 306.992,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 307.792,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 308.4,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 308.816,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 309.264,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 309.712,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 310.128,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 310.576,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 310.992,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 311.44,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 311.824,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 312.272,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 312.816,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 313.552,
+      "duration": 0.6
+    },
+    {
+      "lane": 2,
+      "time": 314.0,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 314.416,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 315.28,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 315.728,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 316.528,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 317.008,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 318.96,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 319.504,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 320.176,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 322.992,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 323.376,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 323.888,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 324.4,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 326.48,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 326.896,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 327.28,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 327.632,
+      "duration": 0.6
+    },
+    {
+      "lane": 2,
+      "time": 328.016,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 328.432,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 329.648,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 330.384,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 330.736,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 331.088,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 331.856,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 332.624,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 333.008,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 333.936,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 334.608,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 335.44,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 336.912,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 338.768,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 339.312,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 339.824,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 340.304,
+      "duration": 0.6
+    },
+    {
+      "lane": 1,
+      "time": 341.072,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 342.064,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 342.736,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 343.376,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 343.792,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 344.24,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 344.72,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 345.232,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 345.776,
+      "duration": 0
+    },
+    {
+      "lane": 0,
+      "time": 346.448,
+      "duration": 0
+    },
+    {
+      "lane": 1,
+      "time": 347.472,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 349.776,
+      "duration": 0
+    },
+    {
+      "lane": 3,
+      "time": 350.416,
+      "duration": 0
+    },
+    {
+      "lane": 2,
+      "time": 351.568,
+      "duration": 0
+    }
+  ]
+}

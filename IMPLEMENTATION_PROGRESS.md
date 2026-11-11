@@ -10,6 +10,12 @@
 - Same-server production serving, docs/setup/controls/licenses and friend-agent handoff.
 - “Continue” entry point through workspace and repository AGENTS.md → RESUME.md → this matrix → docs/requirements.md. No reconstruction from chat required.
 
+## Completed checkpoint 2
+- Rhythm Plus core now playable:4 lanes, D/F/J/K/touch, taps/holds/releases, calibration, score/combo/accuracy/results/bests, recording/editor/import/export and local saved charts. Full V2 parity remains open.
+- Eight selected authorized recordings copied and transcoded to160kbps MP3 (41.9MiB), with SHA256 manifest and editable automatic draft charts. Umbrel originals unchanged; no Umbrel SSH used.
+- Radio now loads copied Club library through backend routes. Actual Safari music playback and return from Rhythm Plus restored Dancing Queen at6.5s, same queue, paused.
+- Production refuses startup without a12-character CLUB_PASSWORD. HTTP app/media/API and Socket.IO handshakes require the club session; Secure/HttpOnly cookies and sign-out. No hosting/deployment.
+
 ## Full requirements matrix
 “Implemented” below describes the stated mode, not every reference variant. Keep the remaining column open until verified.
 
@@ -32,7 +38,7 @@
 | Play Daily On Brand | None | HSB recolor, licensed/original brand graphics, CIEDE2000, decks |
 | Play Daily Scale of Things | None | Original silhouettes, resizing/zoom,5 weighted rounds |
 | Play Daily What's Your Guess? | None | Factor-of10 streak, safe arithmetic parser, sourced number bank |
-| Play Daily Guess the Song | Audio focus policy only | Actual song game not implemented; cleared copied audio set pending |
+| Play Daily Guess the Song | Audio focus policy only | Actual song game not implemented; eight cleared copied tracks available for implementation |
 | Play Daily Guess the Song Multiplayer | Audio focus policy only | Shared20s clock/server scoring/gameplay/content pending |
 | Play Daily Layered/Bandle | Audio focus policy only | /bandle currently404; research rules and acquire permitted stems, not mixed recordings |
 | Play Daily Air Hockey | None | Ordered key/slide/exit reference mechanics, not assumed paddle hockey |
@@ -40,18 +46,19 @@
 | Play Daily Tile Fit | None | Tray/oversized pieces, rows/columns/boxes |
 | Play Daily Traffic Jam | None |3 timed sliding-car puzzles |
 | Play Daily Word Hunt | None |4×4 paths and3 same-letter shuffles |
-| Rhythm Plus (added by owner) | Reference researched; audio exclusivity policy tested | Next stage: playable4-lane D/F/J/K/touch game, hold notes, grading/combo/results, calibration, map editing/import/export; official wiki includes V2 features, keep further gaps explicit |
+| Rhythm Plus (added by owner) | Core4-lane tap/hold/release game, scoring/results/calibration, map recording/editor/import/export and8 automatic song charts; Safari recorded+replayed2-note map for3 perfect judgments/3,000score | Full upstream V2 parity, community/discovery/accounts/multiplayer/variable scroll events and exact grading remain open. Automatic maps need human refinement; touch/mobile/import/export browser validation pending |
 | Daily Five (original extra) | Preserved, UTC date reset/local save, corrupted array shape filtered | Small word bank/no full dictionary; not a Play Daily replacement |
 
 ## Shared features and testing
--9 Node tests passed: original Socket.IO integration; new real-client drawing/telephone phases, secret views, host transfer/reconnect/expiry; drawing rules; Snake/Mines rules; mocked Jellyfin metadata/range proxy and exclusive-audio policy. Lint/build pass. Final localhost3001 socket-origin assertion, lint/build and diff check passed as well.
+-16 Node tests passed at checkpoint2, including private HTTP/WebSocket sessions, copied-media hashes/ranges/charts and rhythm judgments/holds/misses/validation. Original9 tests include: original Socket.IO integration; new real-client drawing/telephone phases, secret views, host transfer/reconnect/expiry; drawing rules; Snake/Mines rules; mocked Jellyfin metadata/range proxy and exclusive-audio policy. Lint/build pass. Final localhost3001 socket-origin assertion, lint/build and diff check passed as well.
 - Browser before Safari correction:2-client drawing/canvas sync/secret word/correct guess/server scores;3-client telephone write→draw→describe→full-chain reveal; Minesweeper safe opening, saved progress/reload, touch Flag-mode control. IAB viewport override didn't produce390px; do not claim a true phone-sized test.
 - Safari JS (owner's chosen route): light/dark hub, local WAV playback, same audio continues hub→Snake, Snake food/score/collision; A Dark Room fire/forest/unlock/save recovery and theme bridge. Real radio in developer fixture verified pause+hide for Songless/Bandle/Rhythm Plus and restore same queue/3.4s position paused; seek45.1s, shuffle/repeat toggles, unconfigured Jellyfin feedback.
-- Universal-player tests use a silent generated WAV fixture, not an unsolicited substitute song catalog. No live authenticated Jellyfin streaming/stems tested. Physical mobile, full390px Safari, multiplayer Safari clients, A Dark Room endgame remain unverified.
+- Safari stage2: original practice playback; recording a D hold0.54s and F tap, then replay produced3 Perfect/3,000score/100% accuracy; selected Queen Don’t Stop Me Now loaded361-note draft, actual MP3 playback/pause at4s and ghost/miss scoring verified. Shared radio restored Dancing Queen paused at6.5s. A temporary native accessibility snapshot omitted the panel; screenshot confirmed correct rendering. Library/practice switching clears stale chart/duration/selection while loading; Safari verified Dancing Queen385notes→practice32notes/dropdown reset/24s duration.
+- Earlier universal-player fixture used a silent generated WAV; copied real audio is now verified. No live authenticated Jellyfin streaming/stems tested. Physical mobile, full390px Safari, multiplayer Safari clients, A Dark Room endgame remain unverified.
 - One transient Vite HMR error occurred while splitting context exports mid-edit; full refresh/restart fixed it. Source lint is clean. Native node watch failed with EMFILE; ordinary dev server now runs without watch. Vite polling enabled. No site deployed.
 
-## Pending media request
-Owner now asks to **copy** Umbrel media into GitHub instead of live-reading originals. Copy/upload authorized in principle; originals must stay unchanged. Question pending: whole library cleared for website use vs named permitted subset. Regular Git rejects >100MiB per file; LFS not compatible with Pages; private raw URLs require authentication. Do not bulk-copy thousands of recordings without resolving the permitted subset and a workable serving strategy. Continue independent code meanwhile.
+## Resolved media/private-site request
+Owner confirmed permission for the whole library, then clarified only some songs are needed. Eight selected copies are now bundled (ABBA, Eminem, Queen×2, Nirvana, Linkin Park, Michael Jackson, Coldplay). No need to re-ask. Copies stay in private-media outside client/public and are served through the protected Node app, not public GitHub raw/Pages URLs. Mixed recordings are not isolated stems; Layered/Bandle still needs stems/rule research. Private repository upload authorized on codex/game-club-expansion; do not deploy or merge main. Anonymous GitHub API404 plus successful SSH/private repository baseline rechecked before upload.
 
 ## Collaboration
-Friend has a more available/higher-usage agent, especially useful for external tasks. Suggested handoffs and module boundaries in docs/AGENT_HANDOFF.md; no messages/assignments sent. Origin/main rechecked2026-11-10 and still59c2286. Feature branch isolated, no push or deployment yet.
+Friend has a more available/higher-usage agent, especially useful for external tasks. Suggested handoffs and module boundaries in docs/AGENT_HANDOFF.md; no messages/assignments sent. Origin/main rechecked2026-11-10 and still59c2286. Feature branch isolated; check RESUME.md and remote Git state for upload checkpoint. No deployment.

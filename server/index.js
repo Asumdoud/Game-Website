@@ -1,4 +1,6 @@
 import express from 'express'
+import { createAccessGate } from './access.js'
+import { registerLibrary } from './library.js'
 import { fileURLToPath } from 'node:url'
 import { registerMediaRoutes } from './media.js'
 import { createServer } from 'node:http'
@@ -16,6 +18,8 @@ import {
 } from './games/drawing.js'
 
 const app = express()
+const access = createAccessGate()
+app.use(access.middleware)
 const http = createServer(app)
 const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173,http://localhost:3001')
   .split(',')
@@ -24,7 +28,11 @@ const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173,http
 const io = new Server(http, {
   cors: { origin: allowedOrigins, methods: ['GET', 'POST'] },
   allowRequest: (req, callback) =>
-    callback(null, !req.headers.origin || allowedOrigins.includes(req.headers.origin)),
+    callback(
+      null,
+      access.authorized(req) &&
+        (!req.headers.origin || allowedOrigins.includes(req.headers.origin)),
+    ),
 })
 const rooms = new Map()
 const graceMs = Number(process.env.RECONNECT_GRACE_MS) || 60_000
@@ -42,6 +50,7 @@ const colors = [
 ]
 const pick = (items) => items[randomInt(items.length)]
 
+registerLibrary(app, { allowedOrigins })
 registerMediaRoutes(app, { allowedOrigins })
 app.use(express.static(fileURLToPath(new URL('../client/dist', import.meta.url))))
 
@@ -442,4 +451,5 @@ const tick = setInterval(() => {
 tick.unref()
 
 const port = Number(process.env.PORT) || 3001
-http.listen(port, () => console.log(`Game server listening on ${port}`))
+const host = process.env.HOST || (process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1')
+http.listen(port, host, () => console.log(`Game server listening on ${host}:${port}`))

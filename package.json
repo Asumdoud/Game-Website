@@ -7,7 +7,7 @@
     "dev:server": "npm run dev --workspace server",
     "build": "npm run build --workspace client",
     "lint": "oxlint client/src server shared",
-    "start": "node server/index.js"
+    "start": "NODE_ENV=production node server/index.js"
   },
   "type": "commonjs",
   "private": true,

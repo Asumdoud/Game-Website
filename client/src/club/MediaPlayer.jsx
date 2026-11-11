@@ -89,9 +89,11 @@ export default function MediaPlayer({ open, onClose, exclusive }) {
     setLoading(true)
     setMessage('')
     try {
-      const r = await fetch(`${serverUrl}/api/media/tracks?q=${encodeURIComponent(query)}`)
+      const r = await fetch(`${serverUrl}/api/library/tracks?q=${encodeURIComponent(query)}`, {
+        credentials: 'include',
+      })
       const body = await r.json()
-      if (!r.ok) throw Error(body.error || 'Could not reach Jellyfin.')
+      if (!r.ok) throw Error(body.error || 'Could not reach the club library.')
       setLibrary(body.tracks)
       if (!body.tracks.length) setMessage('No matching tracks.')
     } catch (e) {
@@ -103,7 +105,7 @@ export default function MediaPlayer({ open, onClose, exclusive }) {
   function addLibrary(t) {
     setTracks((v) => [
       ...v,
-      { ...t, url: `${serverUrl}/api/media/stream/${encodeURIComponent(t.id)}` },
+      { ...t, url: `${serverUrl}/api/library/audio/${encodeURIComponent(t.id)}` },
     ])
     setMessage(`Added “${t.name}” to your queue.`)
   }
@@ -131,7 +133,7 @@ export default function MediaPlayer({ open, onClose, exclusive }) {
         }}
         onError={() => {
           if (track)
-            setMessage('This track could not play. Try a different file or check Jellyfin.')
+            setMessage('This track could not play. Try a different file or check the club library.')
         }}
         onEnded={() => {
           if (repeat) {
@@ -232,14 +234,14 @@ export default function MediaPlayer({ open, onClose, exclusive }) {
             if (!library.length) browse()
           }}
         >
-          Jellyfin library
+          Club library
         </button>
       </div>
       {source === 'jellyfin' ? (
         <>
           <form className="inline-form" onSubmit={browse}>
             <input
-              aria-label="Search Jellyfin music"
+              aria-label="Search club music"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search songs, artists, albums…"
@@ -296,8 +298,8 @@ export default function MediaPlayer({ open, onClose, exclusive }) {
             ))
           ) : (
             <p className="empty-queue">
-              Add audio files from your device or choose from Jellyfin. Local files stay on this
-              device. Your queue lasts until you close or reload this page.
+              Add audio files from your device or choose from the club library. Local files stay on
+              this device. Your queue lasts until you close or reload this page.
             </p>
           )}
         </div>

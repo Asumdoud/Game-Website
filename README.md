@@ -1,117 +1,93 @@
 # Afterhours Game Club
 
-A lightweight game night hub for up to 10 friends per room. The React/Vite client is in `client/`; the Express and Socket.IO server is in `server/`.
+A private game-night hub for friends, with a React/Vite client and an Express/Socket.IO backend. Multiplayer rooms share one authoritative server. The shared light/dark theme and persistent music player follow you between games; audio-dependent games pause and hide background music.
 
-## Games
+This is an incremental implementation. The full requested collection is tracked in [IMPLEMENTATION_PROGRESS.md](IMPLEMENTATION_PROGRESS.md); many reference games and variants remain open. Links and placeholder cards are not counted as games.
 
-- **Wild Cards** is a party-card game for 3–10 players. The host chooses packs in the lobby; players submit answers, a rotating Card Czar picks a winner, and the server tracks scores. The host advances each round.
-- **Frontier** is a small real-time territory game for 2–10 players. Select your territory, set a troop count, then select an adjacent territory to move or attack. Each owned territory gains one troop per second, up to 100. An attack must exceed the defending troops to capture a territory; the last remaining owner wins.
-- **Daily Five** is a browser-only daily word puzzle. Guesses are stored locally and the puzzle changes at midnight UTC. It does not need a server or socket connection.
+## Playable now
 
-The included Core and Arcade cards are **original sample content**, not Cards Against Humanity's core game or expansion packs. Cards Against Humanity and its expansions are not included; check the rights and license for any third-party cards before adding or distributing them. To add your own packs, edit `server/cards.js` using the existing `name`, `prompts`, and `answers` format.
+| Game | Players | Current mode |
+| --- | --- | --- |
+| Wild Cards |3–10 | Original sample-card party game with rotating judge/server scores; full CAH rules/content remain open |
+| Frontier |2–10 | Preserved independent20-tile territory game; not OpenFront |
+| Sketch & Guess |2–10 | Secret word selection, live pointer/touch drawing, guesses, hints, timed turns and server scores |
+| Picture Telephone |3–10 | Write→draw→describe chains with timers, missing-entry handling and full reveal |
+| Rhythm Plus |1 |4-lane D/F/J/K/touch tap-and-hold play, results, calibration, chart recording/editing/import/export; original practice audio and eight copied-song chart drafts |
+| Daily Five |1 | Original daily word puzzle, six guesses, UTC reset, local save |
+| Snake |1 | Standard grid game, keyboard/direction pad, best-score saving |
+| Minesweeper |1 | Safe first neighborhood, flood/chord/flags, two difficulties, saved easy board |
+| A Dark Room |1 | Full locally hosted licensed source with shared theme and upstream saves |
 
-Frontier is an independent, deliberately simplified game inspired by territory-control games; it is **not a port or adaptation of OpenFront** and does not include its code or assets. The official open-source OpenFront project is [openfrontio/OpenFrontIO](https://github.com/openfrontio/OpenFrontIO). Its code and assets have their own licenses and restrictions; consult that repository before using them.
+See [controls and current limits](docs/game-controls.md). Normal drawing/telephone modes and standard classics do not imply every feature of their references is complete. A Dark Room's opening progression/save recovery is verified; a complete endgame/mobile playthrough is still open.
 
 ## Run locally
 
-1. Install Node.js 20.19+ or 22.12+ (a current Node 22 or 24 LTS release is recommended) and npm.
-2. From the repository root, install all workspace dependencies:
-
-   ```sh
-   npm ci
-   ```
-
-3. In one terminal start the server:
-
-   ```sh
-   npm run dev:server
-   ```
-
-4. In another terminal start the client:
-
-   ```sh
-   npm run dev:client
-   ```
-
-5. Open `http://localhost:5173`, enter a nickname, and create a room. Share its six-character code with friends, who enter a nickname and join from the hub. To play from other devices, expose the client and server on your network and configure the URLs and allowed origin as described below.
-
-The server defaults to port `3001` and accepts browser connections from `http://localhost:5173`. For a different port or frontend origin, set environment variables before starting the server, for example:
-
-```sh
-PORT=3001 CLIENT_ORIGIN=http://localhost:5173 npm run dev:server
-```
-
-`CLIENT_ORIGIN` is a comma-separated list of exact browser origins (scheme, hostname and port, without a trailing slash). It controls Socket.IO CORS and origin checks. Set `VITE_SERVER_URL` when starting/building the client if the server is not at `http://localhost:3001`:
-
-```sh
-VITE_SERVER_URL=http://localhost:3001 npm run dev:client
-```
-
-Run `npm test` for the server integration test, `npm run lint` for the client lint check, and `npm run build` for a production client build.
-
-## Deploy separately
-
-The frontend is static; the backend must be a Node process that supports long-lived Socket.IO connections and WebSocket upgrades.
-
-### Backend: for example, Render
-
-1. Create a **Web Service** from this repository, with the repository root as the root directory and a supported Node version (e.g. set `NODE_VERSION` to `22`).
-2. Set the build command to `npm ci` and the start command to `npm run start --workspace server`.
-3. Set `CLIENT_ORIGIN` to your exact deployed frontend origin, for example `https://your-site.pages.dev`. For multiple approved frontend origins, separate them with commas. The platform supplies `PORT`; the server listens on it. Health checks can use `/health`.
-4. Deploy and note the public HTTPS backend URL. Ensure the hosting platform permits WebSocket upgrades.
-
-### Frontend: for example, Cloudflare Pages
-
-1. Create a Pages project from the same repository, with the repository root as the root directory.
-2. Set the build command to `npm ci && npm run build` and the output directory to `client/dist`.
-3. Set the build environment variable `VITE_SERVER_URL` to the public HTTPS backend URL, for example `https://your-game-server.onrender.com`, with no trailing slash. Vite embeds this value at **build time**, so redeploy after changing it.
-4. Deploy. Update `CLIENT_ORIGIN` on the backend to the actual Pages origin and redeploy/restart the backend. Include preview origins explicitly if you want to use them; do not use a wildcard for a private group.
-
-Use HTTPS on both sides in production. Free hosting services may sleep or restart, and plans and availability can change. Room state is held only in server memory: restarts, sleeping instances, and deployments erase rooms. Run a **single server instance**; multiple independent instances do not share rooms. Players have 60 seconds to reconnect using their browser tab's session storage; after that they are removed, the host transfers if needed, and an empty room is deleted. Refreshing the same tab can reconnect, but a new tab or cleared storage cannot reclaim the seat. The daily puzzle's local progress is separate from multiplayer sessions.
-
-This is intended for a trusted group, not a public service: room codes are invitations, not passwords, and there are no accounts, moderation, persistence, or rate limits. Avoid sharing sensitive information in nicknames or rooms.
-
-## Continuation checkpoint and new games
-
-This checkout adds **Sketch & Guess** (live drawing/guessing), **Picture Telephone** (write/draw/describe chains), **Snake**, **Minesweeper**, and a locally hosted full **A Dark Room** source integration. The original games remain. Shared light/dark themes and a universal music player apply across the collection. This is an incremental checkpoint; it does **not** implement the complete requested game list. In particular OpenFront, ev.io, the Play Daily collection, Google console adventure/all interactive Doodles, and Rhythm Plus remain in the requirements checklist.
-
-See [game controls and current limits](docs/game-controls.md), [third-party attribution](THIRD_PARTY_NOTICES.md), [requirements](docs/requirements.md), and [progress](IMPLEMENTATION_PROGRESS.md).
-
-To resume after a credit interruption, say **continue** in the existing chat. The workspace/repository AGENTS.md directs the agent to [RESUME.md](RESUME.md), current source/Git state, and the full checklist. These files also work as a handoff to another agent; do not rely on a running dev server surviving interruption. For your friend's agent, see [handoff and suggested independent work](docs/AGENT_HANDOFF.md).
-
-### Local development
+Use a recent supported Node release (Node24 LTS recommended; this checkpoint was tested on26.11.1) and npm. From this directory:
 
 ```
-npm ci
+npm ci --include=dev
+```
+
+In separate terminals:
+
+```
 npm run dev:server
-# In another terminal:
 npm run dev:client
 ```
 
-Open http://localhost:5173. The ordinary server command uses Node without a filesystem watcher so it also works where watcher limits apply; restart it after backend changes. `npm run dev:watch --workspace server` is optional. The Vite client uses polling for reliable refresh in restricted environments.
+Open http://localhost:5173. Enter a nickname, create a room, and share its six-character code/invite link. Dev backend defaults to127.0.0.1:3001. Restart it after backend edits; `npm run dev:watch --workspace server` is optional where watchers work. Vite uses polling for reliable refresh in restricted environments.
 
-If the default npm cache is not writable, use `npm ci --cache /private/tmp/game-website-npm-cache` on this Mac instead of changing system permissions.
+If this Mac's default npm cache is not writable, use `npm ci --include=dev --cache /private/tmp/game-website-npm-cache`.
 
-### Single-server production build (not deployed)
+## Private production hosting (not deployed)
+
+The simplest configuration is **one Node service** serving the built frontend, API, music and WebSockets from the same HTTPS origin:
 
 ```
-npm ci
+npm ci --include=dev
 npm run build
-CLIENT_ORIGIN=https://your-site.example npm start
+# Configure CLUB_PASSWORD and CLIENT_ORIGIN privately on the host first.
+npm start
 ```
 
-`npm start` serves client/dist and the Socket.IO backend together from PORT (default3001). Production client defaults to its own origin, so VITE_SERVER_URL is only needed for a split deployment. Rebuild after changing Vite environment values. The same-origin path avoids unnecessary cross-origin setup; the two-service hosting instructions above remain valid.
+`npm start` enables production mode and refuses to start unless CLUB_PASSWORD has at least12 characters. Set CLIENT_ORIGIN to the exact HTTPS site origin, without a trailing slash. PORT is supplied by most hosts; default3001. Production binds to0.0.0.0; HOST can override it.
 
-A Render Node Web Service can use build `npm ci && npm run build`, start `npm start`, health check `/health`, and CLIENT_ORIGIN set to its exact HTTPS URL. Use a single running instance until room persistence/shared state is implemented. Render supports WebSocket connections; plans/sleep behavior should be checked before choosing one. Alternatively run the Node service privately on your own server/Umbrel with an appropriate container/process/reverse-proxy setup. The backend needs to reach Jellyfin if that library is enabled. No hosting accounts, DNS, tunnels, containers or deployment were created by this task.
+The club login protects frontend files, music/charts/API and Socket.IO handshakes. Sessions use HttpOnly/SameSite cookies, Secure in production, and expire after seven days. Sign out revokes your session. Server restarts clear sessions and rooms. `/health` remains public and returns only `{ok:true}`. This is a shared friends' club password, not individual accounts.
 
-For a static frontend elsewhere, build/output are still `npm run build` and `client/dist`; set VITE_SERVER_URL at build time to the backend HTTPS origin and include the frontend exact origin in CLIENT_ORIGIN on the backend.
+A [Render Web Service](https://render.com/docs/web-services) supports the required [WebSocket connections](https://render.com/docs/websocket). Build: `npm ci --include=dev && npm run build`; start: `npm start`; health check: `/health`. Configure CLUB_PASSWORD and CLIENT_ORIGIN as private environment variables. Check current plan/sleep behavior before choosing a service: restarts/sleeping erase in-memory rooms. Use one instance until shared room persistence exists.
 
-### Optional private Jellyfin media
+Hosting privately on Umbrel/another home server is also possible with a suitable Node container/process and HTTPS/private-network access. No container, hosting account, DNS, tunnel or deployment has been created. The Vite development server is for local work; the protected production service is the hosting route. A public static-only host cannot run the multiplayer backend or enforce this server access gate.
 
-Set backend environment variables JELLYFIN_URL (for example http://umbrel.local:8096) and JELLYFIN_API_KEY privately in the server environment. Do not put the key in VITE_* variables or Git. A remote cloud backend cannot resolve your home's umbrel.local without private network connectivity; keep that connection private. This checkpoint has no account system, so the proxy is appropriate only for the intended trusted group, not unrestricted public media distribution.
+The production client defaults to its own origin. VITE_SERVER_URL is only needed when deliberately separating frontend/backend; set it at build time and rebuild after changes. Private auth is simplest on one origin. CLIENT_ORIGIN is an exact comma-separated allowlist; dev defaults to localhost5173 and localhost3001.
 
-The player browses up to200 matching audio items at a time and streams originals with byte-range support. API endpoints expose only music metadata/streams and do not write to Jellyfin. Authenticated live streaming, stems and larger library pagination remain unverified. Local audio-file playback works without a Jellyfin connection. Local queues survive in-app navigation, not reloads.
+## Music
 
-### Validation
+The universal player supports a queue, play/pause, previous/next, seeking, volume, shuffle, repeat, local audio files and the **Club library**. Local files stay in the browser and are not uploaded. Queue/position survive in-app navigation, not reloads.
 
-`npm test` includes rule tests, Socket.IO multi-client lifecycle/secret-state checks, and a fixture-backed Jellyfin proxy test. `npm run lint` checks project code (not the separately licensed upstream game); `npm run build` produces the full static client. Browser gameplay evidence and remaining untested paths are recorded in RESUME.md/IMPLEMENTATION_PROGRESS.md.
+Songless, Bandle/Layered, Rhythm Plus and future games marked `audioFocus:'exclusive'` hide the player and Music button and pause background playback. Leaving restores the preserved queue/position paused. Only Rhythm Plus is implemented so far among those music games; audio-focus switches in `client/qa/audio-focus.html` are a developer fixture, not games.
+
+The owner approved a small selection copied from their media library for this private friends-only site. Eight160kbps MP3 copies total about41.9MiB, each below7MiB. Originals on Umbrel were not edited or removed. Copies live in `private-media/` outside the public frontend folder and are served through protected backend routes. Deploy them from the private GitHub checkout; do not replace these routes with public raw-file/Pages URLs. [Provenance and manifests](private-media/README.md) include track metadata, sizes and SHA256.
+
+Rhythm charts for the copied songs are editable automatic beginner drafts, not expert-reviewed charts. Record your own map by playing along or edit/import/export chart JSON. Best scores and charts for club/local recordings save on the device. Full upstream Rhythm Plus V2 feature/scoring parity remains open.
+
+The earlier read-only Jellyfin proxy remains optional in server/media.js (server-only JELLYFIN_URL/JELLYFIN_API_KEY), but is no longer the player's default source. No key was obtained/committed. Mixed recordings are not isolated instrument stems; Layered/Bandle content remains open.
+
+## Room behavior and limits
+
+Rooms are kept in one server process's memory. Refresh/reconnect in the same tab uses session storage to reclaim the seat within60 seconds. Host control transfers to a connected player immediately. After grace expiry the departed seat is removed; too few drawing/telephone players reset to lobby. New seats currently join only before start. Host can end a game and restart from lobby. Higher reference player caps, spectator/late-join modes, moderation and durable room persistence remain open.
+
+Wild Cards packs are original samples in server/cards.js; they are not official CAH core/expansions. Frontier is independently written and deliberately simplified, not a port of OpenFront. Do not mistake either for completion of its requested reference.
+
+## Verification and continuation
+
+```
+npm test
+npm run lint
+npm run build
+```
+
+Current tests cover game rules, real Socket.IO clients, secret views and lifecycle recovery, copied-file integrity/range playback, private HTTP/WebSocket access and optional Jellyfin proxy fixtures. Safari JS verified copied audio, shared theme/audio isolation and actual rhythm recording/hold/tap scoring. Earlier multi-client browser checks verified drawing and telephone. Physical mobile/390px Safari, full upstream endgames and advanced modes remain unverified; see the progress record.
+
+To resume after a credit interruption, say **continue** in the existing chat. Workspace/repository AGENTS.md routes the agent to [RESUME.md](RESUME.md), the full [checklist](IMPLEMENTATION_PROGRESS.md), [requirements](docs/requirements.md), and current Git/source state. Do not rely on a dev process surviving interruption. Your friend's agent can use [the handoff and suggested independent work](docs/AGENT_HANDOFF.md). No work has been assigned or messaged to that agent.
+
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) records the full A Dark Room source/license and integration modifications. Preserve upstream attribution and license obligations.

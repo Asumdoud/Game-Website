@@ -5,18 +5,24 @@ The owner has a friend contributing to this same project, with a more available 
 ## Coordination contract
 - Current work is on `codex/game-club-expansion`; do not edit/rewrite the friend's branch or force-push.
 - Before integration, fetch and compare origin/main and open branches/PRs. Initial main was 59c2286. Preserve concurrent work and verify conflicts against both implementations.
-- Work can be shared through committed requirements, this handoff, game modules, and PRs if requested. Keep external credentials/media out of Git.
+- Work can be shared through committed requirements, this handoff, game modules, and PRs if requested. Keep credentials out of Git. The owner authorized the small copied media set in this private branch; do not add other media without its recorded permission/provenance.
 - Read RESUME.md for the latest actual state. IMPLEMENTATION_PROGRESS.md is the game checklist; docs/requirements.md has the clarified scope/reference evidence.
 
 ## Good independent areas for the friend's agent
 These are **suggested handoff tasks**, not assignments that have been sent:
 1. Inventory all official interactive Google Doodles and Google Search games into a finite dated manifest; inspect reference mechanics and license status. Do not replace that collection with three examples.
 2. Inspect and integrate full OpenFront under its AGPL/source-offer and asset rules, on a separate branch. Current Frontier is deliberately independent and must remain available.
-3. Configure a private Jellyfin read-only API connection for the game server (server env only), identify permitted recordings and whether actual separate instrument stems exist. Do not modify library files or upload them to Git.
+3. Identify actual permitted separate instrument stems for Layered/Bandle. Mixed-song copies are already bundled; a live Jellyfin API is optional rather than required. Do not modify originals, commit keys, or bulk-transfer the library.
 4. Prepare hosting options (private Umbrel vs cloud Node/WebSocket host), account/domain setup and production media connectivity; no deployment until owner requests it.
-5. Research Rhythm Plus (https://rhythm-plus.com/ and its official wiki), isolate licensed source if useful, preserve note timing/holds/scoring/editing. A universal music-player audio-focus contract already reserves `rhythm-plus` as exclusive.
+5. Refine the eight automatic Rhythm Plus maps and compare remaining V2 reference behavior (official site/wiki). Core timing/holds/scoring/editor is implemented; broader parity remains open. Preserve exclusive audio behavior.
 
 ## Interfaces to avoid collisions
 - Core integration: shared/catalog.mjs, client/src/App.jsx, client/src/club/, server/index.js are being changed in this branch. Coordinate merges deliberately.
 - New independent game rules can live in shared/<game>-rules.mjs, server/games/<game>.js, client/src/games/<Game>.jsx with tests. Suggest integration patch rather than editing App.jsx simultaneously.
 - Every new game uses the shared Afterhours theme. Audio-clue/rhythm games declare `audioFocus: 'exclusive'` and a canonical id; `useGameAudioFocus` hides/pauses the persistent player. No background music during Songless, Bandle/Layered, Rhythm Plus, or equivalent games.
+
+## Updated concrete stage2 status
+- Stage1 signed commit: a2b5ce5. Stage2 adds Rhythm Plus and eight copied recordings/draft charts. The owner explicitly authorized copying a small fun selection to the private GitHub repo; no need to transfer the whole library. Whole-library permission question was answered then narrowed in quantity.
+- Production shared-password gate protects HTTP app/media and Socket.IO; npm start requires CLUB_PASSWORD. Local dev stays loopback. Hosting remains undone; private HTTPS service configuration is a useful external task.
+- Media now lives in private-media/ and player uses /api/library. Keep originals/staging recoverable; no deletions. Avoid public raw/Pages media URLs. Exact GitHub push state is recorded in RESUME.md; inspect it rather than assuming.
+- High-value follow-up: manually refine automatic song charts, add permitted stems for Layered/Bandle, implement remaining Play Daily games and full reference-specific modes.

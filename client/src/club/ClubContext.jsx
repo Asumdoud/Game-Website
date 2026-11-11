@@ -59,6 +59,11 @@ export function ClubControls() {
           ♫<span> Music</span>
         </button>
       )}
+      {import.meta.env.PROD && (
+        <form method="post" action="/logout">
+          <button aria-label="Sign out of the club">Sign out</button>
+        </form>
+      )}
     </div>
   )
 }
