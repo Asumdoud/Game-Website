@@ -1,0 +1,11 @@
+# Stage5 — Traffic Jam
+
+Sequence executed: inspect the playable reference in Safari; implement shared collision/run rules and original solver-verified puzzles; integrate offline solo and authoritative race/co-op; verify complete runs, lifecycle and responsive controls; record checkpoint. Preserve earlier game work and the full requirements matrix.
+
+12 original generated puzzles, four per tier, form64 seeded three-stage routes. Core rules, server modes, solo saved-history validation, shared styling and original CSS art implemented. Start/reset/timing/finish and exact scope are documented in game-controls.md. Reference evidence/limits in requirements.md. No copied reference puzzle bank/code/art.
+
+Validation:40-test full suite passed.5new rule cases verify every solution, collisions/path, seeded solo progression/reset/save/corruption, private race/server timing, co-op revision and leave.1real-client integration completes3stage races/co-op, tests mode ownership, old match/revision rejection, host transfer/token reconnect/last leave. Initial fixture sent an extra undefined argument to leave, preventing its acknowledgement; fixed helper, final integration passes. After card-only snapshot optimization, both card and traffic integrations passed. Lint/build/diff check clean.
+
+Safari: solo stage1 completed; reload/reopen recovered stage2; stage2 completed;390px QA iframe recovered stage3. Direct F-car drag changed column4→5, then full route finished2:25.59 with41moves. Buttons count one move per cell while one drag may span cells; time is the score, no claimed par equivalence. Two Safari clients contributed G/H moves to same stage; both saw updates, advanced stage2, Alice left→Bob became host with shared progress. Rooms left, extra tab closed, dark hub restored. Crew-total text corrected to use persistent run.moves after departing-player observation. Physical touch/keyboard-focus/reduced-motion runtime and hosted Pages/WebSocket checks still open.
+
+No push, main merge or deployment. Next stage: inspect Play Daily Air Hockey (ordered keys/sliding exit, not assumed paddle hockey), then implement solo, competitive and cooperative modes. Entire Doodle/Search manifest and other missing games/modes remain open in IMPLEMENTATION_PROGRESS.md.

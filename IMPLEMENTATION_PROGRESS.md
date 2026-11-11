@@ -51,7 +51,7 @@
 | Play Daily Air Hockey | None | Ordered key/slide/exit reference mechanics, not assumed paddle hockey |
 | Play Daily Coin Maze | None | All coins + pursuing chaser |
 | Play Daily Tile Fit | None | Tray/oversized pieces, rows/columns/boxes |
-| Play Daily Traffic Jam | None |3 timed sliding-car puzzles |
+| Play Daily Traffic Jam | Three timed sliding-car puzzles with fixed blockers;12 original solver-verified layouts. Solo local resume/best;2–10-player private-board races and shared co-op board. | Core loop implemented/tested; original puzzle bank rather than reference content. Physical touch/keyboard-focus browser QA and exact reference results/difficulty parity remain open. |
 | Play Daily Word Hunt | None |4×4 paths and3 same-letter shuffles |
 | Rhythm Plus (added by owner) | Core4-lane tap/hold/release game, scoring/results/calibration, map recording/editor/import/export and8 automatic song charts; Safari recorded+replayed2-note map for3 perfect judgments/3,000score | Full upstream V2 parity, community/discovery/accounts/multiplayer/variable scroll events and exact grading remain open. Automatic maps need human refinement; touch/mobile/import/export browser validation pending |
 | Daily Five (original extra) | Preserved, UTC date reset/local save, corrupted array shape filtered | Small word bank/no full dictionary; not a Play Daily replacement |
@@ -90,7 +90,8 @@ Every game needs single-player **and** multiplayer. Social games need computer p
 | Krillion, Krillocity, Noillirk | All pending | All pending | All pending |
 | Find Otto, On Brand, Scale of Things, What’s Your Guess? | All pending | All pending | All pending |
 | Layered/Bandle | All pending; actual stems/rule research needed | Pending | Pending |
-| Air Hockey, Coin Maze, Tile Fit, Traffic Jam, Word Hunt | All pending | All pending | All pending |
+| Traffic Jam | Solo three-stage run, local resume/best implemented/tested | Shared-seed races/server clock/private boards implemented/tested | Shared live board/revision conflicts/reconnect/host/leave implemented/tested |
+| Air Hockey, Coin Maze, Tile Fit, Word Hunt | All pending | All pending | All pending |
 | Every remaining interactive Google Doodle and Search game | Dated complete manifest + implementations pending | Per-game modes pending | Per-game modes pending |
 
 Final visual direction: animated2D, not3D. Cloudflare Pages frontend chosen; backend provider remains undecided. See RESUME.md/docs/STAGE_3.md before resuming.
@@ -104,3 +105,11 @@ Final visual direction: animated2D, not3D. Cloudflare Pages frontend chosen; bac
 - Solo random Rando match seats and practice prompt selector, ordering/preview/redeal/local favorites. Searchable pack picker with counts/source/licenses; narrow game content now precedes crew panel; practice hides invitations.
 - **34 tests passed**, lint/build/diff check passed. Real clients cover three-human match, solo bot lifecycle/rejoin/cleanup and practice isolation; rule cases cover multi-pick/privacy/ownership/deck conservation/wagers. Safari completed a bot match and ordered Pick 3 preview/favorite/reload. Xyzzy Red Box search/selection plus playable US+Red Box practice verified. Real 390px embedded Safari layout checked; physical touch not tested.
 - Remaining collection/mode gaps above are still open. No deployment, merge or new push. See RESUME.md for exact local commit state and next implementation stage.
+
+## Stage5 — Traffic Jam (2026-11-11)
+- Inspected reference in Safari:6×6 grid, orientation-constrained snapping, fixed blockers, rightward target exit, timer starting at Play, reset without clearing total clock. Official page advertises three timed puzzles; full reference stage2/3 completion/results was not manually reached. Implemented that defining loop with original CSS art/code and12 original generated puzzles; solver established legal paths for each.
+- Offline solo: deterministic three-stage routes (64 combinations), automatic next stage, timed splits/results, total moves, reset without stopping clock, validated saved-history replay/local best. Radio stays available; shared theme/motion/reduced-motion styling applied.
+- Competitive:2–10-player private boards on shared puzzle seed/server start, validated moves and fastest-time result/ties. Co-op: one authoritative board, atomic revisions, stale action feedback, per-player contribution scores plus lasting crew total. Reconnect, host transfer, leave and restart preserve correct state. Card-pack metadata no longer travels in unrelated room snapshots.
+- **40 tests passed**, lint/build/diff check passed; card/traffic integration follow-up passed after snapshot optimization. Added5rule cases plus1real-client integration exercising complete races/co-op and lifecycle. Initial leave-ack fixture error fixed; no outstanding failure.
+- Safari completed a full solo route, reload recovery, direct drag at actual390px CSS viewport and stage3 completion. Two Safari tabs contributed to same shared stage, advanced, then host left and remaining player kept board/control. Physical touch/keyboard-focus navigation not separately verified; hosted Pages flow still untested. One text-only follow-up preserves crew move totals after players leave, found in browser QA.
+- Temporary reference/client tabs closed; test rooms left; main dark hub restored. No push/merge/deployment. Full remaining matrix still applies.

@@ -6,6 +6,7 @@ import { useGameAudioFocus } from './club/club-state'
 import DrawingGame from './games/DrawingGame'
 import RhythmPlus from './games/RhythmPlus'
 import CardGame, { CardLobby } from './games/CardGame'
+import TrafficSolo, { TrafficLobby, TrafficLive } from './games/TrafficJam'
 import AnimatedNumber from './club/AnimatedNumber'
 import SonglessSolo, { SonglessLive, SonglessRoomSetup } from './games/Songless'
 import { Snake, Minesweeper } from './games/SoloClassics'
@@ -368,12 +369,12 @@ function App() {
                 )
             }
           />
-        ) : ['snake', 'mines', 'adarkroom', 'rhythm-plus', 'songless'].includes(page) ? (
+        ) : ['snake', 'mines', 'adarkroom', 'rhythm-plus', 'songless', 'traffic-solo'].includes(page) ? (
           <section className={`panel solo-panel ${page === 'adarkroom' ? 'full-game' : ''}`}>
             <button className="text-button" onClick={() => setPage('hub')}>
               ← Back to hub
             </button>
-            {page === 'songless' ? (
+            {page === 'traffic-solo' ? <TrafficSolo /> : page === 'songless' ? (
               <SonglessSolo />
             ) : page === 'rhythm-plus' ? (
               <RhythmPlus />
@@ -433,7 +434,9 @@ function App() {
             </div>
             <div className="room-layout">
               <section className="panel game-panel">
-                {room.phase === 'lobby' && room.type === 'cards' ? (
+                {room.type === 'traffic' ? (
+                  room.phase === 'lobby' ? <TrafficLobby room={room} action={action} connected={connected} /> : <TrafficLive room={room} action={action} connected={connected} />
+                ) : room.phase === 'lobby' && room.type === 'cards' ? (
                   <CardLobby room={room} action={action} connected={connected} />
                 ) : room.phase === 'lobby' ? (
                   <>

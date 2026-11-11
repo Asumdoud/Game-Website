@@ -1,5 +1,10 @@
 export const multiplayer = [
   {
+    id: 'traffic', name: 'Traffic Jam', reference: 'Play Daily Traffic Jam',
+    min: 2, max: 10, icon: '↗', category: 'Logic',
+    description: 'Slide cars, clear the exit. Three timed puzzles: race your friends or solve one board together.',
+  },
+  {
     id: 'songless-multiplayer',
     name: 'Songless Live',
     reference: 'Play Daily Guess the Song Multiplayer',
@@ -58,6 +63,10 @@ export const multiplayer = [
   },
 ]
 export const solo = [
+  {
+    id: 'traffic-solo', name: 'Traffic Jam · Solo', category: 'Logic', icon: '↗',
+    description: 'Free the target car through three sliding-car puzzles. Saved progress, new routes and your best time.',
+  },
   {
     id: 'songless',
     name: 'Songless',
