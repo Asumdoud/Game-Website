@@ -115,7 +115,7 @@ Final visual direction: animated2D, not3D. Cloudflare Pages frontend chosen; bac
 - Safari completed a full solo route, reload recovery, direct drag at actual390px CSS viewport and stage3 completion. Two Safari tabs contributed to same shared stage, advanced, then host left and remaining player kept board/control. Physical touch/keyboard-focus navigation not separately verified; hosted Pages flow still untested. One text-only follow-up preserves crew move totals after players leave, found in browser QA.
 - Temporary reference/client tabs closed; test rooms left; main dark hub restored. No push/merge/deployment. Full remaining matrix still applies.
 
-## Stage6 — Air Hockey (2026-11-11)
+## Stage6 — signed local12ad97c (2026-11-11)
 - Safari reference inspection completed stage1 into stage2:13×13 grid, axis slides until a wall, three ordered keys then unlocked exit, automatic next stage with total clock continuing. Stage2 Reset preserved timer. This is a sliding maze; no paddle-hockey substitution.
 - Original code/CSS art and12 BFS-verified maze layouts. Offline three-stage solo, keyboard/WASD/swipe/buttons, active-key/status/exit indicators, animated puck/reduced-motion rules, local validated save/best/splits/reset.64 route combinations, no daily limit.
 - Authoritative2–10-player private-board races and shared-puck co-op, server timing/match/revision/once-only completion, contribution scores/persistent totals, host/reconnect/leave/restart. Shared staged-run lifecycle, server race/co-op engine and timer UI extracted from Traffic Jam; existing saves and behavior preserved.
