@@ -4,22 +4,34 @@ import { spawn } from 'node:child_process'
 import { createServer } from 'node:net'
 import { io } from 'socket.io-client'
 
-const request = (socket, event, data) => new Promise(resolve => socket.emit(event, data, resolve))
-const delay = ms => new Promise(resolve => setTimeout(resolve, ms))
+const request = (socket, event, data) =>
+  new Promise((resolve, reject) =>
+    socket
+      .timeout(3000)
+      .emit(event, data, (err, result) => (err ? reject(err) : resolve(result))),
+  )
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
-test('rooms enforce rules, hide hands, reconnect, and play both games', async t => {
+test('rooms enforce rules, hide hands, reconnect, and play both games', async (t) => {
   const listener = createServer()
-  await new Promise(resolve => listener.listen(0, resolve))
+  await new Promise((resolve) => listener.listen(0, resolve))
   const port = listener.address().port
-  await new Promise(resolve => listener.close(resolve))
-  const server = spawn(process.execPath, ['index.js'], { cwd: import.meta.dirname, env: { ...process.env, PORT: String(port) } })
+  await new Promise((resolve) => listener.close(resolve))
+  const server = spawn(process.execPath, ['index.js'], {
+    cwd: import.meta.dirname,
+    env: { ...process.env, PORT: String(port) },
+  })
   t.after(() => server.kill())
   for (let i = 0; i < 50; i++) {
-    try { if ((await fetch(`http://localhost:${port}/health`)).ok) break } catch { /* waiting for server */ }
+    try {
+      if ((await fetch(`http://localhost:${port}/health`)).ok) break
+    } catch {
+      /* waiting for server */
+    }
     await delay(100)
   }
   const sockets = []
-  t.after(() => sockets.forEach(socket => socket.disconnect()))
+  t.after(() => sockets.forEach((socket) => socket.disconnect()))
   async function connect() {
     const socket = io(`http://localhost:${port}`, { reconnection: false })
     sockets.push(socket)
@@ -27,10 +39,14 @@ test('rooms enforce rules, hide hands, reconnect, and play both games', async t 
       socket.once('connect', resolve)
       socket.once('connect_error', reject)
     })
-    socket.on('state', state => { socket.state = state })
+    socket.on('state', (state) => {
+      socket.state = state
+    })
     return socket
   }
-  async function settle() { await delay(40) }
+  async function settle() {
+    await delay(40)
+  }
   const [a, b, c] = await Promise.all([connect(), connect(), connect()])
   const created = await request(a, 'create', { name: 'A', type: 'cards' })
   assert.ok(created.token)
@@ -42,24 +58,50 @@ test('rooms enforce rules, hide hands, reconnect, and play both games', async t 
   await request(a, 'action', { type: 'start' })
   await settle()
   assert.equal(a.state.phase, 'submit')
-  assert.equal(b.state.game.hand.length, 7)
+  assert.equal(b.state.game.hand.length, 10)
   assert.equal(a.state.players[1].hand, undefined)
-  assert.ok((await request(a, 'action', { type: 'submit', cardId: a.state.game.hand[0].id })).error)
-  await request(b, 'action', { type: 'submit', cardId: b.state.game.hand[0].id })
-  await request(c, 'action', { type: 'submit', cardId: c.state.game.hand[0].id })
+  assert.ok(
+    (
+      await request(a, 'action', {
+        type: 'submit',
+        roundId: a.state.game.roundId,
+        cardIds: [a.state.game.hand[0].id],
+      })
+    ).error,
+  )
+  await request(b, 'action', {
+    type: 'submit',
+    roundId: b.state.game.roundId,
+    cardIds: [b.state.game.hand[0].id],
+  })
+  await request(c, 'action', {
+    type: 'submit',
+    roundId: c.state.game.roundId,
+    cardIds: [c.state.game.hand[0].id],
+  })
   await settle()
   assert.equal(a.state.phase, 'judge')
   assert.equal(a.state.game.submissions[0].playerId, undefined)
-  await request(a, 'action', { type: 'judge', submissionId: a.state.game.submissions[0].id })
+  await request(a, 'action', {
+    type: 'judge',
+    roundId: a.state.game.roundId,
+    submissionId: a.state.game.submissions[0].id,
+  })
   await settle()
   assert.equal(a.state.phase, 'result')
-  assert.equal(a.state.players.reduce((sum, p) => sum + p.score, 0), 1)
+  assert.equal(
+    a.state.players.reduce((sum, p) => sum + p.score, 0),
+    1,
+  )
   b.disconnect()
   const replacement = await connect()
-  assert.equal((await request(replacement, 'join', { code: created.code, token: joined.token })).token, joined.token)
+  assert.equal(
+    (await request(replacement, 'join', { code: created.code, token: joined.token })).token,
+    joined.token,
+  )
   await settle()
   assert.equal(replacement.state.me, b.state.me)
-  await request(a, 'action', { type: 'next' })
+  await request(a, 'action', { type: 'next', roundId: a.state.game.roundId })
   await settle()
   assert.equal(a.state.game.czarId, replacement.state.me)
 

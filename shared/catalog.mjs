@@ -13,13 +13,15 @@ export const multiplayer = [
   },
   {
     id: 'cards',
-    name: 'Wild Cards',
+    name: 'Cards Against Humanity',
     reference: 'Cards Against Humanity',
-    min: 3,
+    solo: true,
+    min: 1,
     max: 10,
     icon: '✳',
     category: 'Party',
-    description: 'Fill the blanks. A rotating judge picks the funniest answer.',
+    description:
+      'Black cards, white cards, and your funniest answers. Official printable and Xyzzy decks, original rules, optional bots and practice.',
   },
   {
     id: 'strategy',

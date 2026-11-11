@@ -5,6 +5,7 @@ import { ClubControls } from './club/ClubContext'
 import { useGameAudioFocus } from './club/club-state'
 import DrawingGame from './games/DrawingGame'
 import RhythmPlus from './games/RhythmPlus'
+import CardGame, { CardLobby } from './games/CardGame'
 import AnimatedNumber from './club/AnimatedNumber'
 import SonglessSolo, { SonglessLive, SonglessRoomSetup } from './games/Songless'
 import { Snake, Minesweeper } from './games/SoloClassics'
@@ -415,24 +416,26 @@ function App() {
                 <button className="text-button" onClick={leave}>
                   ← Leave room
                 </button>
-                <div className="eyebrow">{`MULTIPLAYER · ${roomTypes[room.type].category.toUpperCase()}`}</div>
+                <div className="eyebrow">{room.type === 'cards' && room.cardOptions.mode === 'practice' ? 'SOLO · PRACTICE' : `MULTIPLAYER · ${roomTypes[room.type].category.toUpperCase()}`}</div>
                 <h1>{names[room.type]}</h1>
                 <p>
                   {connected
-                    ? 'Your room is ready for friends.'
+                    ? room.type === 'cards' && room.cardOptions.mode === 'practice' ? 'Your private hand workshop.' : 'Your room is ready for friends.'
                     : 'Connection lost. Reconnecting…'}
                 </p>
               </div>
-              <div className="room-code">
+              {!(room.type === 'cards' && room.cardOptions.mode === 'practice') && <div className="room-code">
                 <span>ROOM CODE</span>
                 <strong>{room.code}</strong>
                 <small>Share this code with friends</small>
                 <button onClick={copyInvite}>{copied ? 'Copied!' : 'Copy invite link'}</button>
-              </div>
+              </div>}
             </div>
             <div className="room-layout">
               <section className="panel game-panel">
-                {room.phase === 'lobby' ? (
+                {room.phase === 'lobby' && room.type === 'cards' ? (
+                  <CardLobby room={room} action={action} connected={connected} />
+                ) : room.phase === 'lobby' ? (
                   <>
                     <div className="section-title">
                       <div>
@@ -493,33 +496,6 @@ function App() {
                         </label>
                       </fieldset>
                     )}
-                    {room.type === 'cards' && (
-                      <div className="pack-list">
-                        <h3>Card packs</h3>
-                        <p>Choose the decks for this session. At least one pack is required.</p>
-                        {room.packs.map((pack) => (
-                          <label className="pack" key={pack.id}>
-                            <span>
-                              <strong>{pack.name}</strong>
-                              <small>Original community-friendly cards</small>
-                            </span>
-                            <input
-                              type="checkbox"
-                              checked={room.enabled.includes(pack.id)}
-                              disabled={!host}
-                              onChange={() =>
-                                action({
-                                  type: 'packs',
-                                  enabled: room.enabled.includes(pack.id)
-                                    ? room.enabled.filter((id) => id !== pack.id)
-                                    : [...room.enabled, pack.id],
-                                })
-                              }
-                            />
-                          </label>
-                        ))}
-                      </div>
-                    )}
                     <button
                       className="primary wide"
                       disabled={!host || !connected}
@@ -539,89 +515,12 @@ function App() {
                     connected={connected}
                   />
                 ) : room.type === 'cards' ? (
-                  <>
-                    <div className="section-title">
-                      <div>
-                        <div className="eyebrow">
-                          CARD CZAR · {playerName(room.game.czarId).toUpperCase()}
-                        </div>
-                        <h2>
-                          {room.phase === 'result'
-                            ? 'Round complete'
-                            : room.phase === 'judge'
-                              ? 'Time to judge'
-                              : 'Make it memorable.'}
-                        </h2>
-                      </div>
-                      <span className="pill">
-                        {room.game.submittedCount} / {room.players.length - 1} SUBMITTED
-                      </span>
-                    </div>
-                    <div className="prompt-card">
-                      <span>THE PROMPT ✳</span>
-                      <strong>{room.game.prompt}</strong>
-                    </div>
-                    {room.phase === 'submit' &&
-                      (room.me === room.game.czarId ? (
-                        <p className="notice">
-                          You’re the Card Czar. Wait for everyone to submit.
-                        </p>
-                      ) : room.game.submitted ? (
-                        <p className="notice">Your card is in. Waiting for the others…</p>
-                      ) : (
-                        <>
-                          <h3>Pick a card from your hand</h3>
-                          <div className="cards-grid">
-                            {room.game.hand.map((card) => (
-                              <button
-                                className="answer-card"
-                                key={card.id}
-                                onClick={() => action({ type: 'submit', cardId: card.id })}
-                              >
-                                {card.text}
-                                <span>✳</span>
-                              </button>
-                            ))}
-                          </div>
-                        </>
-                      ))}
-                    {room.phase === 'judge' && (
-                      <>
-                        <h3>
-                          {room.me === room.game.czarId
-                            ? 'Choose your favorite'
-                            : 'The Card Czar is choosing…'}
-                        </h3>
-                        <div className="cards-grid">
-                          {room.game.submissions.map((card) => (
-                            <button
-                              className="answer-card"
-                              key={card.id}
-                              disabled={room.me !== room.game.czarId}
-                              onClick={() => action({ type: 'judge', submissionId: card.id })}
-                            >
-                              {card.text}
-                              <span>✳</span>
-                            </button>
-                          ))}
-                        </div>
-                      </>
-                    )}
-                    {room.phase === 'result' && (
-                      <>
-                        <p className="notice">
-                          {room.game.winner
-                            ? `${playerName(room.game.winner.playerId)} wins with “${room.game.winner.text}”`
-                            : 'The winning player left the room.'}
-                        </p>
-                        {host && (
-                          <button className="primary" onClick={() => action({ type: 'next' })}>
-                            Next round →
-                          </button>
-                        )}
-                      </>
-                    )}
-                  </>
+                  <CardGame
+                    key={room.game.roundId}
+                    room={room}
+                    action={action}
+                    connected={connected}
+                  />
                 ) : (
                   <>
                     <div className="section-title">
@@ -722,7 +621,11 @@ function App() {
                         </strong>
                         <small>
                           {player.id === room.hostId ? 'Host · ' : ''}
-                          {player.connected ? 'Connected' : 'Reconnecting…'}
+                          {player.bot
+                            ? 'Computer player'
+                            : player.connected
+                              ? 'Connected'
+                              : 'Reconnecting…'}
                         </small>
                       </div>
                       {room.type !== 'strategy' && (
@@ -848,7 +751,8 @@ function App() {
                 {[...multiplayer.map((g) => ({ ...g, multi: true })), ...solo]
                   .filter(
                     (g) =>
-                      (category === 'All' || (category === 'Multiplayer') === !!g.multi) &&
+                      (category === 'All' ||
+                        (category === 'Multiplayer' ? !!g.multi : !g.multi || g.solo)) &&
                       `${g.name} ${g.description} ${g.reference || ''}`
                         .toLowerCase()
                         .includes(query.toLowerCase()),

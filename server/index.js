@@ -4,9 +4,19 @@ import { registerLibrary } from './library.js'
 import { fileURLToPath } from 'node:url'
 import { registerMediaRoutes } from './media.js'
 import { createServer } from 'node:http'
-import { randomBytes, randomInt, randomUUID } from 'node:crypto'
+import { randomBytes, randomUUID } from 'node:crypto'
 import { Server } from 'socket.io'
 import { packs } from './cards.js'
+import {
+  startCards,
+  cardAction,
+  cardView,
+  cardLeave,
+  cardsTick,
+  setCardBots,
+  normalizeCardOptions,
+  defaultCardOptions,
+} from './games/cards-game.js'
 import {
   beginSongless,
   songlessJoin,
@@ -60,8 +70,14 @@ const colors = [
   '#a3e635',
   '#818cf8',
 ]
-const pick = (items) => items[randomInt(items.length)]
 
+app.get('/api/cards/packs/:id', (req, res) => {
+  const pack = packs[req.params.id]
+  if (!pack || !pack.license) return res.status(404).end()
+  res.setHeader('Cache-Control', 'private, no-store')
+  res.setHeader('Content-Disposition', `attachment; filename="${req.params.id}-card-data.json"`)
+  res.json(pack)
+})
 registerLibrary(app, { allowedOrigins })
 registerSongless(app, rooms, { allowedOrigins })
 registerMediaRoutes(app, { allowedOrigins })
@@ -84,35 +100,6 @@ function playerFor(socket) {
   return { room, player }
 }
 
-function draw(room, kind) {
-  return pick(room.enabled.flatMap((key) => packs[key][kind]))
-}
-
-function startRound(room) {
-  const game = room.game
-  if (room.players.length < 3) {
-    room.phase = 'lobby'
-    room.game = null
-    return
-  }
-  game.czarIndex %= room.players.length
-  game.czarId = room.players[game.czarIndex].id
-  game.prompt = draw(room, 'prompts')
-  game.submissions = []
-  game.winner = null
-  for (const player of room.players) {
-    while (player.hand.length < 7)
-      player.hand.push({ id: randomUUID(), text: draw(room, 'answers') })
-  }
-  room.phase = 'submit'
-}
-
-function checkSubmissions(room) {
-  if (room.phase === 'submit' && room.game.submissions.length === room.players.length - 1) {
-    room.phase = 'judge'
-  }
-}
-
 function snapshot(room, player) {
   const state = {
     code: room.code,
@@ -123,36 +110,31 @@ function snapshot(room, player) {
     players: room.players.map((p) => ({
       id: p.id,
       name: p.name,
-      connected: Boolean(p.socketId),
+      connected: Boolean(p.socketId) || Boolean(p.bot),
+      bot: Boolean(p.bot),
       score: p.score,
       color: p.color,
     })),
     settings: room.settings,
+    cardOptions: room.cardOptions,
     songOptions: room.songOptions,
     songMode: room.songMode,
     listed: room.listed,
     enabled: room.enabled,
-    packs: Object.entries(packs).map(([id, pack]) => ({ id, name: pack.name })),
+    packs: Object.entries(packs).map(([id, pack]) => ({
+      id,
+      name: pack.name,
+      author: pack.author,
+      license: pack.license,
+      licenseUrl: pack.licenseUrl,
+      source: pack.source,
+      edition: pack.edition,
+      promptCount: pack.prompts.length,
+      answerCount: pack.answers.length,
+      download: pack.license ? `/api/cards/packs/${id}` : null,
+    })),
   }
-  if (room.type === 'cards' && room.game) {
-    const game = room.game
-    state.game = {
-      czarId: game.czarId,
-      prompt: game.prompt,
-      hand: player.hand,
-      submitted: game.submissions.some((s) => s.playerId === player.id),
-      submittedCount: game.submissions.length,
-      submissions:
-        room.phase === 'submit'
-          ? []
-          : game.submissions.map((s) => ({
-              id: s.id,
-              text: s.text,
-              ...(room.phase === 'result' ? { playerId: s.playerId } : {}),
-            })),
-      winner: game.winner,
-    }
-  }
+  if (room.type === 'cards' && room.game) state.game = cardView(room, player)
   if (room.type === 'strategy' && room.game) state.game = room.game
   if (isDrawing(room.type) && room.game) state.game = drawingView(room, player)
   if (room.type === 'songless-multiplayer' && room.game) state.game = songlessView(room, player)
@@ -171,24 +153,13 @@ function removePlayer(room, player) {
   if (index < 0) return
   room.players.splice(index, 1)
   if (room.type === 'songless-multiplayer' && room.game) delete room.game.slots[player.id]
-  if (!room.players.length) {
+  if (!room.players.some((p) => !p.bot)) {
     rooms.delete(room.code)
     return
   }
   if (room.hostId === player.id)
-    room.hostId = (room.players.find((p) => p.socketId) || room.players[0]).id
-  if (room.type === 'cards' && room.game) {
-    const game = room.game
-    if (game.czarId === player.id || room.players.length < 3) {
-      game.czarIndex = index % room.players.length
-      startRound(room)
-    } else {
-      game.czarIndex = room.players.findIndex((p) => p.id === game.czarId)
-      game.submissions = game.submissions.filter((s) => s.playerId !== player.id)
-      if (game.winner?.playerId === player.id) game.winner = null
-      checkSubmissions(room)
-    }
-  }
+    room.hostId = (room.players.find((p) => p.socketId) || room.players.find((p) => !p.bot)).id
+  if (room.type === 'cards' && room.game) cardLeave(room, player)
   if (room.type === 'strategy' && room.game) {
     for (const territory of room.game.territories) {
       if (territory.owner === player.id) {
@@ -304,7 +275,8 @@ io.on('connection', (socket) => {
       type: data.type,
       phase: 'lobby',
       players: [],
-      enabled: ['core'],
+      enabled: data.type === 'cards' ? ['pyx-2'] : ['core'],
+      cardOptions: data.type === 'cards' ? defaultCardOptions() : undefined,
       game: null,
       settings: { rounds: 3, seconds: 60, target: 7 },
       songOptions,
@@ -339,6 +311,10 @@ io.on('connection', (socket) => {
     if (!player) {
       const name = typeof data?.name === 'string' ? data.name.trim().slice(0, 20) : ''
       if (!name) return respond(callback, { error: 'Enter a nickname.' })
+      if (room.type === 'cards' && room.cardOptions.mode === 'practice')
+        return respond(callback, {
+          error: 'Practice is a solo workshop. Create another table to play together.',
+        })
       if (room.phase !== 'lobby' && room.type !== 'songless-multiplayer')
         return respond(callback, { error: 'This game has already started.' })
       if (room.players.length >= roomTypes[room.type].max)
@@ -393,7 +369,36 @@ io.on('connection', (socket) => {
         return fail(error.message)
       }
     } else if (
+      room.type === 'cards' &&
+      room.phase === 'lobby' &&
+      room.hostId === player.id &&
+      ['card-options', 'card-bots'].includes(data.type)
+    ) {
+      try {
+        if (data.type === 'card-bots') setCardBots(room, data.count)
+        else {
+          const next = normalizeCardOptions(data.options)
+          if (next.mode === 'practice' && room.players.filter((p) => !p.bot).length !== 1)
+            throw Error('Practice is solo. Start a separate table for your workshop.')
+          room.cardOptions = next
+          if (next.mode === 'practice') setCardBots(room, 0)
+        }
+      } catch (error) {
+        return fail(error.message)
+      }
+    } else if (
+      room.type === 'cards' &&
+      room.game &&
+      !['start', 'lobby', 'packs'].includes(data.type)
+    ) {
+      try {
+        cardAction(room, player, data)
+      } catch (error) {
+        return fail(error.message)
+      }
+    } else if (
       data.type === 'settings' &&
+      room.type !== 'cards' &&
       room.phase === 'lobby' &&
       room.hostId === player.id
     ) {
@@ -436,7 +441,7 @@ io.on('connection', (socket) => {
         return fail('Select at least one valid pack.')
       room.enabled = [...new Set(data.enabled)]
     } else if (data.type === 'start' && room.phase === 'lobby' && room.hostId === player.id) {
-      if (room.players.some((p) => !p.socketId))
+      if (room.players.some((p) => !p.bot && !p.socketId))
         return fail('Wait for players to reconnect or leave before starting.')
       if (isDrawing(room.type)) {
         if (room.players.length < roomTypes[room.type].min)
@@ -446,13 +451,11 @@ io.on('connection', (socket) => {
         })
         startDrawing(room)
       } else if (room.type === 'cards') {
-        if (room.players.length < 3) return fail('At least 3 players are needed.')
-        room.players.forEach((p) => {
-          p.score = 0
-          p.hand = []
-        })
-        room.game = { czarIndex: 0 }
-        startRound(room)
+        try {
+          startCards(room)
+        } catch (error) {
+          return fail(error.message)
+        }
       } else {
         if (room.players.length < 2) return fail('At least 2 players are needed.')
         room.game = {
@@ -465,44 +468,6 @@ io.on('connection', (socket) => {
         }
         room.phase = 'playing'
       }
-    } else if (
-      data.type === 'submit' &&
-      room.type === 'cards' &&
-      room.phase === 'submit' &&
-      player.id !== room.game.czarId
-    ) {
-      if (room.game.submissions.some((s) => s.playerId === player.id))
-        return fail('You already submitted.')
-      const index = player.hand.findIndex((card) => card.id === data.cardId)
-      if (index < 0) return fail('Card not found.')
-      const [card] = player.hand.splice(index, 1)
-      room.game.submissions.splice(randomInt(room.game.submissions.length + 1), 0, {
-        id: randomUUID(),
-        playerId: player.id,
-        text: card.text,
-      })
-      checkSubmissions(room)
-    } else if (
-      data.type === 'judge' &&
-      room.type === 'cards' &&
-      room.phase === 'judge' &&
-      player.id === room.game.czarId
-    ) {
-      const submission = room.game.submissions.find((s) => s.id === data.submissionId)
-      if (!submission) return fail('Submission not found.')
-      const winner = room.players.find((p) => p.id === submission.playerId)
-      if (!winner) return fail('Player no longer in room.')
-      winner.score++
-      room.game.winner = { playerId: winner.id, text: submission.text }
-      room.phase = 'result'
-    } else if (
-      data.type === 'next' &&
-      room.type === 'cards' &&
-      room.phase === 'result' &&
-      room.hostId === player.id
-    ) {
-      room.game.czarIndex = (room.game.czarIndex + 1) % room.players.length
-      startRound(room)
     } else if (data.type === 'move' && room.type === 'strategy' && room.phase === 'playing') {
       const from = room.game.territories.find((t) => t.id === data.from)
       const to = room.game.territories.find((t) => t.id === data.to)
@@ -552,6 +517,7 @@ const tick = setInterval(() => {
   const strategyDue = now - lastStrategyTick >= 1000
   if (strategyDue) lastStrategyTick = now
   for (const room of rooms.values()) {
+    if (room.type === 'cards' && room.game && cardsTick(room, now)) broadcast(room)
     if (room.type === 'songless-multiplayer' && songlessTick(room, now)) broadcast(room)
     if (isDrawing(room.type) && room.game && drawingTick(room, now)) broadcast(room)
     if (!strategyDue || room.type !== 'strategy' || room.phase !== 'playing') continue

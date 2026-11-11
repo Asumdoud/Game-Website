@@ -8,7 +8,7 @@ This is an incremental implementation. The full requested collection is tracked 
 
 | Game | Players | Current mode |
 | --- | --- | --- |
-| Wild Cards |3–10 | Original sample-card party game with rotating judge/server scores; full CAH rules/content remain open |
+| Cards Against Humanity |1–10 seats | Ten-card hands, ordered Pick 2/3, rotating Card Czar, Awesome Points; 42 Xyzzy packs and official printable classic. Solo Rando bots and practice available. |
 | Frontier |2–10 | Preserved independent20-tile territory game; not OpenFront |
 | Sketch & Guess |2–10 | Secret word selection, live pointer/touch drawing, guesses, hints, timed turns and server scores |
 | Picture Telephone |3–10 | Write→draw→describe chains with timers, missing-entry handling and full reveal |
@@ -73,7 +73,7 @@ The earlier read-only Jellyfin proxy remains optional in server/media.js (server
 
 Rooms are kept in one server process's memory. Refresh/reconnect in the same tab uses session storage to reclaim the seat within60 seconds. Host control transfers to a connected player immediately. After grace expiry the departed seat is removed; too few drawing/telephone players reset to lobby. New seats join cards/drawing/Frontier before start. Songless accepts mid-round joins; at least10seconds must remain for scored eligibility, otherwise that song is a warm-up. Host can end a game and restart from lobby. Songless supports up to50seats; other current room types retain10. Remaining reference caps, spectator modes, advanced moderation and durable room persistence remain open.
 
-Wild Cards packs are original samples in server/cards.js; they are not official CAH core/expansions. Frontier is independently written and deliberately simplified, not a port of OpenFront. Do not mistake either for completion of its requested reference.
+Cards Against Humanity defaults to Xyzzy’s published US base deck (500 white/100 black). All 42 packs from its Q3 2017 database are selectable, alongside the official historic printable (500 white/80 black); content attribution and CC BY-NC-SA terms are in server/data/README.md and each downloadable pack. This is an independent implementation, with no affiliation claimed. It is not the latest retail catalog or every custom Cardcast deck. Original Core/Arcade packs remain optional. Frontier is independently written and deliberately simplified, not a port of OpenFront.
 
 ## Verification and continuation
 

@@ -26,3 +26,6 @@ These are **suggested handoff tasks**, not assignments that have been sent:
 - Production shared-password gate protects HTTP app/media and Socket.IO; npm start requires CLUB_PASSWORD. Local dev stays loopback. Hosting remains undone; private HTTPS service configuration is a useful external task.
 - Media now lives in private-media/ and player uses /api/library. Keep originals/staging recoverable; no deletions. Avoid public raw/Pages media URLs. Exact GitHub push state is recorded in RESUME.md; inspect it rather than assuming.
 - High-value follow-up: manually refine automatic song charts, add permitted stems for Layered/Bandle, implement remaining Play Daily games and full reference-specific modes.
+
+## Latest local continuation —2026-11-11
+Stage3 signed b176cc6 and stage4 CAH work are local; inspect RESUME.md/git log for exact current hash before integration. Stage4 adds original card rules, bots/practice, official printable and all42 published Xyzzy packs, 34passing tests and Safari390px QA. No Subframe edits (owner canceled it). Backend provider still undecided, frontend Cloudflare Pages. Preserve data-license attribution and distinguish historic decks from unverified current retail/custom decks. No new push/deploy/assignment sent.

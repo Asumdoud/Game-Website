@@ -1,4 +1,4 @@
-# Game Website progress — 2026-11-10
+# Game Website progress — 2026-11-11
 
 ## Completed checkpoint 1
 - SSH-connected local feature branch `codex/game-club-expansion`, base main59c2286; repository/branches/PR1/issues reviewed. Source references and all owner clarifications recorded in docs/requirements.md.
@@ -28,7 +28,7 @@
 
 | Reference | Current implementation | Remaining / evidence limits |
 | --- | --- | --- |
-| Cards Against Humanity | Original Wild Cards preserved | Still 7-card single-pick sample packs; need10-card hands, multi-pick prompts, match goal, permitted full core content/attribution |
+| Cards Against Humanity | Original rules engine: ten-card hands, ordered Pick 2/3/Draw 2, private plays, rotating Czar/Awesome Points, optional target/wagers/Packing Heat/Meritocracy. All 42 published Xyzzy packs plus official historic printable; original club packs optional. Rando bots and solo workshop. | Full latest retail/custom Cardcast catalog, every house variant and cooperative extension remain open; first Czar is host. No claim of official affiliation. |
 | OpenFront | Original independent20-tile Frontier preserved | Full OpenFront absent: terrain/economy/structures/navy/diplomacy/nukes/etc. Upstream license research recorded; do not call Frontier a clone |
 | A Dark Room | Full upstream source integrated locally; shared theme; fire, unlocked forest, save/reload verified in Safari | Full long-run exploration/combat/endgame and mobile playthrough not verified |
 | 2018 Google console adventure | Reference identity confirmed | Not implemented; blue G finds other letters |
@@ -76,7 +76,7 @@ Every game needs single-player **and** multiplayer. Social games need computer p
 | Game / collection | Solo / computer players / practice | Competitive multiplayer | Cooperative multiplayer |
 | --- | --- | --- | --- |
 | Songless | Five-song solo implemented; practice via unlimited runs | Continuous live implemented/tested | Shared team implemented/tested |
-| Wild Cards / CAH | Bots/judge/practice pending | Existing sample-card mode; full CAH rules pending | Pending mode design/implementation |
+| Cards Against Humanity | Rando random bots plus solo prompt/hand/preview/favorites workshop implemented and tested | Original classic rules and published decks implemented/tested; optional goal and selected house rules | Pending extension; keep separate from original rules |
 | Frontier / OpenFront | Bots/practice pending; full OpenFront pending | Frontier only; full reference pending | Pending |
 | Sketch & Guess / skribbl | Computer artist/guessers and practice pending | Normal mode implemented | Pending |
 | Picture Telephone / Gartic | Computer partners and practice pending | Competitive variants pending | Normal collaborative chains implemented; further variants pending |
@@ -96,3 +96,11 @@ Every game needs single-player **and** multiplayer. Social games need computer p
 Final visual direction: animated2D, not3D. Cloudflare Pages frontend chosen; backend provider remains undecided. See RESUME.md/docs/STAGE_3.md before resuming.
 
 2026-11-11: Owner canceled Subframe; it made no changes. Safari verified the real app embedded at390px: responsive hub,1s clip playback, title search, correct answer/reveal6,417points. This is actual390px CSS layout, not a physical touch-device test. Temporary QA tab closed. README/controls now describe Songless modes and Pages-first private routing. Full25-test suite passed again; no deployment.
+
+## Stage4 — verified card-game checkpoint (2026-11-11)
+- Owner clarified CAH must directly follow the original and requested actual cards plus Xyzzy decks. Renamed the shelf entry Cards Against Humanity; actual content is default, optional original club packs remain available. No fixed goal is default. Computer/practice/co-op extensions remain explicitly separate from reference rules.
+- Imported the official historic 500-white/80-black printable under embedded CC BY-NC-SA 2.0. Added all 42 published Xyzzy packs, 541 unique black/2,039 unique white cards, under its explicit CC BY-NC-SA 3.0 card-data notice. Revision/hash and reproducible importers/attribution/downloads included. This is a historic catalog; no unverified latest retail or arbitrary Cardcast content claim.
+- Isolated server authority: ordered multi-pick/Draw 2, ten-card refill, physical draw/discard/reshuffle, anonymous shuffled submissions, rotating Czar, once-only points/wagers, optional match target, selected house rules, leave/reconnect/host recovery and bot-only cleanup. Added explicit validation for bonus packs missing one card color.
+- Solo random Rando match seats and practice prompt selector, ordering/preview/redeal/local favorites. Searchable pack picker with counts/source/licenses; narrow game content now precedes crew panel; practice hides invitations.
+- **34 tests passed**, lint/build/diff check passed. Real clients cover three-human match, solo bot lifecycle/rejoin/cleanup and practice isolation; rule cases cover multi-pick/privacy/ownership/deck conservation/wagers. Safari completed a bot match and ordered Pick 3 preview/favorite/reload. Xyzzy Red Box search/selection plus playable US+Red Box practice verified. Real 390px embedded Safari layout checked; physical touch not tested.
+- Remaining collection/mode gaps above are still open. No deployment, merge or new push. See RESUME.md for exact local commit state and next implementation stage.
