@@ -1,5 +1,7 @@
 # Stage7 — Coin Maze core and reference visual reconstruction
 
+Saved in signed local commit2dde8cb; no push/merge/deployment.
+
 Sequence executed: play reference in Safari; inspect published timing read-only; generate original safe mazes; implement pure pursuit/collection rules and solo saves; integrate server race/co-op ticks; build controls/HUD; verify rules/real clients/Safari; revisit reference visuals following owner’s latest steering; checkpoint.
 
 Rules:17×17 grid,250ms full-axis slides/coins along path; initial chaser delay3/2.5/2s, shortest-path cell steps500/450/400ms; slide collision/catch resets current stage/coins without resetting total clock; last-coin completion wins a path collision. Three timed stages, automatic advance, resets/splits/results.12 original generated mazes/four per tier/64 routes have safe timed solution verification. Original generator is scripts/generate-coin-puzzles.mjs.

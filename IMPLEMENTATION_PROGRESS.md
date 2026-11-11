@@ -125,7 +125,7 @@ Final visual direction: animated2D, not3D. Cloudflare Pages frontend chosen; bac
 - No new push/merge/deployment. Remaining games/modes and full Doodle/Search manifest still open. See RESUME.md for next concrete stage.
 
 
-## Stage7 — Coin Maze (2026-11-11)
+## Stage7 — Coin Maze, signed local2dde8cb (2026-11-11)
 - Inspected the actual reference in Safari, completed stage1→2, and inspected its published client timing read-only. Full-axis slides250ms; first valid move starts3/2.5/2s spawn delay; shortest-path chaser steps500/450/400ms. Crossing the chaser catches; last-coin clear takes priority. Catch restores current stage/coins without resetting total time.
 - Original17×17 mazes,12 safe timed solutions/four per tier,64 routes. Solo replay/save/best, three stages/splits/reset; pursuit freezes while solo tab is hidden/closed but total clock continues.2–10-player private races and shared-runner co-op use server chase/time, match/revision checks, contribution scores, reconnect/host/leave/restart. Live pursuit continues through disconnects.
 - Owner clarified: prioritize complete copying of listed games and make them as visually close as possible. Revisited reference in Safari and replaced initial club-styled gold maze/tagline with centered Coin Maze title/stage/time, blue brick walls/dark corridors, round gold coins, independently drawn blue runner, and pill Reset. Shared hub/theme/radio retained. This is close visual reconstruction, not a claim of pixel-perfect identity or full parity.
