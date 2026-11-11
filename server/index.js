@@ -1,21 +1,49 @@
 import express from 'express'
+import { fileURLToPath } from 'node:url'
+import { registerMediaRoutes } from './media.js'
 import { createServer } from 'node:http'
 import { randomBytes, randomInt, randomUUID } from 'node:crypto'
 import { Server } from 'socket.io'
 import { packs } from './cards.js'
+import { roomTypes } from '../shared/catalog.mjs'
+import {
+  isDrawing,
+  startDrawing,
+  drawingView,
+  drawingAction,
+  drawingTick,
+  drawingLeave,
+} from './games/drawing.js'
 
 const app = express()
 const http = createServer(app)
-const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
-  .split(',').map(origin => origin.trim()).filter(Boolean)
+const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173,http://localhost:3001')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean)
 const io = new Server(http, {
   cors: { origin: allowedOrigins, methods: ['GET', 'POST'] },
-  allowRequest: (req, callback) => callback(null, !req.headers.origin || allowedOrigins.includes(req.headers.origin)),
+  allowRequest: (req, callback) =>
+    callback(null, !req.headers.origin || allowedOrigins.includes(req.headers.origin)),
 })
 const rooms = new Map()
-const graceMs = 60_000
-const colors = ['#a78bfa', '#38bdf8', '#fb7185', '#fbbf24', '#34d399', '#f97316', '#e879f9', '#2dd4bf', '#a3e635', '#818cf8']
-const pick = items => items[randomInt(items.length)]
+const graceMs = Number(process.env.RECONNECT_GRACE_MS) || 60_000
+const colors = [
+  '#a78bfa',
+  '#38bdf8',
+  '#fb7185',
+  '#fbbf24',
+  '#34d399',
+  '#f97316',
+  '#e879f9',
+  '#2dd4bf',
+  '#a3e635',
+  '#818cf8',
+]
+const pick = (items) => items[randomInt(items.length)]
+
+registerMediaRoutes(app, { allowedOrigins })
+app.use(express.static(fileURLToPath(new URL('../client/dist', import.meta.url))))
 
 app.get('/health', (_req, res) => res.json({ ok: true }))
 
@@ -28,12 +56,14 @@ function code() {
 
 function playerFor(socket) {
   const room = rooms.get(socket.data.code)
-  const player = room?.players.find(p => p.id === socket.data.playerId && p.socketId === socket.id)
+  const player = room?.players.find(
+    (p) => p.id === socket.data.playerId && p.socketId === socket.id,
+  )
   return { room, player }
 }
 
 function draw(room, kind) {
-  return pick(room.enabled.flatMap(key => packs[key][kind]))
+  return pick(room.enabled.flatMap((key) => packs[key][kind]))
 }
 
 function startRound(room) {
@@ -49,7 +79,8 @@ function startRound(room) {
   game.submissions = []
   game.winner = null
   for (const player of room.players) {
-    while (player.hand.length < 7) player.hand.push({ id: randomUUID(), text: draw(room, 'answers') })
+    while (player.hand.length < 7)
+      player.hand.push({ id: randomUUID(), text: draw(room, 'answers') })
   }
   room.phase = 'submit'
 }
@@ -62,26 +93,43 @@ function checkSubmissions(room) {
 
 function snapshot(room, player) {
   const state = {
-    code: room.code, type: room.type, phase: room.phase, hostId: room.hostId,
-    me: player.id, players: room.players.map(p => ({
-      id: p.id, name: p.name, connected: Boolean(p.socketId), score: p.score, color: p.color,
+    code: room.code,
+    type: room.type,
+    phase: room.phase,
+    hostId: room.hostId,
+    me: player.id,
+    players: room.players.map((p) => ({
+      id: p.id,
+      name: p.name,
+      connected: Boolean(p.socketId),
+      score: p.score,
+      color: p.color,
     })),
-    enabled: room.enabled, packs: Object.entries(packs).map(([id, pack]) => ({ id, name: pack.name })),
+    settings: room.settings,
+    enabled: room.enabled,
+    packs: Object.entries(packs).map(([id, pack]) => ({ id, name: pack.name })),
   }
   if (room.type === 'cards' && room.game) {
     const game = room.game
     state.game = {
-      czarId: game.czarId, prompt: game.prompt, hand: player.hand,
-      submitted: game.submissions.some(s => s.playerId === player.id),
+      czarId: game.czarId,
+      prompt: game.prompt,
+      hand: player.hand,
+      submitted: game.submissions.some((s) => s.playerId === player.id),
       submittedCount: game.submissions.length,
-      submissions: room.phase === 'submit' ? [] : game.submissions.map(s => ({
-        id: s.id, text: s.text,
-        ...(room.phase === 'result' ? { playerId: s.playerId } : {}),
-      })),
+      submissions:
+        room.phase === 'submit'
+          ? []
+          : game.submissions.map((s) => ({
+              id: s.id,
+              text: s.text,
+              ...(room.phase === 'result' ? { playerId: s.playerId } : {}),
+            })),
       winner: game.winner,
     }
   }
   if (room.type === 'strategy' && room.game) state.game = room.game
+  if (isDrawing(room.type) && room.game) state.game = drawingView(room, player)
   return state
 }
 
@@ -100,15 +148,16 @@ function removePlayer(room, player) {
     rooms.delete(room.code)
     return
   }
-  if (room.hostId === player.id) room.hostId = room.players[0].id
+  if (room.hostId === player.id)
+    room.hostId = (room.players.find((p) => p.socketId) || room.players[0]).id
   if (room.type === 'cards' && room.game) {
     const game = room.game
     if (game.czarId === player.id || room.players.length < 3) {
       game.czarIndex = index % room.players.length
       startRound(room)
     } else {
-      game.czarIndex = room.players.findIndex(p => p.id === game.czarId)
-      game.submissions = game.submissions.filter(s => s.playerId !== player.id)
+      game.czarIndex = room.players.findIndex((p) => p.id === game.czarId)
+      game.submissions = game.submissions.filter((s) => s.playerId !== player.id)
       if (game.winner?.playerId === player.id) game.winner = null
       checkSubmissions(room)
     }
@@ -122,12 +171,13 @@ function removePlayer(room, player) {
     }
     checkStrategyWinner(room)
   }
+  if (isDrawing(room.type) && room.game) drawingLeave(room, player)
   broadcast(room)
 }
 
 function checkStrategyWinner(room) {
   if (room.phase !== 'playing') return
-  const owners = new Set(room.game.territories.map(t => t.owner).filter(Boolean))
+  const owners = new Set(room.game.territories.map((t) => t.owner).filter(Boolean))
   if (owners.size === 1) {
     room.game.winner = [...owners][0]
     room.phase = 'finished'
@@ -153,13 +203,30 @@ function respond(callback, result) {
   if (typeof callback === 'function') callback(result)
 }
 
-io.on('connection', socket => {
+io.on('connection', (socket) => {
   socket.on('create', (data, callback) => {
-    if (playerFor(socket).player) return respond(callback, { error: 'Leave your current room first.' })
+    if (playerFor(socket).player)
+      return respond(callback, { error: 'Leave your current room first.' })
     const name = typeof data?.name === 'string' ? data.name.trim().slice(0, 20) : ''
-    if (!name || !['cards', 'strategy'].includes(data?.type)) return respond(callback, { error: 'Choose a game and enter a nickname.' })
-    const room = { code: code(), type: data.type, phase: 'lobby', players: [], enabled: ['core'], game: null }
-    const player = { id: randomUUID(), token: randomBytes(24).toString('hex'), name, score: 0, hand: [], color: colors[0] }
+    if (!name || !Object.hasOwn(roomTypes, data?.type || ''))
+      return respond(callback, { error: 'Choose a game and enter a nickname.' })
+    const room = {
+      code: code(),
+      type: data.type,
+      phase: 'lobby',
+      players: [],
+      enabled: ['core'],
+      game: null,
+      settings: { rounds: 3, seconds: 60, target: 7 },
+    }
+    const player = {
+      id: randomUUID(),
+      token: randomBytes(24).toString('hex'),
+      name,
+      score: 0,
+      hand: [],
+      color: colors[0],
+    }
     room.hostId = player.id
     room.players.push(player)
     rooms.set(room.code, room)
@@ -169,16 +236,25 @@ io.on('connection', socket => {
   })
 
   socket.on('join', (data, callback) => {
-    if (playerFor(socket).player) return respond(callback, { error: 'Leave your current room first.' })
+    if (playerFor(socket).player)
+      return respond(callback, { error: 'Leave your current room first.' })
     const room = rooms.get(typeof data?.code === 'string' ? data.code.trim().toUpperCase() : '')
     if (!room) return respond(callback, { error: 'Room not found.' })
-    let player = typeof data?.token === 'string' && room.players.find(p => p.token === data.token)
+    let player = typeof data?.token === 'string' && room.players.find((p) => p.token === data.token)
     if (!player) {
       const name = typeof data?.name === 'string' ? data.name.trim().slice(0, 20) : ''
       if (!name) return respond(callback, { error: 'Enter a nickname.' })
-      if (room.phase !== 'lobby') return respond(callback, { error: 'This game has already started.' })
+      if (room.phase !== 'lobby')
+        return respond(callback, { error: 'This game has already started.' })
       if (room.players.length >= 10) return respond(callback, { error: 'This room is full.' })
-      player = { id: randomUUID(), token: randomBytes(24).toString('hex'), name, score: 0, hand: [], color: colors.find(color => !room.players.some(p => p.color === color)) }
+      player = {
+        id: randomUUID(),
+        token: randomBytes(24).toString('hex'),
+        name,
+        score: 0,
+        hand: [],
+        color: colors.find((color) => !room.players.some((p) => p.color === color)),
+      }
       room.players.push(player)
     }
     join(socket, room, player)
@@ -186,62 +262,150 @@ io.on('connection', socket => {
     broadcast(room)
   })
 
-  socket.on('leave', () => {
+  socket.on('leave', (callback) => {
     const { room, player } = playerFor(socket)
     if (!player) return
     socket.leave(room.code)
     socket.data = {}
     removePlayer(room, player)
+    respond(callback, { ok: true })
   })
 
   socket.on('action', (data, callback) => {
     const { room, player } = playerFor(socket)
-    const fail = message => respond(callback, { error: message })
+    const fail = (message) => respond(callback, { error: message })
     if (!player || !data || typeof data !== 'object') return fail('Join a room first.')
-    if (data.type === 'packs' && room.type === 'cards' && room.phase === 'lobby' && room.hostId === player.id) {
-      if (!Array.isArray(data.enabled) || !data.enabled.length || data.enabled.some(key => !Object.hasOwn(packs, key))) return fail('Select at least one valid pack.')
+    const now = Date.now()
+    if (!socket.data.actionWindow || now - socket.data.actionWindow > 1000) {
+      socket.data.actionWindow = now
+      socket.data.actionCount = 0
+    }
+    if (++socket.data.actionCount > 80) return fail('Slow down for a moment.')
+    if (data.type === 'settings' && room.phase === 'lobby' && room.hostId === player.id) {
+      const next = data.settings
+      if (
+        !next ||
+        !Number.isInteger(next.rounds) ||
+        next.rounds < 1 ||
+        next.rounds > 5 ||
+        !Number.isInteger(next.seconds) ||
+        next.seconds < 15 ||
+        next.seconds > 180 ||
+        !Number.isInteger(next.target) ||
+        next.target < 1 ||
+        next.target > 30
+      )
+        return fail('Invalid lobby settings.')
+      room.settings = { rounds: next.rounds, seconds: next.seconds, target: next.target }
+    } else if (isDrawing(room.type) && room.game && !['start', 'lobby'].includes(data.type)) {
+      try {
+        drawingAction(room, player, data)
+      } catch (error) {
+        return fail(error.message)
+      }
+    } else if (
+      data.type === 'packs' &&
+      room.type === 'cards' &&
+      room.phase === 'lobby' &&
+      room.hostId === player.id
+    ) {
+      if (
+        !Array.isArray(data.enabled) ||
+        !data.enabled.length ||
+        data.enabled.some((key) => !Object.hasOwn(packs, key))
+      )
+        return fail('Select at least one valid pack.')
       room.enabled = [...new Set(data.enabled)]
     } else if (data.type === 'start' && room.phase === 'lobby' && room.hostId === player.id) {
-      if (room.type === 'cards') {
+      if (room.players.some((p) => !p.socketId))
+        return fail('Wait for players to reconnect or leave before starting.')
+      if (isDrawing(room.type)) {
+        if (room.players.length < roomTypes[room.type].min)
+          return fail(`At least ${roomTypes[room.type].min} players are needed.`)
+        room.players.forEach((p) => {
+          p.score = 0
+        })
+        startDrawing(room)
+      } else if (room.type === 'cards') {
         if (room.players.length < 3) return fail('At least 3 players are needed.')
-        room.players.forEach(p => { p.score = 0; p.hand = [] })
+        room.players.forEach((p) => {
+          p.score = 0
+          p.hand = []
+        })
         room.game = { czarIndex: 0 }
         startRound(room)
       } else {
         if (room.players.length < 2) return fail('At least 2 players are needed.')
-        room.game = { territories: Array.from({ length: 20 }, (_, id) => ({
-          id, owner: room.players[id]?.id || null, troops: id < room.players.length ? 20 : 5,
-        })), winner: null }
+        room.game = {
+          territories: Array.from({ length: 20 }, (_, id) => ({
+            id,
+            owner: room.players[id]?.id || null,
+            troops: id < room.players.length ? 20 : 5,
+          })),
+          winner: null,
+        }
         room.phase = 'playing'
       }
-    } else if (data.type === 'submit' && room.type === 'cards' && room.phase === 'submit' && player.id !== room.game.czarId) {
-      if (room.game.submissions.some(s => s.playerId === player.id)) return fail('You already submitted.')
-      const index = player.hand.findIndex(card => card.id === data.cardId)
+    } else if (
+      data.type === 'submit' &&
+      room.type === 'cards' &&
+      room.phase === 'submit' &&
+      player.id !== room.game.czarId
+    ) {
+      if (room.game.submissions.some((s) => s.playerId === player.id))
+        return fail('You already submitted.')
+      const index = player.hand.findIndex((card) => card.id === data.cardId)
       if (index < 0) return fail('Card not found.')
       const [card] = player.hand.splice(index, 1)
-      room.game.submissions.splice(randomInt(room.game.submissions.length + 1), 0, { id: randomUUID(), playerId: player.id, text: card.text })
+      room.game.submissions.splice(randomInt(room.game.submissions.length + 1), 0, {
+        id: randomUUID(),
+        playerId: player.id,
+        text: card.text,
+      })
       checkSubmissions(room)
-    } else if (data.type === 'judge' && room.type === 'cards' && room.phase === 'judge' && player.id === room.game.czarId) {
-      const submission = room.game.submissions.find(s => s.id === data.submissionId)
+    } else if (
+      data.type === 'judge' &&
+      room.type === 'cards' &&
+      room.phase === 'judge' &&
+      player.id === room.game.czarId
+    ) {
+      const submission = room.game.submissions.find((s) => s.id === data.submissionId)
       if (!submission) return fail('Submission not found.')
-      const winner = room.players.find(p => p.id === submission.playerId)
+      const winner = room.players.find((p) => p.id === submission.playerId)
       if (!winner) return fail('Player no longer in room.')
       winner.score++
       room.game.winner = { playerId: winner.id, text: submission.text }
       room.phase = 'result'
-    } else if (data.type === 'next' && room.type === 'cards' && room.phase === 'result' && room.hostId === player.id) {
+    } else if (
+      data.type === 'next' &&
+      room.type === 'cards' &&
+      room.phase === 'result' &&
+      room.hostId === player.id
+    ) {
       room.game.czarIndex = (room.game.czarIndex + 1) % room.players.length
       startRound(room)
     } else if (data.type === 'move' && room.type === 'strategy' && room.phase === 'playing') {
-      const from = room.game.territories.find(t => t.id === data.from)
-      const to = room.game.territories.find(t => t.id === data.to)
-      if (!from || !to || from.owner !== player.id || !Number.isInteger(data.troops) || data.troops < 1 || data.troops >= from.troops) return fail('Invalid troop movement.')
-      const adjacent = (Math.abs(from.id - to.id) === 1 && Math.floor(from.id / 5) === Math.floor(to.id / 5)) || Math.abs(from.id - to.id) === 5
+      const from = room.game.territories.find((t) => t.id === data.from)
+      const to = room.game.territories.find((t) => t.id === data.to)
+      if (
+        !from ||
+        !to ||
+        from.owner !== player.id ||
+        !Number.isInteger(data.troops) ||
+        data.troops < 1 ||
+        data.troops >= from.troops
+      )
+        return fail('Invalid troop movement.')
+      const adjacent =
+        (Math.abs(from.id - to.id) === 1 && Math.floor(from.id / 5) === Math.floor(to.id / 5)) ||
+        Math.abs(from.id - to.id) === 5
       if (!adjacent) return fail('Choose an adjacent territory.')
       from.troops -= data.troops
       if (to.owner === player.id) to.troops += data.troops
-      else if (data.troops > to.troops) { to.owner = player.id; to.troops = data.troops - to.troops }
-      else to.troops -= data.troops
+      else if (data.troops > to.troops) {
+        to.owner = player.id
+        to.troops = data.troops - to.troops
+      } else to.troops -= data.troops
       checkStrategyWinner(room)
     } else if (data.type === 'lobby' && room.hostId === player.id && room.phase !== 'lobby') {
       room.phase = 'lobby'
@@ -255,20 +419,26 @@ io.on('connection', socket => {
     const { room, player } = playerFor(socket)
     if (!player) return
     player.socketId = null
+    if (room.hostId === player.id) room.hostId = (room.players.find((p) => p.socketId) || player).id
     player.timer = setTimeout(() => removePlayer(room, player), graceMs)
     broadcast(room)
   })
 })
 
+let lastStrategyTick = 0
 const tick = setInterval(() => {
+  const now = Date.now()
+  const strategyDue = now - lastStrategyTick >= 1000
+  if (strategyDue) lastStrategyTick = now
   for (const room of rooms.values()) {
-    if (room.type !== 'strategy' || room.phase !== 'playing') continue
+    if (isDrawing(room.type) && room.game && drawingTick(room, now)) broadcast(room)
+    if (!strategyDue || room.type !== 'strategy' || room.phase !== 'playing') continue
     for (const territory of room.game.territories) {
       if (territory.owner) territory.troops = Math.min(territory.troops + 1, 100)
     }
     broadcast(room)
   }
-}, 1000)
+}, 100)
 tick.unref()
 
 const port = Number(process.env.PORT) || 3001

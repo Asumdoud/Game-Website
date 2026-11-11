@@ -1,0 +1,44 @@
+# Requirements and reference evidence
+
+Owner requirements: Google Doc https://docs.google.com/document/d/1aWIEJNXAGgOwUm4HhfWUpLrKloLKHezU31Fhx6IrTak/edit (native connector read 2026-11-10, tab t.0). Goal: one website to play the group's games. Implementations must preserve core reference rules/controls/multiplayer; external links and placeholders do not satisfy scope. Use original/permitted code/assets and attribution. No deployment. Keep progress across credit interruptions.
+
+Document list: all Play Daily games (https://playdaily.org/), Cards Against Humanity, Open Front, A Dark Room, Google text console adventure, Gartic Phone, ev.io, skribbl.io, The Google Sketches (Snake, Halloween, Minesweeper, etc.). Only hyperlinks in Doc: Play Daily, ev.io, skribbl.io.
+
+Owner clarified: console adventure is 2018 blue-G letter hunt; **every interactive Google Doodle plus Search games**; music from permitted recordings/stems, check Jellyfin on Umbrel. Do not ask those identity questions again.
+
+## Play Daily inventory as of 2026-11-10
+- https://playdaily.org/krillion — 25 seconds, first valid answer locks; rare-answer tiers 10/15/30/60/85/100, 7-prompt classic, endless 3 air tanks (100 restores one), live synchronized rooms and duel. Reference AI validates uncatalogued answers; we must design a permitted equivalent or document/ask before reducing accepted answers.
+- https://playdaily.org/krillocity — 30s per prompt, multiple unique accepted answers; same rarity tiers, distance 10m per point; 7-prompt daily UTC once/day plus 2–16-player races, public late joins and private configurations.
+- https://playdaily.org/noillirk — common-answer survey scoring: 100 for #1, next 3 64, next 5 32, then 16/8/4; 7×25s; daily, classic, endless 3 balloons and live rooms.
+- https://playdaily.org/otto — date-seeded daily crowded animal scene, clue species/scarf/hat/top/carried object; pan/zoom; +10s miss; three narrowing hints +60s each; give up; elapsed time survives reload; UTC once/day. Original art required.
+- https://playdaily.org/color-logo — 3 logos per round, recolor using HSB; CIEDE2000 perceptual difference, score /10 each; 6 decks, recent avoidance. Need licensed logos or original rendering consistent with reference, not unrelated memory game.
+- https://playdaily.org/size-it-up — reference/target outlines, target resize by corner or ruler/arrow keys, paired zoom, lock/reveal; 5 rounds weighted 1,1,2,3,3; within 5% full /100, factor 2≈37, factor4 zero; original silhouettes.
+- https://playdaily.org/fermi — numeric estimation with units, arithmetic/suffix input, calculator/scratchpad; factor-of-10 survival streak, sources/derivation after guess, local best/current run.
+- https://playdaily.org/songless — clips .1–30s, search title/artist, wrong answer -500, skip zero, 5-song increasingly difficult run /50k; time unlocked costs score (0.1s=10000,1s=6417,3s=5093,30s=3500); genre/artist/year/clean filters.
+- https://playdaily.org/songless/multiplayer — shared 20s rounds auto-advance, same track, clip-length scoring + up to2500 speed, wrong -500; private invite/public rooms, late join eligibility at least10s left.
+- https://playdaily.org/bandle — Layered linked in site navigation but returns404 on direct retrieval. Need archive/rule evidence. Do not invent mechanics; separate instrument stems required.
+- https://playdaily.org/play/air-hockey — site description: collect keys in order then slide through unlocked exit. Need interactive inspection; do not implement standard two-paddle hockey by assumption.
+- https://playdaily.org/play/coin-maze — collect every coin while evading a chaser. Need interactive inspection.
+- https://playdaily.org/play/tile-fit — place tray blocks, oversized pieces, clear rows/columns/boxes. Need interactive inspection.
+- https://playdaily.org/play/traffic-jam — free target car through three timed traffic puzzles. Need interactive inspection.
+- https://playdaily.org/play/word-hunt — 4×4 word paths, three same-letter shuffles. Need interactive inspection.
+
+## Other references inspected
+https://garticphone.com/ confirms write → draw → describe → reveal loop.
+https://skribbl.io/ confirms choose secret word, draw, others guess, timed rounds/scores; variants/settings and moderation exceed stage-one normal-mode implementation.
+https://ev.io/ confirms FPS, team play, private rooms, respawn/abilities; complete gameplay inspection still required.
+https://github.com/openfrontio/OpenFrontIO README/license: full territory RTS with resources, structures, alliances; source licensed AGPL-3.0, resources CC BY-SA4.0, separate proprietary license. Original Frontier covers only a tiny independent subset.
+https://github.com/doublespeakgames/adarkroom: full upstream source MPL2.0. Local vendored source is integration, not external embed.
+https://s3.amazonaws.com/cah/CAH_MainGame.pdf: official free printable core deck uses CC BY-NC-SA2.0. Must retain attribution/noncommercial/sharealike if imported; no blanket permission for all expansions. Current original sample packs retained.
+
+## Repository review
+main 59c2286; merged PR1 “Add lightweight multiplayer and solo game hub,” copilot/build-game-hub 0 ahead/1 behind; no issues, no open PRs. PR explicitly says sample cards and simplified Frontier are not the originals. No Discussions tab surfaced. Current-author Agents filter empty, not evidence no other agent exists. Another local Codex chat was prompt preparation and did not edit source. Recheck remote before any push/rebase.
+
+## Additional owner requests during stage 1
+- Add a universal visual theme across every game and a universal media player.
+- Player must **hide and pause** for audio-dependent games like Songless/Bandle; restore its playlist/position on exit, do not mix clue audio with background music. Apply to rhythm games too.
+- Add **Rhythm Plus** as another playable reference game. Research official game/rules before implementation.
+- Owner asked how to host; answer informationally, do not deploy. Current single-instance Socket.IO backend + static Vite frontend; private group and Jellyfin media should stay private. Hosting choices/costs need current primary-source verification.
+
+## Later media-source request
+Owner explicitly requested copying media from Umbrel and uploading to GitHub if possible, instead of using the live Umbrel originals. Originals must remain unchanged. A focused question about the cleared whole-library vs specific-subset scope is pending; continue independent code while waiting. This supersedes the earlier preference for live Jellyfin sourcing. Small approved static assets can be bundled; large library hosting must account for GitHub's100MiB regular-file limit, LFS/Pages incompatibility and private-repo access. No files copied/uploaded yet.

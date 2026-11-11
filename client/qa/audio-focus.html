@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><title>Media focus regression fixture</title></head><body><div id="root"></div><script type="module">
+import React,{useState} from 'react';import{createRoot}from'react-dom/client';import{ClubProvider,ClubControls}from'/src/club/ClubContext.jsx';import{useGameAudioFocus}from'/src/club/club-state.js';import'/src/index.css';
+function Fixture(){const [game,setGame]=useState('hub');useGameAudioFocus(game);return React.createElement('main',null,React.createElement(ClubControls),React.createElement('h1',null,'Media focus regression fixture'),React.createElement('p',null,'Developer fixture only. These are audio-policy switches, not game implementations.'),React.createElement('output',{id:'audio-metrics','aria-label':'Audio playback state'}),...['hub','songless','bandle','rhythm-plus'].map(id=>React.createElement('button',{key:id,onClick:()=>setGame(id)},id)))}
+setInterval(()=>{const a=document.querySelector('audio'),out=document.getElementById('audio-metrics');if(a&&out)out.textContent=`Paused: ${a.paused}; position: ${a.currentTime.toFixed(1)} seconds`;},200);
+createRoot(document.getElementById('root')).render(React.createElement(ClubProvider,null,React.createElement(Fixture)))
+</script></body></html>
