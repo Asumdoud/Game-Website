@@ -29,3 +29,8 @@ Traffic rules engine,12 puzzle layouts, search-based generator, server modes and
 ## Air Hockey original implementation
 
 Sliding-puck rules,12 maze layouts, breadth-first search generator, CSS ice/puck/key art, and game integration use original code/content. https://playdaily.org/play/air-hockey was inspected for mechanics; no source, assets or level layouts copied. No affiliation claimed. The independently written staged lifecycle/room/timer components are shared with Traffic Jam.
+
+
+## Coin Maze original implementation
+
+The maze generator,12 layouts/solutions, pursuit/collection rules, game integration and CSS/vector art are independently written. https://playdaily.org/play/coin-maze was played and its public client timing inspected as reference evidence; no downloaded client source, sprites or level layouts are included. The blue brick/round coin/runner presentation reconstructs the observed general visual design using original CSS and vector drawings. No affiliation is claimed. Shared staged-room and clock utilities also serve the other route games.

@@ -1,5 +1,9 @@
 export const multiplayer = [
   {
+    id: 'coin-maze', name: 'Coin Maze', reference: 'Play Daily Coin Maze', min: 2, max: 10,
+    icon: '●', category: 'Arcade', description: 'Collect every coin before the chaser catches you. Race your own maze or steer one runner together.',
+  },
+  {
     id: 'air-hockey', name: 'Air Hockey', reference: 'Play Daily Air Hockey',
     min: 2, max: 10, icon: '◉', category: 'Logic',
     description: 'Slide the puck, collect three keys in order and unlock the exit. Race privately or guide one puck together.',
@@ -68,6 +72,10 @@ export const multiplayer = [
   },
 ]
 export const solo = [
+  {
+    id: 'coin-solo', name: 'Coin Maze · Solo', category: 'Arcade', icon: '●',
+    description: 'Slide through three mazes, sweep up the coins, and stay ahead of a real-time pursuer. Saved progress and best times.',
+  },
   {
     id: 'air-solo', name: 'Air Hockey · Solo', category: 'Logic', icon: '◉',
     description: 'Three icy mazes. Slide until a wall stops you, collect keys in order, and find the unlocked exit.',

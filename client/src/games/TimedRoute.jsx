@@ -1,14 +1,8 @@
-import { useEffect, useState } from 'react'
 import { routeTime } from '../../../shared/staged-run.mjs'
+import { useRouteClock } from './route-clock'
 import './traffic.css'
 export default function TimedRouteView({ run, board, instructions, onReset, connected = true, serverNow, children, title = 'One way out.', finishedTitle = 'The road is yours.', eyebrow = 'CLEAR A LITTLE SPACE' }) {
-  const [clock, setClock] = useState(() => Date.now())
-  useEffect(() => {
-    const receivedAt = Date.now()
-    const timer = setInterval(() => setClock(serverNow ? serverNow + Date.now() - receivedAt : Date.now()), 100)
-    return () => clearInterval(timer)
-  }, [serverNow])
-  const now = clock
+  const now = useRouteClock(serverNow)
   const done = run.finishedAt !== null
   return <div className="traffic-game">
     <div className="section-title"><div><div className="eyebrow">{eyebrow}</div><h2>{done ? finishedTitle : title}</h2></div><span className="pill">{Math.min(run.stage + 1, 3)} / 3 STAGES</span></div>

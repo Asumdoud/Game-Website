@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { publicRouteRun } from '../../shared/staged-run.mjs'
-export function stagedRoom({ createRun, advanceRun, modeKey, moveType }) {
+export function stagedRoom({ createRun, advanceRun, modeKey, moveType, tickRun }) {
   function start(room, now = Date.now()) {
     if (room.players.length < 2) throw Error('Invite at least one friend to start a race or team route.')
     const seed = randomUUID()
@@ -17,6 +17,7 @@ export function stagedRoom({ createRun, advanceRun, modeKey, moveType }) {
       standings: room.players.map((p) => { const run = g.runs[p.id]; return { playerId: p.id, stage: run.stage, done: run.finishedAt !== null, elapsed: run.finishedAt === null ? null : run.finishedAt - run.startedAt, moves: run.moves } }) }
   }
   function action(room, player, data, now = Date.now()) {
+    if (tickRun) tick(room, now)
     const g = room.game
     if (room.phase !== 'playing' || data.matchId !== g.matchId) throw Error('This route has changed.')
     const run = g.mode === 'cooperative' ? g.team : g.runs[player.id]
@@ -27,5 +28,18 @@ export function stagedRoom({ createRun, advanceRun, modeKey, moveType }) {
     finish(room)
   }
   function leave(room, player) { delete room.game.runs[player.id]; finish(room) }
-  return { start, view, action, leave }
+  function tick(room, now = Date.now()) {
+    if (!tickRun || !room.game || room.phase !== 'playing') return false
+    const g = room.game; let changed = false
+    if (g.mode === 'cooperative') {
+      const result = tickRun(g.team, now)
+      if (result.changed) { g.team = result.run; changed = true }
+    } else for (const p of room.players) {
+      const result = tickRun(g.runs[p.id], now)
+      if (result.changed) { g.runs[p.id] = result.run; p.score = result.run.splits.length; changed = true }
+    }
+    finish(room)
+    return changed
+  }
+  return { start, view, action, leave, tick }
 }
