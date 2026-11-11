@@ -16,6 +16,13 @@
 - Radio now loads copied Club library through backend routes. Actual Safari music playback and return from Rhythm Plus restored Dancing Queen at6.5s, same queue, paused.
 - Production refuses startup without a12-character CLUB_PASSWORD. HTTP app/media/API and Socket.IO handshakes require the club session; Secure/HttpOnly cookies and sign-out. No hosting/deployment.
 
+## Stage3 — verified local implementation
+- Songless solo5-song run:0.1–30s unlock, search/select guesses, penalties, skips, reveals/results/best, validated local resume and options. Eight approved copied recordings, Apple Music-matched year/genre metadata; local clean edits unverified and excluded by Clean only. Curated difficulty/hits set, no invented stream counts.
+- Songless Live:1–50player continuous20s guessing/6s reveal, independent unlocks/private answers, server scores/speed, late-join10s cutoff, auto rounds, reconnect/host/restart, private/listed rooms, chat/reactions/name changes. Co-op adds shared unlocks/attempts/team score and individual contribution scores.
+- Pages frontend adapter in functions/_middleware.js: protected static frontend via /api/access, same-origin proxy for login/API/media/Socket.IO, secure backend cookie forwarding, fail-closed missing backend. Backend host undecided. Compiles with Wrangler; real hosted upgrade flow unverified. No deployment.
+- Animated2D style across shared UI: page/shelf entrances, hover/press/focus/theme/radio/notifications/record deck, score interpolation, Mines/Snake/reveals and A Dark Room controls. Reduced-motion rules included. No3D dependency.
+-25tests pass; lint/build pass;3affected access/Pages tests passed after final follow-up. Safari solo fullrun and2-client co-op verified (team7,187), auto next rounds and host transfer. Compact desktop layout checked;390px/mobile/touch still open. Full stage3 documentation polish/local checkpoint remains before integration.
+
 ## Full requirements matrix
 “Implemented” below describes the stated mode, not every reference variant. Keep the remaining column open until verified.
 
@@ -38,8 +45,8 @@
 | Play Daily On Brand | None | HSB recolor, licensed/original brand graphics, CIEDE2000, decks |
 | Play Daily Scale of Things | None | Original silhouettes, resizing/zoom,5 weighted rounds |
 | Play Daily What's Your Guess? | None | Factor-of10 streak, safe arithmetic parser, sourced number bank |
-| Play Daily Guess the Song | Audio focus policy only | Actual song game not implemented; eight cleared copied tracks available for implementation |
-| Play Daily Guess the Song Multiplayer | Audio focus policy only | Shared20s clock/server scoring/gameplay/content pending |
+| Play Daily Guess the Song | Playable5-song solo, local save/results, search/clip unlock/penalty/skip/options; full Safari run | Eight-track starter pool; curated familiarity not reference stream ranking; clean edits unverified; intermediate scoring uses published-anchor log interpolation, exact hidden curve not claimed |
+| Play Daily Guess the Song Multiplayer | Continuous server-authoritative20s rounds/6s reveals, private+club-listed rooms, late-join warmups,1–50players, chat/reactions, co-op; real clients +Safari co-op | No50-client load test; exact hidden speed/scoring curve and advanced moderation parity unverified; eight-track pool |
 | Play Daily Layered/Bandle | Audio focus policy only | /bandle currently404; research rules and acquire permitted stems, not mixed recordings |
 | Play Daily Air Hockey | None | Ordered key/slide/exit reference mechanics, not assumed paddle hockey |
 | Play Daily Coin Maze | None | All coins + pursuing chaser |
@@ -62,3 +69,30 @@ Owner confirmed permission for the whole library, then clarified only some songs
 
 ## Collaboration
 Friend has a more available/higher-usage agent, especially useful for external tasks. Suggested handoffs and module boundaries in docs/AGENT_HANDOFF.md; no messages/assignments sent. Origin/main rechecked2026-11-10 and still59c2286. Signed feature commits a2b5ce5 and8e7f4d2 uploaded to origin/codex/game-club-expansion; remote SHA matched8e7f4d25cbd07c9e65ea8507608aa07e6180a5b3. No main merge or deployment.
+
+## Mandatory mode audit — latest owner requirement
+Every game needs single-player **and** multiplayer. Social games need computer players plus practice; originally solo games need suitable competitive and cooperative modes (owner answered “all”). Existing mixed catalog does not satisfy this.
+
+| Game / collection | Solo / computer players / practice | Competitive multiplayer | Cooperative multiplayer |
+| --- | --- | --- | --- |
+| Songless | Five-song solo implemented; practice via unlimited runs | Continuous live implemented/tested | Shared team implemented/tested |
+| Wild Cards / CAH | Bots/judge/practice pending | Existing sample-card mode; full CAH rules pending | Pending mode design/implementation |
+| Frontier / OpenFront | Bots/practice pending; full OpenFront pending | Frontier only; full reference pending | Pending |
+| Sketch & Guess / skribbl | Computer artist/guessers and practice pending | Normal mode implemented | Pending |
+| Picture Telephone / Gartic | Computer partners and practice pending | Competitive variants pending | Normal collaborative chains implemented; further variants pending |
+| A Dark Room | Full licensed source; long-run validation pending | Pending | Pending |
+| Google console adventure | Pending | Pending | Pending |
+| ev.io | Pending | Pending | Pending |
+| Snake | Standard solo implemented | Pending | Pending |
+| Minesweeper | Standard solo implemented | Pending | Pending |
+| Daily Five | Original solo implemented | Pending | Pending |
+| Rhythm Plus | Core solo/practice/editor implemented | Pending | Pending |
+| Krillion, Krillocity, Noillirk | All pending | All pending | All pending |
+| Find Otto, On Brand, Scale of Things, What’s Your Guess? | All pending | All pending | All pending |
+| Layered/Bandle | All pending; actual stems/rule research needed | Pending | Pending |
+| Air Hockey, Coin Maze, Tile Fit, Traffic Jam, Word Hunt | All pending | All pending | All pending |
+| Every remaining interactive Google Doodle and Search game | Dated complete manifest + implementations pending | Per-game modes pending | Per-game modes pending |
+
+Final visual direction: animated2D, not3D. Cloudflare Pages frontend chosen; backend provider remains undecided. See RESUME.md/docs/STAGE_3.md before resuming.
+
+2026-11-11: Owner canceled Subframe; it made no changes. Safari verified the real app embedded at390px: responsive hub,1s clip playback, title search, correct answer/reveal6,417points. This is actual390px CSS layout, not a physical touch-device test. Temporary QA tab closed. README/controls now describe Songless modes and Pages-first private routing. Full25-test suite passed again; no deployment.

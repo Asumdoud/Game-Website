@@ -9,6 +9,7 @@ import {
   rhythmSummary,
   validateChart,
 } from '../../../shared/rhythm-rules.mjs'
+import AnimatedNumber from '../club/AnimatedNumber'
 import { formatTime } from '../../../shared/media-rules.mjs'
 const serverUrl =
   import.meta.env.VITE_SERVER_URL ||
@@ -542,7 +543,7 @@ export default function RhythmPlus() {
               )
             })}
             {last && Math.abs(chartTime - last.time) < 0.6 && (
-              <div className={`rhythm-judgment ${last.result}`}>
+              <div key={`${last.time}-${last.lane}`} className={`rhythm-judgment ${last.result}`}>
                 {last.result.toUpperCase()}
                 {last.delta != null && (
                   <small>
@@ -618,7 +619,7 @@ export default function RhythmPlus() {
         </div>
         <aside className="rhythm-score">
           <div className="eyebrow">YOUR SESSION</div>
-          <strong>{(run?.score || 0).toLocaleString()}</strong>
+          <strong><AnimatedNumber value={run?.score || 0} /></strong>
           <p>
             Score · {formatTime(clock)} / {formatTime(duration)}
           </p>

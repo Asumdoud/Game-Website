@@ -6,11 +6,11 @@ Locally vendored source in client/public/games/adarkroom, from https://github.co
 
 A Dark Room by Michael Townsend, doublespeak games, and contributors. Mozilla Public License2.0; full license is retained at client/public/games/adarkroom/LICENSE.md. Included libraries and content retain their upstream notices. Source is shipped unminified alongside the local game and remains available at /games/adarkroom/. See its README, contributing guide, and upstream repository for original authorship.
 
-Integration changes: index.html uses bundled jQuery instead of the Google CDN; Google Analytics removed; added afterhours.css/afterhours.js bridge for the shared visual theme/mobile presentation. Preserve MPL obligations for covered modified files. Original game rules and progression source were not replaced.
+Integration changes: index.html uses bundled jQuery instead of the Google CDN; Google Analytics removed; added afterhours.css/afterhours.js bridge for the shared visual theme/mobile presentation and reduced-motion-aware control/notification animation. Preserve MPL obligations for covered modified files. Original game rules and progression source were not replaced.
 
 ## Original implementations
 
-The new drawing games, Snake, Minesweeper, shared theme, and media player use original code. Reference game names describe the requested gameplay references; no affiliation is claimed. No copyrighted card expansions, proprietary reference art, song recordings or stems are included.
+The new drawing games, Snake, Minesweeper, shared theme, and media player use original code. Reference game names describe the requested gameplay references; no affiliation is claimed. No copyrighted card expansions, proprietary reference art or instrument stems are included. The separate private-media starter recordings are owner-authorized copies, not claimed to be open-source; see private-media/README.md.
 
 ## OpenFront research only
 

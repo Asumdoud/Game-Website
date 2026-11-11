@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import express from 'express'
-import { createAccessGate } from './access.js'
+import { createAccessGate, safeReturn } from './access.js'
 test('private gate protects app/media, creates an HttpOnly session and revokes logout', async (t) => {
   const app = express(),
     gate = createAccessGate({ password: 'test-only-password', production: false })
@@ -18,6 +18,16 @@ test('private gate protects app/media, creates an HttpOnly session and revokes l
   assert.equal(locked.headers.get('location'), '/login')
   assert.equal((await fetch(base + '/api/library/audio/test')).status, 401)
   assert.equal((await fetch(base + '/health')).status, 200)
+  assert.equal((await fetch(base + '/api/access')).status, 401)
+  assert.equal(safeReturn('//outside.example'), '/')
+  assert.equal(safeReturn('/\\outside.example'), '/')
+  const invite = await fetch(base + '/?room=ABCDEF', { redirect: 'manual' })
+  assert.equal(invite.headers.get('location'), '/login?next=%2F%3Froom%3DABCDEF')
+  assert.match(
+    await (await fetch(base + '/login?next=%2F%3Froom%3DABCDEF')).text(),
+    /name="next" value="\/\?room=ABCDEF"/,
+  )
+
   assert.equal(
     (
       await fetch(base + '/login', {
@@ -37,6 +47,7 @@ test('private gate protects app/media, creates an HttpOnly session and revokes l
   assert.match(raw, /HttpOnly/)
   const cookie = raw.split(';')[0]
   assert.ok(gate.authorized({ headers: { cookie } }))
+  assert.equal((await fetch(base + '/api/access', { headers: { cookie } })).status, 200)
   assert.equal(await (await fetch(base, { headers: { cookie } })).text(), 'private app')
   await fetch(base + '/logout', { method: 'POST', headers: { cookie }, redirect: 'manual' })
   assert.equal(gate.authorized({ headers: { cookie } }), false)

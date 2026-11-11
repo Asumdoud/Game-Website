@@ -1,5 +1,17 @@
 export const multiplayer = [
   {
+    id: 'songless-multiplayer',
+    name: 'Songless Live',
+    reference: 'Play Daily Guess the Song Multiplayer',
+    min: 1,
+    max: 50,
+    icon: '♪',
+    category: 'Music',
+    audioFocus: 'exclusive',
+    description:
+      'Race to name the clip in 20 seconds. Continuous rounds, shorter clips and faster answers score more.',
+  },
+  {
     id: 'cards',
     name: 'Wild Cards',
     reference: 'Cards Against Humanity',
@@ -28,7 +40,8 @@ export const multiplayer = [
     max: 10,
     icon: '✎',
     category: 'Drawing',
-    description: 'Choose a secret word, draw it live, and race to guess your friends’ drawings.',
+    description:
+      'Choose a secret word, draw it live, and race to guess your friends’ drawings.',
   },
   {
     id: 'telephone',
@@ -38,10 +51,20 @@ export const multiplayer = [
     max: 10,
     icon: '↝',
     category: 'Drawing',
-    description: 'Write, draw, describe. Follow every wonderfully derailed story at the reveal.',
+    description:
+      'Write, draw, describe. Follow every wonderfully derailed story at the reveal.',
   },
 ]
 export const solo = [
+  {
+    id: 'songless',
+    name: 'Songless',
+    category: 'Music',
+    icon: '♪',
+    audioFocus: 'exclusive',
+    description:
+      'Five songs. Start with a tenth of a second, unlock more if you need it, and name that tune.',
+  },
   {
     id: 'rhythm-plus',
     name: 'Rhythm Plus',

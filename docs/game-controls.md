@@ -1,4 +1,4 @@
-# Games available in the first checkpoint
+# Game controls and current modes
 
 These are implemented games/modes in this checkpoint, not a claim that the entire requested collection or all reference variants are complete.
 
@@ -13,7 +13,7 @@ These are implemented games/modes in this checkpoint, not a claim that the entir
 | Minesweeper | Click/tap to reveal; right-click or Flag mode to flag. Click a revealed number to chord when flagged-neighbor count matches. Reveal every nonmine to win. | 9×9/10 or16×16/40. First click and its neighbors safe. Easy progress saves locally; medium progress does not. Timer, loss/reveal, restart. Exact Google's size presets/variants not complete. |
 | A Dark Room | Click light/stoke fire, then use unlocked gathering/building/exploration/combat controls. Full upstream game source is served locally. | Upstream local saves/export/import. Shared light/dark bridge. Opening fire/save verified; complete long-run progression and mobile endgame not yet played through. MPL2.0; see THIRD_PARTY_NOTICES.md. |
 
-Rooms are still in one server process's memory. Disconnect grace is60s; reconnect with same tab/session token. Host transfers to a connected player immediately. Departed players are removed at expiry; too few players reset the new drawing games to lobby. Host can end/restart in lobby. New seats join only before start. Large reference-specific late-join/spectator modes remain open. Player limit10 is preserved from the initial architecture.
+Rooms are still in one server process's memory. Disconnect grace is60s; reconnect with same tab/session token. Host transfers to a connected player immediately. Departed players are removed at expiry; too few players reset the new drawing games to lobby. Host can end/restart in lobby. New seats normally join before start; Songless accepts mid-game joins with a10second scored-eligibility cutoff. Songless supports50players; other current rooms retain10. Further reference-specific modes remain open.
 
 # Shared theme and radio
 
@@ -21,7 +21,7 @@ Header light/dark toggle applies to the hub and all current game shells and brid
 
 Music opens the universal player. Add local files (never uploaded), choose queue entries, play/pause, seek, previous/next, shuffle, repeat track, volume, remove tracks. Close the panel to keep music playing; reopen to control it. Queue/position continue through in-app game navigation. Reloading discards the queue and local file handles.
 
-Songless, Songless Multiplayer, Bandle/Layered and Rhythm Plus reserve audio: the player and Music button hide; background audio pauses. When leaving, the queue/position remain and player returns paused. Those games themselves are not implemented yet. Future audio-dependent games must declare exclusive audio in catalog metadata; see shared/media-rules.mjs and client/src/club/club-state.js.
+Songless, Songless Multiplayer, Bandle/Layered and Rhythm Plus reserve audio: the player and Music button hide; background audio pauses. When leaving, the queue/position remain and player returns paused. Songless solo/live/co-op and Rhythm Plus core are implemented; Bandle/Layered remains open. Future audio-dependent games must declare exclusive audio in catalog metadata; see shared/media-rules.mjs and client/src/club/club-state.js.
 
 Optional Jellyfin library uses backend-only JELLYFIN_URL and JELLYFIN_API_KEY. Client receives sanitized metadata and streams through the backend. No key is sent to the browser. Without configuration, local files still work. Live authenticated Jellyfin playback not yet verified. The music library is never modified by this app.
 
@@ -38,3 +38,17 @@ Record new chart starts the selected audio from zero. Each key press/release rec
 Eight starter charts are energy-onset automatic drafts. They give playable sessions but require musical/manual refinement before expert-chart quality. Current scope lacks full upstream discovery/community/accounts/multiplayer features, variable scroll-event editing and exact score compatibility. No standalone promise that every V2 feature is complete.
 
 The **Club library** now uses copied recordings served through the private backend, replacing the earlier default Jellyfin tab. Authenticated production access is required for those files. The optional old Jellyfin proxy is still present for future use, not active player sourcing.
+
+# Songless solo, competitive and cooperative
+
+Solo: choose filters, start5songs, Play clip for0.1s, unlock a longer window with the logarithmic slider, presets or+1s. Unlocking never reverses. Search title/artist, choose a recording, then Submit. Wrong guesses cost500from that song's remaining points; duplicate wrong guesses are rejected. Skip reveals for zero. Continue through five reveals/results. Current run and best save locally; reload/reopen Songless to recover. No daily limit. Narrow pools may repeat tracks.
+
+Scoring matches the published anchor values:0.1s10,000;0.5s7,388;1s6,417;3s5,093;10s4,006;30s3,500. Between anchors the implementation uses log interpolation; the hidden upstream curve is not claimed exact. Solo song scores floor at zero.
+
+Live: enter a nickname in music-room setup, choose filters and competitive or co-op, optionally list for signed-in club members, and create. Matching listed settings/mode merge into one room; private rooms require a code/link. Rounds start automatically after3s, guess for20s, reveal for6s, then continue. Join with at least10s remaining to score; otherwise listen to a warm-up. Correct live guesses add a linear speed bonus up to2,500 (full within first second); wrong guesses deduct500immediately and totals can be negative. Server time/unlocks control scores. Each guess includes the round identity; stale guesses cannot score the next song.
+
+Competitive: each player controls their own unlocks/attempts and score. Their correct/skipped answer is revealed only to them until the shared reveal. Co-op: everyone shares one listening window, tried answers and team result. A wrong guess costs the team500; any eligible player may solve or skip for the whole team. Individual crew scores show contributions; a solved team answer cannot score twice, including for late joiners.
+
+Play once to enable audio. Subsequent live rounds/reveals can play automatically; hidden tabs stop audio. Background radio pauses/hides. Chat/reactions and display-name changes are available in the live footer; a basic filter rejects listed abusive words and exact title spoilers, not a comprehensive moderation system. Host may restart/reset scores; leaving transfers control.
+
+Content: eight approved copied recordings with30sPCM excerpts. Year/genre metadata is catalog-matched; familiarity/hits are curated, not invented stream rankings. Local clean edits are unverified, so Clean only currently yields no matching tracks. Full reference catalog, exact intermediate/speed curve parity and advanced moderation remain open.

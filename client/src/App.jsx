@@ -5,6 +5,8 @@ import { ClubControls } from './club/ClubContext'
 import { useGameAudioFocus } from './club/club-state'
 import DrawingGame from './games/DrawingGame'
 import RhythmPlus from './games/RhythmPlus'
+import AnimatedNumber from './club/AnimatedNumber'
+import SonglessSolo, { SonglessLive, SonglessRoomSetup } from './games/Songless'
 import { Snake, Minesweeper } from './games/SoloClassics'
 
 const serverUrl =
@@ -137,7 +139,9 @@ function DailyPuzzleGame({ day, onBack }) {
             aria-label="Five letter guess"
             maxLength="5"
             value={guess}
-            onChange={(event) => setGuess(event.target.value.toUpperCase().replace(/[^A-Z]/g, ''))}
+            onChange={(event) =>
+              setGuess(event.target.value.toUpperCase().replace(/[^A-Z]/g, ''))
+            }
             placeholder="YOUR GUESS"
           />
           <button className="primary" disabled={guess.length !== 5}>
@@ -247,24 +251,26 @@ function App() {
     setPending(true)
     setConnectionStatus('Connecting…')
     const connection = socket()
-    connection.timeout(8000).emit(event, { ...data, name: nickname.trim() }, (timeout, result) => {
-      setPending(false)
-      if (timeout) {
-        setError('The server did not respond. Please try again.')
-        connection.disconnect()
-        socketRef.current = null
-        return
-      }
-      if (result.error) setError(result.error)
-      else {
-        writeStorage(
-          sessionStorage,
-          'room',
-          JSON.stringify({ code: result.code, token: result.token }),
-        )
-        setSelected(null)
-      }
-    })
+    connection
+      .timeout(8000)
+      .emit(event, { ...data, name: nickname.trim() }, (timeout, result) => {
+        setPending(false)
+        if (timeout) {
+          setError('The server did not respond. Please try again.')
+          connection.disconnect()
+          socketRef.current = null
+          return
+        }
+        if (result.error) setError(result.error)
+        else {
+          writeStorage(
+            sessionStorage,
+            'room',
+            JSON.stringify({ code: result.code, token: result.token }),
+          )
+          setSelected(null)
+        }
+      })
   }
   function action(data) {
     setError('')
@@ -323,7 +329,7 @@ function App() {
           <ClubControls />
         </div>
       </header>
-      <main id="main-content">
+      <main id="main-content" key={page}>
         {error && (
           <div className="error" role="alert">
             {error}
@@ -332,12 +338,43 @@ function App() {
             </button>
           </div>
         )}
-        {['snake', 'mines', 'adarkroom', 'rhythm-plus'].includes(page) ? (
+        {page === 'songless-setup' ? (
+          <SonglessRoomSetup
+            nickname={nickname}
+            onNickname={setNickname}
+            pending={pending}
+            onBack={() => setPage('hub')}
+            onCreate={(songOptions, listed, songMode) =>
+              enter('create', {
+                type: 'songless-multiplayer',
+                songOptions,
+                listed,
+                songMode,
+              })
+            }
+            onJoin={(roomCode) => enter('join', { code: roomCode })}
+            loadRooms={(done) =>
+              socket()
+                .timeout(5000)
+                .emit('songless:list', (err, result) =>
+                  done(
+                    err
+                      ? {
+                          error: 'Could not load rooms. Check your connection.',
+                        }
+                      : result,
+                  ),
+                )
+            }
+          />
+        ) : ['snake', 'mines', 'adarkroom', 'rhythm-plus', 'songless'].includes(page) ? (
           <section className={`panel solo-panel ${page === 'adarkroom' ? 'full-game' : ''}`}>
             <button className="text-button" onClick={() => setPage('hub')}>
               ← Back to hub
             </button>
-            {page === 'rhythm-plus' ? (
+            {page === 'songless' ? (
+              <SonglessSolo />
+            ) : page === 'rhythm-plus' ? (
               <RhythmPlus />
             ) : page === 'snake' ? (
               <Snake />
@@ -347,15 +384,18 @@ function App() {
               <>
                 <h1>A Dark Room</h1>
                 <p>
-                  Full locally hosted game by doublespeak games and contributors. Progress saves on
-                  this device. <a href="/games/adarkroom/LICENSE.md">MPL-2.0 license</a> ·{' '}
+                  Full locally hosted game by doublespeak games and contributors. Progress saves
+                  on this device. <a href="/games/adarkroom/LICENSE.md">MPL-2.0 license</a> ·{' '}
                   <a href="/games/adarkroom/README.md">Source information</a>
                 </p>
                 <iframe
                   data-club-game
                   onLoad={(e) =>
                     e.currentTarget.contentWindow.postMessage(
-                      { type: 'afterhours-theme', theme: document.documentElement.dataset.theme },
+                      {
+                        type: 'afterhours-theme',
+                        theme: document.documentElement.dataset.theme,
+                      },
                       location.origin,
                     )
                   }
@@ -378,7 +418,9 @@ function App() {
                 <div className="eyebrow">{`MULTIPLAYER · ${roomTypes[room.type].category.toUpperCase()}`}</div>
                 <h1>{names[room.type]}</h1>
                 <p>
-                  {connected ? 'Your room is ready for friends.' : 'Connection lost. Reconnecting…'}
+                  {connected
+                    ? 'Your room is ready for friends.'
+                    : 'Connection lost. Reconnecting…'}
                 </p>
               </div>
               <div className="room-code">
@@ -397,12 +439,14 @@ function App() {
                         <div className="eyebrow">THE WAITING ROOM</div>
                         <h2>Get everyone in.</h2>
                       </div>
-                      <span className="pill">{room.players.length} / 10 PLAYERS</span>
+                      <span className="pill">
+                        {room.players.length} / {roomTypes[room.type].max} PLAYERS
+                      </span>
                     </div>
                     <p>
                       {roomTypes[room.type].description} Requires {roomTypes[room.type].min}–
-                      {roomTypes[room.type].max} players. Share the invite, then start when everyone
-                      is ready.
+                      {roomTypes[room.type].max} players. Share the invite, then start when
+                      everyone is ready.
                     </p>
                     {['sketch', 'telephone'].includes(room.type) && (
                       <fieldset className="lobby-settings" disabled={!host || !connected}>
@@ -415,7 +459,10 @@ function App() {
                               onChange={(e) =>
                                 action({
                                   type: 'settings',
-                                  settings: { ...room.settings, rounds: Number(e.target.value) },
+                                  settings: {
+                                    ...room.settings,
+                                    rounds: Number(e.target.value),
+                                  },
                                 })
                               }
                             >
@@ -432,7 +479,10 @@ function App() {
                             onChange={(e) =>
                               action({
                                 type: 'settings',
-                                settings: { ...room.settings, seconds: Number(e.target.value) },
+                                settings: {
+                                  ...room.settings,
+                                  seconds: Number(e.target.value),
+                                },
                               })
                             }
                           >
@@ -479,6 +529,8 @@ function App() {
                     </button>
                     <p className="hint">{`Requires at least ${roomTypes[room.type].min} players.`}</p>
                   </>
+                ) : room.type === 'songless-multiplayer' ? (
+                  <SonglessLive room={room} action={action} connected={connected} />
                 ) : ['sketch', 'telephone'].includes(room.type) ? (
                   <DrawingGame
                     key={`${room.code}-${room.game.step ?? room.game.turn}-${room.phase === 'lobby'}`}
@@ -511,7 +563,9 @@ function App() {
                     </div>
                     {room.phase === 'submit' &&
                       (room.me === room.game.czarId ? (
-                        <p className="notice">You’re the Card Czar. Wait for everyone to submit.</p>
+                        <p className="notice">
+                          You’re the Card Czar. Wait for everyone to submit.
+                        </p>
                       ) : room.game.submitted ? (
                         <p className="notice">Your card is in. Waiting for the others…</p>
                       ) : (
@@ -593,7 +647,9 @@ function App() {
                           <button
                             key={tile.id}
                             className={`territory ${selected === tile.id ? 'selected' : ''}`}
-                            style={{ '--territory-color': owner?.color || '#64748b' }}
+                            style={{
+                              '--territory-color': owner?.color || '#64748b',
+                            }}
                             disabled={room.phase !== 'playing'}
                             onClick={() => {
                               if (selected === null) {
@@ -637,7 +693,7 @@ function App() {
                     </p>
                   </>
                 )}
-                {host && room.phase !== 'lobby' && (
+                {host && room.phase !== 'lobby' && room.type !== 'songless-multiplayer' && (
                   <button
                     className="text-button return-lobby"
                     onClick={() => {
@@ -669,12 +725,17 @@ function App() {
                           {player.connected ? 'Connected' : 'Reconnecting…'}
                         </small>
                       </div>
-                      {room.type !== 'strategy' && <b>{player.score}</b>}
+                      {room.type !== 'strategy' && (
+                        <b>
+                          <AnimatedNumber value={player.score} />
+                        </b>
+                      )}
                     </div>
                   ))}
                 </div>
                 <div className="aside-note">
-                  Good games are better together. Invite up to 10 players.
+                  Good games are better together. Invite up to {roomTypes[room.type].max}{' '}
+                  players.
                 </div>
               </aside>
             </div>
@@ -692,8 +753,8 @@ function App() {
                   <span>Great company.</span>
                 </h1>
                 <p>
-                  A little corner of the internet for big laughs, friendly rivalries, and one more
-                  round.
+                  A little corner of the internet for big laughs, friendly rivalries, and one
+                  more round.
                 </p>
                 <div className="hero-tags">
                   <span>✳ &nbsp; PLAY TOGETHER</span>
@@ -772,7 +833,11 @@ function App() {
                 </label>
                 <div className="filter-tabs" aria-label="Filter games">
                   {['All', 'Multiplayer', 'Solo'].map((c) => (
-                    <button key={c} aria-pressed={category === c} onClick={() => setCategory(c)}>
+                    <button
+                      key={c}
+                      aria-pressed={category === c}
+                      onClick={() => setCategory(c)}
+                    >
                       {c}
                     </button>
                   ))}
@@ -812,7 +877,8 @@ function App() {
                       <button
                         disabled={pending && game.multi}
                         onClick={() => {
-                          if (game.multi) enter('create', { type: game.id })
+                          if (game.id === 'songless-multiplayer') setPage('songless-setup')
+                          else if (game.multi) enter('create', { type: game.id })
                           else {
                             setError('')
                             setPage(game.id)
@@ -824,7 +890,9 @@ function App() {
                     </article>
                   ))}
               </div>
-              <p className="shelf-note">Pick a game, bring your people, and make a night of it.</p>
+              <p className="shelf-note">
+                Pick a game, bring your people, and make a night of it.
+              </p>
             </section>
           </>
         )}

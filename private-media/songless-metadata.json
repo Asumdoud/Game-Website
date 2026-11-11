@@ -1,0 +1,106 @@
+{
+  "note": "Song metadata matched through Apple Music catalog on 2026-11-10; catalog rating does not verify the local recording edit. All local clean statuses remain unverified. Difficulty is a curated club ordering, not streaming counts. All starter songs are in the curated hits set.",
+  "tracks": [
+    {
+      "id": "abba-dancing-queen",
+      "year": 1976,
+      "genres": [
+        "Pop",
+        "Soft Rock",
+        "Pop/Rock",
+        "R&B/Soul",
+        "Disco",
+        "Adult Contemporary"
+      ],
+      "catalogId": "1422648513",
+      "cleanVerified": false,
+      "hit": true,
+      "difficulty": 3
+    },
+    {
+      "id": "eminem-lose-yourself",
+      "year": 2002,
+      "genres": [
+        "Soundtrack",
+        "Soundtrack",
+        "Hip-Hop/Rap"
+      ],
+      "catalogId": "1440903439",
+      "cleanVerified": false,
+      "hit": true,
+      "difficulty": 4
+    },
+    {
+      "id": "queen-bohemian-rhapsody",
+      "year": 1975,
+      "genres": [
+        "Rock"
+      ],
+      "catalogId": "6781024437",
+      "cleanVerified": false,
+      "hit": true,
+      "difficulty": 1
+    },
+    {
+      "id": "queen-dont-stop-me-now",
+      "year": 1978,
+      "genres": [
+        "Rock"
+      ],
+      "catalogId": "6781079518",
+      "cleanVerified": false,
+      "hit": true,
+      "difficulty": 7
+    },
+    {
+      "id": "nirvana-smells-like-teen-spirit",
+      "year": 1991,
+      "genres": [
+        "Rock"
+      ],
+      "catalogId": "1440783625",
+      "cleanVerified": false,
+      "hit": true,
+      "difficulty": 6
+    },
+    {
+      "id": "linkin-park-in-the-end",
+      "year": 2000,
+      "genres": [
+        "Alternative"
+      ],
+      "catalogId": "590431785",
+      "cleanVerified": false,
+      "hit": true,
+      "difficulty": 5
+    },
+    {
+      "id": "michael-jackson-billie-jean",
+      "year": 1982,
+      "genres": [
+        "Pop",
+        "Rock"
+      ],
+      "catalogId": "269573364",
+      "cleanVerified": false,
+      "hit": true,
+      "difficulty": 2
+    },
+    {
+      "id": "coldplay-yellow",
+      "year": 2000,
+      "genres": [
+        "Alternative",
+        "Rock",
+        "Adult Alternative",
+        "Pop",
+        "Britpop",
+        "Indie Rock"
+      ],
+      "catalogId": "1122782283",
+      "cleanVerified": false,
+      "hit": true,
+      "difficulty": 8
+    }
+  ]
+}

@@ -45,3 +45,10 @@ Owner explicitly requested copying media from Umbrel and uploading to GitHub ins
 
 ## Rhythm Plus evidence and stage2 boundary
 Official https://rhythm-plus.com/ and https://wiki.rhythm-plus.com/ inspected:4 lanes using D/F/J/K or touch, held notes released at tail, map creation by playing along. Original implementation now has those core controls, timing judgments/combo/results, calibration and recording/editor/import/export. Eight copied tracks have editable automatic onset-detected beginner charts. Exact upstream grading and full V2 feature parity (including community/discovery/accounts/multiplayer/variable scroll events) remain open; no claim of total parity. Safari recorded a hold+tap chart then replayed for3 Perfect judgments; copied-song chart/audio and radio isolation verified. Browser mobile/import-export checks still open.
+
+## Latest mode/design/hosting decisions
+Frontend host is Cloudflare Pages; backend host not chosen. Do not deploy. Need a private Pages entry plus portable WebSocket/Node service; earlier recommendation of hosting both on one Node origin is superseded as the preferred hosting layout.
+
+Owner requires **single-player and multiplayer for every game**. Social games need computer players **plus** practice modes (explicitly confirmed). Originally solo games need suitable competitive and cooperative options (owner answered “all”). Every existing implementation needs a mode audit; do not claim both just because the hub includes a mixture. Maintain missing modes in the progress matrix.
+
+Design: after suggesting Bruno Simon's technology, owner explicitly corrected **“Dont make it 3d, just make it look good.”** Final direction: polished2D, consistent theme, responsive layouts. No need to add Three.js/WebGL or an immersive driving hub. No3D dependencies were added.
