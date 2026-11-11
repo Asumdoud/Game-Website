@@ -1,3 +1,4 @@
+import TimedRouteView from './TimedRoute'
 import { useEffect, useRef, useState } from 'react'
 import { trafficPuzzle, trafficMoves, trafficTime, createTrafficRun, advanceTraffic, restoreTrafficRun } from '../../../shared/traffic-rules.mjs'
 import './traffic.css'
@@ -71,27 +72,8 @@ function Board({ run, onMove, disabled }) {
     </div>
   </>
 }
-function RunView({ run, onMove, onReset, connected = true, serverNow, children }) {
-  const [clock, setClock] = useState(() => Date.now())
-  useEffect(() => {
-    const receivedAt = Date.now()
-    const timer = setInterval(() => setClock(serverNow ? serverNow + Date.now() - receivedAt : Date.now()), 100)
-    return () => clearInterval(timer)
-  }, [serverNow])
-  const now = clock
-  const done = run.finishedAt !== null
-  return <div className="traffic-game">
-    <div className="section-title"><div><div className="eyebrow">CLEAR A LITTLE SPACE</div><h2>{done ? 'The road is yours.' : 'One way out.'}</h2></div><span className="pill">{Math.min(run.stage + 1, 3)} / 3 STAGES</span></div>
-    <div className="traffic-stats"><strong aria-label="Elapsed time">{trafficTime((run.finishedAt ?? now) - run.startedAt)}</strong><span>{run.moves} moves</span><span>{run.seed.slice(0, 8)} · route</span></div>
-    {!done ? <>
-      <p>Drag cars along their lanes, or select one and use the arrow controls. Clear the target’s path to the right. Striped squares stay fixed.</p>
-      <Board key={`${run.seed}-${run.stage}`} run={run} onMove={onMove} disabled={!connected} />
-      <button className="text-button traffic-reset" disabled={!connected} onClick={onReset}>↻ Reset this stage</button>
-      <p className="hint">The clock keeps running through resets, reloads and time away. Clearing a stage starts the next one automatically.</p>
-    </> : <p className="notice" role="status">All three puzzles cleared in {trafficTime(run.finishedAt - run.startedAt)}.</p>}
-    <ol className="traffic-splits">{run.splits.map((split, i) => <li key={i}>Stage {i + 1} <strong>{trafficTime(split.elapsed - (run.splits[i - 1]?.elapsed || 0))}</strong><span>{split.moves} moves</span></li>)}</ol>
-    {children}
-  </div>
+function RunView(props) {
+  return <TimedRouteView {...props} instructions="Drag cars along their lanes, or select one and use the arrow controls. Clear the target’s path to the right. Striped squares stay fixed." board={<Board key={`${props.run.seed}-${props.run.stage}`} run={props.run} onMove={props.onMove} disabled={!props.connected && props.connected !== undefined} />} />
 }
 export default function TrafficSolo() {
   const [run, setRun] = useState(() => restoreTrafficRun(read(storageKey)))

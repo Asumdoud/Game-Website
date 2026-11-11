@@ -1,5 +1,10 @@
 export const multiplayer = [
   {
+    id: 'air-hockey', name: 'Air Hockey', reference: 'Play Daily Air Hockey',
+    min: 2, max: 10, icon: '◉', category: 'Logic',
+    description: 'Slide the puck, collect three keys in order and unlock the exit. Race privately or guide one puck together.',
+  },
+  {
     id: 'traffic', name: 'Traffic Jam', reference: 'Play Daily Traffic Jam',
     min: 2, max: 10, icon: '↗', category: 'Logic',
     description: 'Slide cars, clear the exit. Three timed puzzles: race your friends or solve one board together.',
@@ -63,6 +68,10 @@ export const multiplayer = [
   },
 ]
 export const solo = [
+  {
+    id: 'air-solo', name: 'Air Hockey · Solo', category: 'Logic', icon: '◉',
+    description: 'Three icy mazes. Slide until a wall stops you, collect keys in order, and find the unlocked exit.',
+  },
   {
     id: 'traffic-solo', name: 'Traffic Jam · Solo', category: 'Logic', icon: '↗',
     description: 'Free the target car through three sliding-car puzzles. Saved progress, new routes and your best time.',

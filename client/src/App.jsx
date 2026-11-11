@@ -7,6 +7,7 @@ import DrawingGame from './games/DrawingGame'
 import RhythmPlus from './games/RhythmPlus'
 import CardGame, { CardLobby } from './games/CardGame'
 import TrafficSolo, { TrafficLobby, TrafficLive } from './games/TrafficJam'
+import AirSolo, { AirLobby, AirLive } from './games/AirHockey'
 import AnimatedNumber from './club/AnimatedNumber'
 import SonglessSolo, { SonglessLive, SonglessRoomSetup } from './games/Songless'
 import { Snake, Minesweeper } from './games/SoloClassics'
@@ -369,12 +370,12 @@ function App() {
                 )
             }
           />
-        ) : ['snake', 'mines', 'adarkroom', 'rhythm-plus', 'songless', 'traffic-solo'].includes(page) ? (
+        ) : ['snake', 'mines', 'adarkroom', 'rhythm-plus', 'songless', 'traffic-solo', 'air-solo'].includes(page) ? (
           <section className={`panel solo-panel ${page === 'adarkroom' ? 'full-game' : ''}`}>
             <button className="text-button" onClick={() => setPage('hub')}>
               ← Back to hub
             </button>
-            {page === 'traffic-solo' ? <TrafficSolo /> : page === 'songless' ? (
+            {page === 'air-solo' ? <AirSolo /> : page === 'traffic-solo' ? <TrafficSolo /> : page === 'songless' ? (
               <SonglessSolo />
             ) : page === 'rhythm-plus' ? (
               <RhythmPlus />
@@ -434,7 +435,9 @@ function App() {
             </div>
             <div className="room-layout">
               <section className="panel game-panel">
-                {room.type === 'traffic' ? (
+                {room.type === 'air-hockey' ? (
+                  room.phase === 'lobby' ? <AirLobby room={room} action={action} connected={connected} /> : <AirLive room={room} action={action} connected={connected} />
+                ) : room.type === 'traffic' ? (
                   room.phase === 'lobby' ? <TrafficLobby room={room} action={action} connected={connected} /> : <TrafficLive room={room} action={action} connected={connected} />
                 ) : room.phase === 'lobby' && room.type === 'cards' ? (
                   <CardLobby room={room} action={action} connected={connected} />

@@ -48,7 +48,7 @@
 | Play Daily Guess the Song | Playable5-song solo, local save/results, search/clip unlock/penalty/skip/options; full Safari run | Eight-track starter pool; curated familiarity not reference stream ranking; clean edits unverified; intermediate scoring uses published-anchor log interpolation, exact hidden curve not claimed |
 | Play Daily Guess the Song Multiplayer | Continuous server-authoritative20s rounds/6s reveals, private+club-listed rooms, late-join warmups,1–50players, chat/reactions, co-op; real clients +Safari co-op | No50-client load test; exact hidden speed/scoring curve and advanced moderation parity unverified; eight-track pool |
 | Play Daily Layered/Bandle | Audio focus policy only | /bandle currently404; research rules and acquire permitted stems, not mixed recordings |
-| Play Daily Air Hockey | None | Ordered key/slide/exit reference mechanics, not assumed paddle hockey |
+| Play Daily Air Hockey | Three-stage sliding puck, walls, ordered3keys/unlocked exit;12 original solver-verified13×13 mazes. Offline saved solo/best, authoritative private races and shared co-op. | Core loop implemented/tested; original maze bank rather than reference layouts. Physical touch and exact reference difficulty/animation/results parity remain open. |
 | Play Daily Coin Maze | None | All coins + pursuing chaser |
 | Play Daily Tile Fit | None | Tray/oversized pieces, rows/columns/boxes |
 | Play Daily Traffic Jam | Three timed sliding-car puzzles with fixed blockers;12 original solver-verified layouts. Solo local resume/best;2–10-player private-board races and shared co-op board. | Core loop implemented/tested; original puzzle bank rather than reference content. Physical touch/keyboard-focus browser QA and exact reference results/difficulty parity remain open. |
@@ -91,7 +91,8 @@ Every game needs single-player **and** multiplayer. Social games need computer p
 | Find Otto, On Brand, Scale of Things, What’s Your Guess? | All pending | All pending | All pending |
 | Layered/Bandle | All pending; actual stems/rule research needed | Pending | Pending |
 | Traffic Jam | Solo three-stage run, local resume/best implemented/tested | Shared-seed races/server clock/private boards implemented/tested | Shared live board/revision conflicts/reconnect/host/leave implemented/tested |
-| Air Hockey, Coin Maze, Tile Fit, Word Hunt | All pending | All pending | All pending |
+| Air Hockey | Solo three-stage run/save/best implemented/tested | Shared-seed private races/server time implemented/tested | Shared puck/key order/reconnect/host/leave implemented/tested |
+| Coin Maze, Tile Fit, Word Hunt | All pending | All pending | All pending |
 | Every remaining interactive Google Doodle and Search game | Dated complete manifest + implementations pending | Per-game modes pending | Per-game modes pending |
 
 Final visual direction: animated2D, not3D. Cloudflare Pages frontend chosen; backend provider remains undecided. See RESUME.md/docs/STAGE_3.md before resuming.
@@ -113,3 +114,11 @@ Final visual direction: animated2D, not3D. Cloudflare Pages frontend chosen; bac
 - **40 tests passed**, lint/build/diff check passed; card/traffic integration follow-up passed after snapshot optimization. Added5rule cases plus1real-client integration exercising complete races/co-op and lifecycle. Initial leave-ack fixture error fixed; no outstanding failure.
 - Safari completed a full solo route, reload recovery, direct drag at actual390px CSS viewport and stage3 completion. Two Safari tabs contributed to same shared stage, advanced, then host left and remaining player kept board/control. Physical touch/keyboard-focus navigation not separately verified; hosted Pages flow still untested. One text-only follow-up preserves crew move totals after players leave, found in browser QA.
 - Temporary reference/client tabs closed; test rooms left; main dark hub restored. No push/merge/deployment. Full remaining matrix still applies.
+
+## Stage6 — Air Hockey (2026-11-11)
+- Safari reference inspection completed stage1 into stage2:13×13 grid, axis slides until a wall, three ordered keys then unlocked exit, automatic next stage with total clock continuing. Stage2 Reset preserved timer. This is a sliding maze; no paddle-hockey substitution.
+- Original code/CSS art and12 BFS-verified maze layouts. Offline three-stage solo, keyboard/WASD/swipe/buttons, active-key/status/exit indicators, animated puck/reduced-motion rules, local validated save/best/splits/reset.64 route combinations, no daily limit.
+- Authoritative2–10-player private-board races and shared-puck co-op, server timing/match/revision/once-only completion, contribution scores/persistent totals, host/reconnect/leave/restart. Shared staged-run lifecycle, server race/co-op engine and timer UI extracted from Traffic Jam; existing saves and behavior preserved.
+- **46 tests passed**, lint/build/diff check clean.5new Air rule cases plus real-client Air integration; Traffic Jam tests and real clients rerun. All12 solutions, future-key order, locked exit, reset/replay corruption, race privacy/forged completion, simultaneous actions, lifecycle tested.
+- Safari complete solo52slides/1:45.04; keyboard, stage2 resume and swipe at390px, stage2/3 completion. Two tabs shared stage1 and13slides; Alice left→Bob host with stage2/key state/crew total preserved. Traffic Jam old saved result2:25.59/41moves reopened after refactor. Test rooms left, extra tab closed, dark hub restored. Physical touch/hosted deployment not checked.
+- No new push/merge/deployment. Remaining games/modes and full Doodle/Search manifest still open. See RESUME.md for next concrete stage.

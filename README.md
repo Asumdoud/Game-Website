@@ -8,6 +8,7 @@ This is an incremental implementation. The full requested collection is tracked 
 
 | Game | Players | Current mode |
 | --- | --- | --- |
+| Air Hockey |1 solo;2–10 in rooms | Three-stage sliding-puck/key puzzle,12 original mazes, solo save/best, private-board races and shared-puck co-op |
 | Traffic Jam |1 solo;2–10 in rooms | Three timed sliding-car puzzles,12 original solved layouts, solo resume/best, shared-seed races and live cooperative boards |
 | Cards Against Humanity |1–10 seats | Ten-card hands, ordered Pick 2/3, rotating Card Czar, Awesome Points; 42 Xyzzy packs and official printable classic. Solo Rando bots and practice available. |
 | Frontier |2–10 | Preserved independent20-tile territory game; not OpenFront |

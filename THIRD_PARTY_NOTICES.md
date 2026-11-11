@@ -25,3 +25,7 @@ Pretend You’re Xyzzy’s card database by Andy Janata, based on Cards Against 
 ## Traffic Jam original implementation
 
 Traffic rules engine,12 puzzle layouts, search-based generator, server modes and CSS vehicle art are original work. https://playdaily.org/play/traffic-jam was inspected for reference mechanics; no upstream code, images or puzzle layouts copied. Shared seed races and cooperative rooms are extensions requested by the owner. No affiliation claimed.
+
+## Air Hockey original implementation
+
+Sliding-puck rules,12 maze layouts, breadth-first search generator, CSS ice/puck/key art, and game integration use original code/content. https://playdaily.org/play/air-hockey was inspected for mechanics; no source, assets or level layouts copied. No affiliation claimed. The independently written staged lifecycle/room/timer components are shared with Traffic Jam.

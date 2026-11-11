@@ -1,5 +1,6 @@
 import express from 'express'
 import { startTraffic, trafficAction, trafficView, trafficLeave } from './games/traffic.js'
+import { startAir, airAction, airView, airLeave } from './games/air.js'
 import { createAccessGate } from './access.js'
 import { registerLibrary } from './library.js'
 import { fileURLToPath } from 'node:url'
@@ -118,6 +119,7 @@ function snapshot(room, player) {
     })),
     settings: room.settings,
     trafficMode: room.trafficMode,
+    airMode: room.airMode,
     cardOptions: room.cardOptions,
     songOptions: room.songOptions,
     songMode: room.songMode,
@@ -138,6 +140,7 @@ function snapshot(room, player) {
   }
   if (room.type === 'cards' && room.game) state.game = cardView(room, player)
   if (room.type === 'traffic' && room.game) state.game = trafficView(room, player)
+  if (room.type === 'air-hockey' && room.game) state.game = airView(room, player)
   if (room.type === 'strategy' && room.game) state.game = room.game
   if (isDrawing(room.type) && room.game) state.game = drawingView(room, player)
   if (room.type === 'songless-multiplayer' && room.game) state.game = songlessView(room, player)
@@ -164,6 +167,7 @@ function removePlayer(room, player) {
     room.hostId = (room.players.find((p) => p.socketId) || room.players.find((p) => !p.bot)).id
   if (room.type === 'cards' && room.game) cardLeave(room, player)
   if (room.type === 'traffic' && room.game) trafficLeave(room, player)
+  if (room.type === 'air-hockey' && room.game) airLeave(room, player)
   if (room.type === 'strategy' && room.game) {
     for (const territory of room.game.territories) {
       if (territory.owner === player.id) {
@@ -282,6 +286,7 @@ io.on('connection', (socket) => {
       enabled: data.type === 'cards' ? ['pyx-2'] : ['core'],
       cardOptions: data.type === 'cards' ? defaultCardOptions() : undefined,
       trafficMode: data.type === 'traffic' ? 'competitive' : undefined,
+      airMode: data.type === 'air-hockey' ? 'competitive' : undefined,
       game: null,
       settings: { rounds: 3, seconds: 60, target: 7 },
       songOptions,
@@ -361,7 +366,12 @@ io.on('connection', (socket) => {
       socket.data.actionCount = 0
     }
     if (++socket.data.actionCount > 80) return fail('Slow down for a moment.')
-    if (room.type === 'traffic' && data.type === 'traffic-options' && room.phase === 'lobby' && room.hostId === player.id) {
+    if (room.type === 'air-hockey' && data.type === 'air-options' && room.phase === 'lobby' && room.hostId === player.id) {
+      if (!['competitive', 'cooperative'].includes(data.mode)) return fail('Choose race or cooperative mode.')
+      room.airMode = data.mode
+    } else if (room.type === 'air-hockey' && room.game && !['lobby', 'start'].includes(data.type)) {
+      try { airAction(room, player, data, now) } catch (error) { return fail(error.message) }
+    } else if (room.type === 'traffic' && data.type === 'traffic-options' && room.phase === 'lobby' && room.hostId === player.id) {
       if (!['competitive', 'cooperative'].includes(data.mode)) return fail('Choose race or cooperative mode.')
       room.trafficMode = data.mode
     } else if (room.type === 'traffic' && room.game && !['lobby', 'start'].includes(data.type)) {
@@ -453,7 +463,9 @@ io.on('connection', (socket) => {
     } else if (data.type === 'start' && room.phase === 'lobby' && room.hostId === player.id) {
       if (room.players.some((p) => !p.bot && !p.socketId))
         return fail('Wait for players to reconnect or leave before starting.')
-      if (room.type === 'traffic') {
+      if (room.type === 'air-hockey') {
+        try { startAir(room) } catch (error) { return fail(error.message) }
+      } else if (room.type === 'traffic') {
         try { startTraffic(room) } catch (error) { return fail(error.message) }
       } else if (isDrawing(room.type)) {
         if (room.players.length < roomTypes[room.type].min)
