@@ -1,0 +1,25 @@
+{
+  "icons": [
+    {
+      "purpose": "maskable",
+      "sizes": "64x64",
+      "src": "/images/Favicon.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "64x64",
+      "src": "/images/Favicon.png",
+      "type": "image/png"
+    }
+  ],
+  "orientation": "any",
+  "display_override": ["fullscreen", "minimal-ui"],
+  "display": "standalone",
+  "dir": "auto",
+  "lang": "en",
+  "name": "OpenFront.io",
+  "short_name": "OpenFront",
+  "start_url": "/",
+  "id": "/"
+}

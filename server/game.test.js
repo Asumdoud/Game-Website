@@ -7,7 +7,7 @@ import { io } from 'socket.io-client'
 const request = (socket, event, data) => new Promise(resolve => socket.emit(event, data, resolve))
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms))
 
-test('rooms enforce rules, hide hands, reconnect, and play both games', async t => {
+test('rooms enforce rules, hide hands, and reconnect', async t => {
   const listener = createServer()
   await new Promise(resolve => listener.listen(0, resolve))
   const port = listener.address().port
@@ -63,14 +63,7 @@ test('rooms enforce rules, hide hands, reconnect, and play both games', async t 
   await settle()
   assert.equal(a.state.game.czarId, replacement.state.me)
 
-  const [x, y] = await Promise.all([connect(), connect()])
-  const strategy = await request(x, 'create', { name: 'X', type: 'strategy' })
-  await request(y, 'join', { name: 'Y', code: strategy.code })
-  await request(x, 'action', { type: 'start' })
-  await settle()
-  assert.equal(x.state.phase, 'playing')
-  assert.ok((await request(x, 'action', { type: 'move', from: 0, to: 7, troops: 2 })).error)
-  await request(x, 'action', { type: 'move', from: 0, to: 5, troops: 10 })
-  await settle()
-  assert.equal(x.state.game.territories[5].owner, x.state.me)
+  const unsupportedSocket = await connect()
+  const unsupported = await request(unsupportedSocket, 'create', { name: 'A', type: 'strategy' })
+  assert.equal(unsupported.error, 'Choose a game and enter a nickname.')
 })
