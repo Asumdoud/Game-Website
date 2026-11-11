@@ -1,6 +1,6 @@
 # Resume checkpoint — 2026-11-11
 
-**Current checkpoint: stage3 is signed local b176cc6; stage4 is saved as signed local commit ae868c5. Stage5 Traffic Jam is verified in the working tree, ready for a signed local checkpoint; check git log/status for its resulting hash. No stage3/4/5 push. Stages1/2 plus documentation are uploaded through dbbbaf0. Do not reset the working tree or rebuild earlier stages. Owner canceled Subframe and confirmed it made no changes.**
+**Current checkpoint: stage3 is signed local b176cc6; stage4 is saved as signed local commit ae868c5. Stage5 Traffic Jam is saved as signed local commit b682c82. No stage3/4/5 push. Stages1/2 plus documentation are uploaded through dbbbaf0. Do not reset the working tree or rebuild earlier stages. Owner canceled Subframe and confirmed it made no changes.**
 
 When the owner says **continue**, read this file, IMPLEMENTATION_PROGRESS.md, docs/requirements.md and docs/AGENT_HANDOFF.md, then current source/Git state. Do the next concrete stage; do not repeat resolved questions. Update this file as work changes. The owner explicitly expects credit-limited sessions.
 
@@ -12,7 +12,7 @@ Parent folder has the original ZIP and baseline backup, not current source. Pare
 
 ## Next concrete work
 1. Check git status/log and preserve current changes. Stage4 is implemented, verified and signed as ae868c5; read docs/STAGE_4.md. No deployment/merge/push without the owner's request.
-2. Stage5 Traffic Jam is implemented and verified; read docs/STAGE_5.md and save its signed checkpoint if still pending. Next gameplay stage: inspect Play Daily Air Hockey in Safari (ordered-key slide/exit mechanics, do not assume paddle hockey), then implement it with original content, solo progress, shared-seed competition and cooperative rooms. A finite complete Doodle/Search manifest remains separately required.
+2. Stage5 Traffic Jam is implemented, verified and saved as b682c82; read docs/STAGE_5.md. Next gameplay stage: inspect Play Daily Air Hockey in Safari (ordered-key slide/exit mechanics, do not assume paddle hockey), then implement it with original content, solo progress, shared-seed competition and cooperative rooms. A finite complete Doodle/Search manifest remains separately required.
 3. Preserve the full matrix in IMPLEMENTATION_PROGRESS.md. OpenFront, ev.io, Google console adventure, remaining Play Daily games, all remaining interactive Doodles/Search games and missing solo/bot/practice/competitive/co-op modes remain in scope. Original Frontier is not an OpenFront clone. No mockups or links count as implementation.
 4. Cards Against Humanity must be faithful to original rules/content (owner clarified again2026-11-11), not merely renamed samples. Actual historic official printable plus all42 published Xyzzy packs are integrated; US Xyzzy base default, no fixed goal default. Optional club packs/bots/practice are additions. Latest retail/custom Cardcast and other house variants are not all covered. See source/licensing inventory in server/data/README.md.
 5. Final design is animated2D, no3D. Shared theme/radio/motion preserved. Cloudflare Pages frontend chosen, backend provider undecided; Pages Function compiles but real hosted HTTPS/WebSocket flow unverified. Do not deploy or change external accounts.

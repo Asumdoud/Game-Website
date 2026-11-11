@@ -29,3 +29,5 @@ These are **suggested handoff tasks**, not assignments that have been sent:
 
 ## Latest local continuation —2026-11-11
 Stage3 signed b176cc6 and stage4 CAH work are local; inspect RESUME.md/git log for exact current hash before integration. Stage4 adds original card rules, bots/practice, official printable and all42 published Xyzzy packs, 34passing tests and Safari390px QA. No Subframe edits (owner canceled it). Backend provider still undecided, frontend Cloudflare Pages. Preserve data-license attribution and distinguish historic decks from unverified current retail/custom decks. No new push/deploy/assignment sent.
+
+Stage5 signed local b682c82 adds Traffic Jam solo (saved3stage routes), competitive race and shared co-op with original solver-verified puzzles.40tests pass, Safari solo390px/drag and2clientco-op/host-transfer verified. Next Air Hockey reference inspection, not paddle-hockey assumptions. No newpush/deployment. Read current RESUME.md before editing integration files.
