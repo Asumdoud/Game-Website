@@ -156,7 +156,7 @@ Final visual direction: animated2D, not3D. Cloudflare Pages frontend chosen; bac
 - Full collection/mode matrix remains open. Next new-game stage: inspect/implement Tile Fit full loop with solo/race/co-op; retain recorded CAH/Coin/Air/Traffic fidelity gaps. No push, merge or deployment.
 
 
-## Stage10 — Tile Fit
+## Stage10 — Tile Fit, signed local18d77a3
 
 - Actual Safari reference5-block placement50points and3×3box clear→240/x1; source inspected read-only for complete rules. Original9×9 engine,25normal orientations/weighted pools, immediate single-piece tray refill, simultaneous row/column/box union clearing,10points/block, groups-squared/half-step combos/perfect bonus,3miss reset; every10placements exact-preview oversized10–16connected cells spanning4×4. Original seeded connected-growth sampling; no reference code/art copied, no identical sequence/distribution claim.
 - Saved solo action replay/best/results/look-at-board; elapsed wall time informational, no time limit/daily lock. Drag with lift/preview, select/tap/explicit placement, arrow+Enter/Escape, clear previews, landing/clearing/tray animation and light/dark/reduced-motion CSS. Phone spacing tightened. Locked-board/reconnecting messages corrected during QA.
