@@ -50,3 +50,8 @@ Each data adaptation retains its respective noncommercial/share-alike license. D
 Word Hunt gameplay code, seeded board/shuffle generator and CSS/vector presentation are original. https://playdaily.org/play/word-hunt was played/inspected for mechanics, timing, scoring and visual layout. No downloaded reference code, dictionary bundle, images or board layouts are part of this build.
 
 The ENABLE2K master word list by M. Cooper and Alan Beale was expressly released into the public domain. The complete original release/credit notice is preserved at shared/data/ENABLE-NOTICE.txt. Source mirror: https://github.com/BartMassey/wordlists/tree/af52415c13af809bd8757a40f17f46e79d09583c . shared/data/enable2k.json uppercases/deduplicates/sorts ASCII alphabetic3–16-character entries (171,108 playable words); other entries remain available in the original source. No restrictions on the public-domain word list are asserted. See shared/data/README.md for hashes/reproduction. No reference affiliation or exact-vocabulary parity is claimed.
+
+
+## Tile Fit original implementation
+
+Tile Fit rules, seeded normal/oversized generators, save replay, server modes, UI and CSS/vector block art are independently implemented. https://playdaily.org/play/tile-fit was inspected/played for its9×9 board, placement/scoring/clear/combo/tray/oversized/game-over rules and presentation. Published client code was inspected read-only in /private/tmp; no downloaded source, graphics or generated board/piece sequence is included in the repository. Fixed polyomino orientations are independently encoded geometric mechanics. The connected-growth oversized generator is original and has different sampling from the reference. No affiliation is claimed.

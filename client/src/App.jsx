@@ -13,6 +13,7 @@ import AnimatedNumber from './club/AnimatedNumber'
 import SonglessSolo, { SonglessLive, SonglessRoomSetup } from './games/Songless'
 import { Snake, Minesweeper } from './games/SoloClassics'
 
+const TileFit = lazy(() => import('./games/TileFit'))
 const WordHunt = lazy(() => import('./games/WordHunt'))
 
 const serverUrl =
@@ -373,12 +374,12 @@ function App() {
                 )
             }
           />
-        ) : ['snake', 'mines', 'adarkroom', 'rhythm-plus', 'songless', 'traffic-solo', 'air-solo', 'coin-solo', 'hunt-solo'].includes(page) ? (
+        ) : ['snake', 'mines', 'adarkroom', 'rhythm-plus', 'songless', 'traffic-solo', 'air-solo', 'coin-solo', 'hunt-solo', 'tile-solo'].includes(page) ? (
           <section className={`panel solo-panel ${page === 'adarkroom' ? 'full-game' : ''}`}>
             <button className="text-button" onClick={() => setPage('hub')}>
               ← Back to hub
             </button>
-            {page === 'hunt-solo' ? <Suspense fallback={<p role="status">Loading Word Hunt…</p>}><WordHunt /></Suspense> : page === 'coin-solo' ? <CoinSolo /> : page === 'air-solo' ? <AirSolo /> : page === 'traffic-solo' ? <TrafficSolo /> : page === 'songless' ? (
+            {page === 'tile-solo' ? <Suspense fallback={<p role="status">Loading Tile Fit…</p>}><TileFit /></Suspense> : page === 'hunt-solo' ? <Suspense fallback={<p role="status">Loading Word Hunt…</p>}><WordHunt /></Suspense> : page === 'coin-solo' ? <CoinSolo /> : page === 'air-solo' ? <AirSolo /> : page === 'traffic-solo' ? <TrafficSolo /> : page === 'songless' ? (
               <SonglessSolo />
             ) : page === 'rhythm-plus' ? (
               <RhythmPlus />
@@ -438,7 +439,7 @@ function App() {
             </div>
             <div className="room-layout">
               <section className="panel game-panel">
-                {room.type === 'word-hunt' ? <Suspense fallback={<p role="status">Loading Word Hunt…</p>}><WordHunt room={room} action={action} connected={connected} /></Suspense> : room.type === 'coin-maze' ? (
+                {room.type === 'tile-fit' ? <Suspense fallback={<p role="status">Loading Tile Fit…</p>}><TileFit room={room} action={action} connected={connected} /></Suspense> : room.type === 'word-hunt' ? <Suspense fallback={<p role="status">Loading Word Hunt…</p>}><WordHunt room={room} action={action} connected={connected} /></Suspense> : room.type === 'coin-maze' ? (
                   room.phase === 'lobby' ? <CoinLobby room={room} action={action} connected={connected} /> : <CoinLive room={room} action={action} connected={connected} />
                 ) : room.type === 'air-hockey' ? (
                   room.phase === 'lobby' ? <AirLobby room={room} action={action} connected={connected} /> : <AirLive room={room} action={action} connected={connected} />

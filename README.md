@@ -8,6 +8,7 @@ This is an incremental implementation. The full requested collection is tracked 
 
 | Game | Players | Current mode |
 | --- | --- | --- |
+| Tile Fit |1 solo;2–10 in rooms | Endless9×9 block placement, continuous tray, row/column/box clears, combos, oversized pieces, saved solo/private races/shared co-op |
 | Word Hunt |1 solo;2–10 in rooms | Two-minute4×4 word paths, length scores, three same-letter shuffles, saved solo/best, private races and shared co-op |
 | Coin Maze |1 solo;2–10 in rooms | Three timed sliding mazes, real-time shortest-path chaser,12 original layouts, solo resume/best, private races and shared-runner co-op |
 | Air Hockey |1 solo;2–10 in rooms | Three-stage sliding-puck/key puzzle,12 original mazes, solo save/best, private-board races and shared-puck co-op |
@@ -72,6 +73,14 @@ The owner approved a small selection copied from their media library for this pr
 Rhythm charts for the copied songs are editable automatic beginner drafts, not expert-reviewed charts. Record your own map by playing along or edit/import/export chart JSON. Best scores and charts for club/local recordings save on the device. Full upstream Rhythm Plus V2 feature/scoring parity remains open.
 
 The earlier read-only Jellyfin proxy remains optional in server/media.js (server-only JELLYFIN_URL/JELLYFIN_API_KEY), but is no longer the player's default source. No key was obtained/committed. Mixed recordings are not isolated instrument stems; Layered/Bandle content remains open.
+
+## Tile Fit
+
+Launch Tile Fit · Solo or create a Tile Fit room. Drag a tray piece onto the9×9 board; it floats above your pointer/finger. Alternatively select a piece, choose its top-left board position and press Place piece. Keyboard arrows move the preview, Enter places and Escape cancels. Pieces keep their shown orientation.
+
+The three-piece tray refills after every placement. Fill rows, columns or3×3boxes; all completed groups clear together. Score10 per block, plus100 × cleared groups² × combo multiplier; the multiplier starts at1 and rises by0.5 each combo step. Three placements without a clear reset the combo. Perfect clears add1,000. Every tenth placement adds the previewed connected10–16-block oversized piece, spanning4×4, to the back of the tray. Game over occurs when none of the three pieces fits. Runs have no time limit or daily lock.
+
+Solo saves validated placement history and best scores on this device. Races use private boards with the same piece sequence; highest score wins once every player locks out or retires, with tied winners. Retired players keep their recorded score but cannot win. Co-op shares one board/tray/score; each accepted move contributes its full earned points, including clear bonuses, to that player’s crew total. Stale board revisions are rejected, reconnection uses the normal room grace, and departed contributions remain. Board/piece generation and all game art/code are original; exact seeded sequences, oversized sampling and animation timing are not claimed identical to Play Daily.
 
 ## Word Hunt
 

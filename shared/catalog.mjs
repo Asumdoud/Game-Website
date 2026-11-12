@@ -1,4 +1,5 @@
 export const multiplayer = [
+  { id: 'tile-fit', name: 'Tile Fit', reference: 'Play Daily Tile Fit', min: 2, max: 10, category: 'Logic', icon: '▦', description: 'Place blocks, build clearing combos and save space for oversized pieces. Compete on private boards or cooperate on one.' },
   { id: 'word-hunt', name: 'Word Hunt', reference: 'Play Daily Word Hunt', min: 2, max: 10, category: 'Words', icon: 'Aa', description: 'Two minutes, sixteen letters. Race your own board or find words together, with three same-letter shuffles.' },
   {
     id: 'coin-maze', name: 'Coin Maze', reference: 'Play Daily Coin Maze', min: 2, max: 10,
@@ -73,6 +74,7 @@ export const multiplayer = [
   },
 ]
 export const solo = [
+  { id: 'tile-solo', name: 'Tile Fit · Solo', category: 'Logic', icon: '▦', description: 'A three-piece tray, a 9×9 board and one more clear. Saved endless runs, oversized pieces, combos and best scores.' },
   { id: 'hunt-solo', name: 'Word Hunt · Solo', category: 'Words', icon: 'Aa', description: 'Trace neighboring letters, chase longer words and shuffle three times. Two-minute runs with saved progress and best scores.' },
   {
     id: 'coin-solo', name: 'Coin Maze · Solo', category: 'Arcade', icon: '●',
