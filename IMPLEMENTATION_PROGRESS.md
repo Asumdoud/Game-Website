@@ -145,7 +145,7 @@ Final visual direction: animated2D, not3D. Cloudflare Pages frontend chosen; bac
 - Latest next focus remains CAH fidelity/current official base PDF text validation, then recorded Coin/Air/Traffic gaps; full matrix/modes unchanged. No push/merge/deployment. See docs/STAGE_8.md.
 
 
-## Stage9 — Word Hunt (2026-11-11)
+## Stage9 — Word Hunt, signed local88434d7 (2026-11-11)
 
 - Owner clarified this continuation can address any unfinished listed game; selected Word Hunt. Safari inspected real120s round/timeout/replay/look-at-board and3→2same-letter shuffle. Published client inspected read-only for scores/path/timer rules; no source/art/reference word bundle copied. Automation drags did not score on reference; no claim of scored reference playthrough.
 - Original rules, seeded quality-checked16-letter boards, three letter-preserving shuffles; eight-direction/no-wrap/no-reuse paths, duplicate-word persistence,100/400/800/2000scoring. Public-domain ENABLE2K171,108playable entries with full notice/hash-pinned importer. Client module/lexicon loads lazily; exact vocabulary/generator parity not claimed.
