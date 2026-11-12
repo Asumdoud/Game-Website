@@ -23,4 +23,4 @@ Owner instruction: “merge with the main repo.” This authorizes merging/pushi
 
 ## Continuation
 
-Check RESUME.md and Git for the exact signed merge/push checkpoint. No site deployment, hosting/domain changes, media-original edits or friend-agent messages occurred. Continue the next listed game (/fermi) after this integration unless the owner steers otherwise. The entire collection is not complete.
+Signed merge de4c6ce9eb3e15def9bd74334b0de0f944b7f975 was pushed to origin/main and independently matched with git ls-remote. Both input commits are ancestors; working tree was clean. This documentation follow-up records the completed upload. Check Git for the latest documentation checkpoint. No site deployment, hosting/domain changes, media-original edits or friend-agent messages occurred. Continue the next listed game (/fermi) after this integration unless the owner steers otherwise. The entire collection is not complete.
