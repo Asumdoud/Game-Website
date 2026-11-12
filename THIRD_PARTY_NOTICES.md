@@ -43,3 +43,10 @@ The maze generator,12 layouts/solutions, pursuit/collection rules, game integrat
 `server/data/cah-family.json` adapts all 600 cards in the official free Family printable linked from https://www.cardsagainsthumanity.com/#steal under its linked CC BY-NC-SA 4.0 terms, https://creativecommons.org/licenses/by-nc-sa/4.0/ . Author: Cards Against Humanity LLC. PDF source: https://cdn.sanity.io/files/vc07edlh/production/e3f1de78a0a6f355f269ecf7f5ee1b7517f4085c.pdf . Whitespace/blank lengths normalized; source-page identities and Pick/Draw metadata added; wording retained. This is the early-2020 free printable, not later retail additions.
 
 Each data adaptation retains its respective noncommercial/share-alike license. Do not relabel historic classic data from 2.0 or Xyzzy data from 3.0 as 4.0. Downloadable packs contain credit, source/hash/license/modification information. Runtime deduplication combines equivalent wording but leaves source files intact and preserves different Pick/Draw variants. See server/data/README.md for provenance and reproduction. No affiliation is claimed, and the catalog is not asserted to contain every current retail/custom card.
+
+
+## Word Hunt / ENABLE2K
+
+Word Hunt gameplay code, seeded board/shuffle generator and CSS/vector presentation are original. https://playdaily.org/play/word-hunt was played/inspected for mechanics, timing, scoring and visual layout. No downloaded reference code, dictionary bundle, images or board layouts are part of this build.
+
+The ENABLE2K master word list by M. Cooper and Alan Beale was expressly released into the public domain. The complete original release/credit notice is preserved at shared/data/ENABLE-NOTICE.txt. Source mirror: https://github.com/BartMassey/wordlists/tree/af52415c13af809bd8757a40f17f46e79d09583c . shared/data/enable2k.json uppercases/deduplicates/sorts ASCII alphabetic3–16-character entries (171,108 playable words); other entries remain available in the original source. No restrictions on the public-domain word list are asserted. See shared/data/README.md for hashes/reproduction. No reference affiliation or exact-vocabulary parity is claimed.

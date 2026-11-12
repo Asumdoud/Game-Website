@@ -8,6 +8,7 @@ This is an incremental implementation. The full requested collection is tracked 
 
 | Game | Players | Current mode |
 | --- | --- | --- |
+| Word Hunt |1 solo;2–10 in rooms | Two-minute4×4 word paths, length scores, three same-letter shuffles, saved solo/best, private races and shared co-op |
 | Coin Maze |1 solo;2–10 in rooms | Three timed sliding mazes, real-time shortest-path chaser,12 original layouts, solo resume/best, private races and shared-runner co-op |
 | Air Hockey |1 solo;2–10 in rooms | Three-stage sliding-puck/key puzzle,12 original mazes, solo save/best, private-board races and shared-puck co-op |
 | Traffic Jam |1 solo;2–10 in rooms | Three timed sliding-car puzzles,12 original solved layouts, solo resume/best, shared-seed races and live cooperative boards |
@@ -71,6 +72,14 @@ The owner approved a small selection copied from their media library for this pr
 Rhythm charts for the copied songs are editable automatic beginner drafts, not expert-reviewed charts. Record your own map by playing along or edit/import/export chart JSON. Best scores and charts for club/local recordings save on the device. Full upstream Rhythm Plus V2 feature/scoring parity remains open.
 
 The earlier read-only Jellyfin proxy remains optional in server/media.js (server-only JELLYFIN_URL/JELLYFIN_API_KEY), but is no longer the player's default source. No key was obtained/committed. Mixed recordings are not isolated instrument stems; Layered/Bandle content remains open.
+
+## Word Hunt
+
+Launch Word Hunt · Solo or create a Word Hunt room. Trace adjacent tiles in any direction without reusing a tile; release to submit. Tap/keyboard controls and an explicit Submit word button are available. Three shuffles preserve all sixteen letters and keep the clock running. Score:3letters100,4letters400,5letters800,6+letters2,000. Each word scores once per round, even across shuffles. Solo progress and best score save locally; the120-second clock continues through reloads/hidden tabs/leaving. There is no daily lock.
+
+Rooms support private-board races and a shared co-op word set/three-shuffle budget. The server validates paths, word membership, score, layout/match identity and deadline. Different co-op words can arrive concurrently; duplicate words score once. Departed-player contributions persist, tokens reclaim seats within the normal grace period, and host control transfers. Race words stay private until the deadline, when scores and word comparisons appear. Highest score wins, ties share the win. Host returns to lobby for another round.
+
+The public-domain ENABLE2K lexicon has171,108 playable entries with source notices in shared/data/. Boards are original seeded, quality-checked layouts, not copied reference boards. Exact word acceptance/layout selection can differ from Play Daily. Word Hunt and its lexicon load on demand; the first production load is about479KB compressed, separate from the hub bundle. No backend is needed for solo play after the frontend loads.
 
 ## Room behavior and limits
 

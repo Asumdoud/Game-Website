@@ -4,6 +4,7 @@ These are implemented games/modes in this checkpoint, not a claim that the entir
 
 | Game | Controls and rules | Settings / saving / current limits |
 | --- | --- | --- |
+| Word Hunt | Solo or2–10-player rooms. Drag through adjacent tiles; release to submit. Tap/keyboard selection plus Submit word available. |120seconds;3same-letter shuffles;3/4/5/6+ letters score100/400/800/2000; solo save/best, private races/shared co-op. |
 | Cards Against Humanity | Create/join a classic table with at least 3 seats; add 2+ computer players to play alone. Ten white cards, Pick 1/2/3 in reading order, rotating judge, anonymous judging and Awesome Points. Host advances. | 52 live Xyzzy packs, 42 archived packs and official classic/Family printables; optional club originals. No fixed goal by default, optional 1–30-point match. Practice workshop, Packing Heat, Meritocracy and point wagers. See details below. |
 | Coin Maze | Arrow keys/WASD, swipe, or direction buttons. Slide to walls, collect all coins, evade the real-time chaser; clear three timed stages. | Solo validated save/local best;2–10-player private races or shared-runner co-op. Catch/reset preserve clock.12 original mazes/64 routes. |
 | Air Hockey | Arrow keys/WASD, swipe the ice, or directional buttons. Slide until a wall, collect keys1→2→3, unlock exit; clear three stages. | Offline solo replay/save/best;2–10-player races or shared-puck co-op. Reset preserves timer.12 original mazes/64 routes. |
@@ -106,3 +107,16 @@ Solo stores validated action-history replay in localStorage, rather than trustin
 For multiplayer, create Coin Maze, select Race or Co-op, share the invitation and start with2–10 players. Race gives each player a private maze on the same route/start time; fastest server time wins, including ties. Co-op shares one runner, coin set and chaser. Manual moves, catches, resets and stage changes use revisions; stale simultaneous moves must be chosen again. Chaser steps alone do not invalidate a pending input. Player scores count co-op slides; the crew total retains departed contributions. The server runs pursuit even if a player is disconnected or their tab is hidden. Standard60-second same-tab token reconnection, immediate host transfer, leave and lobby restart apply. Server restarts erase rooms. New seats join in the lobby; existing seats can reconnect during play.
 
 The board/HUD now follows the reference’s blue walls, dark corridors, round coins, blue runner and centered stage/time; the character vector drawings and layouts are original. Shared light/dark controls and radio remain available. Full source-specific procedural variety, introduction/transition clock pauses and exact visual/result parity remain work; see REFERENCE_FIDELITY.md. Safari completed solo runs and verified390px layout/swipe, two-client co-op/host transfer and automatic catch/reset.54 automated tests pass at this checkpoint; physical touch and hosted Pages HTTPS/WebSocket flow remain unverified.
+
+
+## Word Hunt
+
+Use each tile at most once per word; diagonal steps are allowed, row edges do not wrap. Q is a single letter. Trace backward onto the immediately previous tile to undo one step. Invalid and repeated words do not score or cost time beyond the running clock. A word scores once across all four layouts. Shuffles preserve every letter and only move their positions.
+
+Keyboard: click a tile to focus, arrows move focus, Space/Enter selects in order, Escape clears, then use Submit word. Enable Tap / keyboard controls to build by clicks/taps; Clear path cancels. In drag mode the path submits on pointer release, cancellation/hidden tab clears it. No physical-device touch check is claimed by desktop browser tests.
+
+Solo uses a two-minute wall clock that keeps running while away. Reload restores the same board, found words, score, shuffles and deadline from a validated action replay. Completed rounds expose Play again, Look at the board, found words, device best and an optional list of other words on the final board. No daily reset/once-per-day lock.
+
+Race mode: same initial board/deadline, private independent shuffles/words, public score/word-count standings, final word comparisons and tied winners. Co-op: everyone sees one shared board/word set; any player can shuffle (three total), clearing active paths on all clients. Different words can score simultaneously; duplicate claims score once. Team score retains departed contributions. Disconnects do not pause/extend the deadline; reconnect uses the normal room token. The host can end/return to lobby and start a fresh round. Late new players wait for the lobby; reconnecting seats may resume live.
+
+The171,108-word public-domain ENABLE2K list is credited in the game and shared/data/ENABLE-NOTICE.txt. It is broad, but exact reference vocabulary/board generation is not claimed. No downloaded Play Daily source or artwork is shipped.

@@ -1,3 +1,4 @@
+import { startWordHunt, wordHuntAction, wordHuntView, wordHuntTick, wordHuntLeave } from './games/word-hunt.js'
 import express from 'express'
 import { startTraffic, trafficAction, trafficView, trafficLeave } from './games/traffic.js'
 import { startAir, airAction, airView, airLeave } from './games/air.js'
@@ -124,6 +125,7 @@ function snapshot(room, player) {
     trafficMode: room.trafficMode,
     airMode: room.airMode,
     coinMode: room.coinMode,
+    huntMode: room.huntMode,
     cardOptions: room.cardOptions,
     songOptions: room.songOptions,
     songMode: room.songMode,
@@ -144,6 +146,7 @@ function snapshot(room, player) {
     })) : undefined,
   }
   if (room.type === 'cards' && room.game) state.game = cardView(room, player)
+  if (room.type === 'word-hunt' && room.game) state.game = wordHuntView(room, player)
   if (room.type === 'traffic' && room.game) state.game = trafficView(room, player)
   if (room.type === 'air-hockey' && room.game) state.game = airView(room, player)
   if (room.type === 'coin-maze' && room.game) state.game = coinView(room, player)
@@ -172,6 +175,7 @@ function removePlayer(room, player) {
   if (room.hostId === player.id)
     room.hostId = (room.players.find((p) => p.socketId) || room.players.find((p) => !p.bot)).id
   if (room.type === 'cards' && room.game) cardLeave(room, player)
+  if (room.type === 'word-hunt' && room.game) wordHuntLeave(room, player)
   if (room.type === 'traffic' && room.game) trafficLeave(room, player)
   if (room.type === 'air-hockey' && room.game) airLeave(room, player)
   if (room.type === 'coin-maze' && room.game) coinLeave(room, player)
@@ -295,6 +299,7 @@ io.on('connection', (socket) => {
       trafficMode: data.type === 'traffic' ? 'competitive' : undefined,
       airMode: data.type === 'air-hockey' ? 'competitive' : undefined,
       coinMode: data.type === 'coin-maze' ? 'competitive' : undefined,
+      huntMode: data.type === 'word-hunt' ? 'competitive' : undefined,
       game: null,
       settings: { rounds: 3, seconds: 60, target: 7 },
       songOptions,
@@ -374,7 +379,13 @@ io.on('connection', (socket) => {
       socket.data.actionCount = 0
     }
     if (++socket.data.actionCount > 80) return fail('Slow down for a moment.')
-    if (room.type === 'coin-maze' && data.type === 'coin-options' && room.phase === 'lobby' && room.hostId === player.id) {
+    if (room.type === 'word-hunt' && data.type === 'hunt-options' && room.phase === 'lobby' && room.hostId === player.id) {
+      if (!['competitive', 'cooperative'].includes(data.mode)) return fail('Choose race or cooperative mode.')
+      room.huntMode = data.mode
+    } else if (room.type === 'word-hunt' && room.game && !['lobby', 'start'].includes(data.type)) {
+      if (wordHuntTick(room, now)) broadcast(room)
+      try { wordHuntAction(room, player, data, now) } catch (error) { return fail(error.message) }
+    } else if (room.type === 'coin-maze' && data.type === 'coin-options' && room.phase === 'lobby' && room.hostId === player.id) {
       if (!['competitive', 'cooperative'].includes(data.mode)) return fail('Choose race or cooperative mode.')
       room.coinMode = data.mode
     } else if (room.type === 'coin-maze' && room.game && !['lobby', 'start'].includes(data.type)) {
@@ -477,7 +488,9 @@ io.on('connection', (socket) => {
     } else if (data.type === 'start' && room.phase === 'lobby' && room.hostId === player.id) {
       if (room.players.some((p) => !p.bot && !p.socketId))
         return fail('Wait for players to reconnect or leave before starting.')
-      if (room.type === 'coin-maze') {
+      if (room.type === 'word-hunt') {
+        try { startWordHunt(room, now) } catch (error) { return fail(error.message) }
+      } else if (room.type === 'coin-maze') {
         try { startCoin(room) } catch (error) { return fail(error.message) }
       } else if (room.type === 'air-hockey') {
         try { startAir(room) } catch (error) { return fail(error.message) }
@@ -557,6 +570,7 @@ const tick = setInterval(() => {
   const strategyDue = now - lastStrategyTick >= 1000
   if (strategyDue) lastStrategyTick = now
   for (const room of rooms.values()) {
+    if (room.type === 'word-hunt' && wordHuntTick(room, now)) broadcast(room)
     if (room.type === 'coin-maze' && coinTick(room, now)) broadcast(room)
     if (room.type === 'cards' && room.game && cardsTick(room, now)) broadcast(room)
     if (room.type === 'songless-multiplayer' && songlessTick(room, now)) broadcast(room)

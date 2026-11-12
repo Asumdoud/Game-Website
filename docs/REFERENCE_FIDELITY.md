@@ -4,11 +4,12 @@ Owner priority (2026-11-11): finish the listed games faithfully and make them vi
 
 ## Next concrete sequence
 
-1. Latest owner steering: continue CAH fidelity after the stage8 catalog refresh. All52 live Xyzzy sets and View Cards are implemented; validate current official outlined-glyph base PDFs before importing, compare remaining house rules/settings and exact table/card/lobby presentation, then implement the separate co-op extension. Do not claim all retail/custom cards are covered. Read docs/STAGE_8.md.
-2. Finish Coin Maze parity: implement independently generated procedural variety beyond the12-board bank; reproduce verified stage introductions/transitions and their clock treatment; compare catch/win animations and full final results in Safari. Preserve tested server modes and saves. Current core is playable and validated; those differences remain.
-3. Apply the same full-loop and visual comparison to existing Air Hockey and Traffic Jam: original procedural puzzle variety, stage/result timing/presentation and close reference board/controls. Keep original code/solvability tests and old saves.
-4. Audit and close existing party/drawing and music game gaps below in manageable stages. Compare actual reference interactions and screens before editing. Do not grow the shelf with more thin substitutes while leaving defining gameplay absent.
-5. Continue the rest of the full requested collection, one faithful implementation at a time. All required solo/computer/practice/competitive/cooperative modes and the complete Doodle/Search manifest remain in scope. No unrelated additions, publication or deployment.
+1. Latest owner steering now permits any unfinished listed game, not just CAH. Stage9 Word Hunt core solo/race/co-op is implemented and verified; read docs/STAGE_9.md. Next: inspect Tile Fit in Safari, establish full tray/piece/oversize/row/column/box/game-over rules, then implement faithful solo plus private competitive/cooperative modes. Do not substitute a static block demo or standard unrelated puzzle. Keep all below gaps in scope.
+2. CAH remaining: validate current official outlined-glyph base PDFs before importing, compare remaining house rules/settings and exact table/card/lobby presentation, then implement the separate co-op extension. All52live Xyzzy sets/View Cards are done, not every retail/custom list.
+3. Finish Coin Maze parity: implement independently generated procedural variety beyond the12-board bank; reproduce verified stage introductions/transitions and their clock treatment; compare catch/win animations and full final results in Safari. Preserve tested server modes and saves. Current core is playable and validated; those differences remain.
+4. Apply the same full-loop and visual comparison to existing Air Hockey and Traffic Jam: original procedural puzzle variety, stage/result timing/presentation and close reference board/controls. Keep original code/solvability tests and old saves.
+5. Audit and close existing party/drawing and music game gaps below in manageable stages. Compare actual reference interactions and screens before editing. Do not grow the shelf with more thin substitutes while leaving defining gameplay absent.
+6. Continue the rest of the full requested collection, one faithful implementation at a time. All required solo/computer/practice/competitive/cooperative modes and the complete Doodle/Search manifest remain in scope. No unrelated additions, publication or deployment.
 
 ## Current differences to close
 
@@ -29,7 +30,8 @@ Owner priority (2026-11-11): finish the listed games faithfully and make them vi
 | Google 2018 console adventure | Intended game confirmed: blue G searches for the other letters. | Full playable story/map/commands/logic and presentation; solo plus competitive/cooperative modes. |
 | Play Daily Krillion / Krillocity / Noillirk | None. | Full verified rules/content/controls/visuals and all owner-requested modes. |
 | Play Daily Find Otto / On Brand / Scale of Things / What’s Your Guess? | None. | Full verified scenes/clues, color/logo, scale and estimation loops, scoring/progression/visuals and all modes. |
-| Play Daily Tile Fit / Word Hunt | None. | Full reference tray/block clearing and word-path/shuffle loops, content/visuals, solo/race/co-op. |
+| Play Daily Word Hunt |120s4×4 paths/length scores/three same-letter shuffles; saved solo/race/co-op;67-test checkpoint and full Safari solo/race/co-op,390px/keyboard/drag. | Exact reference lexicon/board selection and animation identity differ/not claimed; physical touch/hosted validation pending. Public-domain broad lexicon and original board generation used. |
+| Play Daily Tile Fit | None. | Full tray/block/oversized-piece/row-column-box-clearing/game-over loop, content/visuals, solo/race/co-op. Next reference inspection. |
 | All interactive Google Doodles plus Search games | Standard Snake/Minesweeper only; no collection-completion claim. | Finite dated official manifest; every reference’s full playable loop/content/presentation, including all Halloween editions/Champion Island and all required modes. Current Snake/Mines are standard original implementations, not yet exact Google visual/rule copies. |
 | Daily Five (preserved original extra) | Six-guess UTC word puzzle/local save. | Small word bank; competitive/co-op absent. Does not replace any Play Daily game. |
 
