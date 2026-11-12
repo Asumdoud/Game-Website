@@ -10,6 +10,7 @@ import { createServer } from 'node:http'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { Server } from 'socket.io'
 import { packs } from './cards.js'
+import { registerCardCatalog } from './card-catalog.js'
 import {
   startCards,
   cardAction,
@@ -74,6 +75,7 @@ const colors = [
   '#818cf8',
 ]
 
+registerCardCatalog(app, { allowedOrigins })
 app.get('/api/cards/packs/:id', (req, res) => {
   const pack = packs[req.params.id]
   if (!pack || !pack.license) return res.status(404).end()
@@ -135,6 +137,7 @@ function snapshot(room, player) {
       licenseUrl: pack.licenseUrl,
       source: pack.source,
       edition: pack.edition,
+      collection: pack.collection,
       promptCount: pack.prompts.length,
       answerCount: pack.answers.length,
       download: pack.license ? `/api/cards/packs/${id}` : null,
@@ -287,7 +290,7 @@ io.on('connection', (socket) => {
       type: data.type,
       phase: 'lobby',
       players: [],
-      enabled: data.type === 'cards' ? ['pyx-2'] : ['core'],
+      enabled: data.type === 'cards' ? ['pyx-live-2'] : ['core'],
       cardOptions: data.type === 'cards' ? defaultCardOptions() : undefined,
       trafficMode: data.type === 'traffic' ? 'competitive' : undefined,
       airMode: data.type === 'air-hockey' ? 'competitive' : undefined,

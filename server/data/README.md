@@ -6,7 +6,7 @@ The conversion normalizes whitespace/blank runs and adds pick/draw metadata. The
 
 The current CAH website separately links CC BY-NC-SA4.0 for its current downloads. Do not relabel this specific older PDF as4.0: its embedded license is2.0. Before adding any other edition or expansion, check that edition's actual permission.
 
-## Pretend You’re Xyzzy published decks
+## Pretend You’re Xyzzy 2017 archive
 
 `pyx-packs.json` imports all **42 active packs** in the upstream `cah_cards.sql`, pinned to revision `10525012c69c76d902148828ff946545563faf80`:
 https://github.com/ajanata/PretendYoureXyzzy/blob/10525012c69c76d902148828ff946545563faf80/cah_cards.sql
@@ -17,7 +17,7 @@ Credits: card text by Cards Against Humanity LLC; database by Andy Janata. Licen
 
 Modifications: converted COPY data to JSON without executing SQL, decoded HTML entities and line breaks, converted italics to plain text. Original card wording, numeric identities, pack membership and Pick/Draw metadata retained. Card-data adaptations retain CC BY-NC-SA 3.0; noncommercial/share-alike and attribution apply. Source/license/modification metadata accompany every downloadable pack. We do not copy PYX server/client code, claim affiliation, or use CAH logos.
 
-Reproduce: clone the upstream repo at the pinned revision, then run `python3 scripts/import-pyx-cards.py /path/to/PretendYoureXyzzy/cah_cards.sql`. Python standard library only; input SHA is checked. There are **541 unique black cards and 2,039 unique white cards** across these packs. Regional editions and expansion collections share identities; the game deduplicates those IDs when packs overlap. Counts below are source pack memberships, not numbers to sum. Current retail additions and arbitrary user-created Cardcast decks are outside this snapshot.
+Reproduce: clone the upstream repo at the pinned revision, then run `python3 scripts/import-pyx-cards.py /path/to/PretendYoureXyzzy/cah_cards.sql`. Python standard library only; input SHA is checked. There are **541 unique black cards and 2,039 unique white cards** across these packs. Regional editions and expansion collections share identities; the original records keep those IDs; the game now deduplicates matching wording across sources, retaining distinct Pick/Draw variants. This archive alone plays with 538 black/2,038 white unique wordings. Counts below are source pack memberships, not numbers to sum. Current retail additions and arbitrary user-created Cardcast decks are outside this snapshot.
 
 | Xyzzy pack | Black | White |
 | --- | ---: | ---: |
@@ -63,3 +63,37 @@ Reproduce: clone the upstream repo at the pinned revision, then run `python3 scr
 | Box Expansion Pack | 0 | 20 |
 | Hidden Compartment Pack | 0 | 15 |
 | PAX Prime 2014 Pack | 0 | 22 |
+
+
+## Live Xyzzy View Cards catalog — 2026-11-11
+
+All **52** published packs were selected in Safari at https://pyx-1.pretendyoure.xyz/zy/ and View Cards was opened at https://pyx-1.pretendyoure.xyz/zy/viewcards.jsp. The complete public data object embedded in that page contains **718 black and 2,695 white source identities**, including membership in all 52 sets. No player/session data or executable page code is imported. The card-database notice at https://pyx-1.pretendyoure.xyz/zy/license.html explicitly uses **CC BY-NC-SA 3.0**. Credits: card text by Cards Against Humanity LLC, database by Andy Janata. Preserve noncommercial/share-alike terms and source attribution.
+
+`pyx-live-packs.json` is generated from the preserved data-only snapshot `sources/pyx-live-2026-11-11.json`. Every pack retains source identities, membership, Pick/Draw values, source URL, author, license, modifications and hashes. Italics become plain text; entities and line breaks are decoded. Source JSON SHA256: `f2337a6525373f15588436f38f71acca959d6d841cfb0312658013045387c8ad`. Original View Cards HTML SHA256: `e9c86fa3636c7324f27a0a8698167ba5de74bc7083e1cfda4e032e14ada0917f`. The game defaults to live US base (`pyx-live-2`). Existing archive pack IDs are preserved.
+
+New live sets beyond the earlier 42-pack archive (other sets also have updated membership):
+
+| Pack | Black | White |
+| --- | ---: | ---: |
+| Absurd Box Expansion |45|254|
+| 2000s Nostalgia Pack |5|25|
+| AI Pack |0|30|
+| Ass Pack |3|27|
+| Dad Pack |5|25|
+| Human Pack |2|28|
+| Pride Pack |5|25|
+| Saves America Pack |7|23|
+| Theatre Pack |5|25|
+| Amzn/Target Exclusive Packs |4|16|
+
+Reproduce with the standard library: `python3 scripts/import-pyx-live.py`. A changed input hash requires reviewing both data and license before repinning. Raw source counts include repeated wording with different source identities. The all-52 live selection deduplicates to **618 black/2,545 white playable cards**, keeping distinct Pick/Draw variants. The old 42-pack archive remains separately selectable, including removed older cards. Selecting every licensed live/archive/printable pack yields **734 black/3,080 white** unique playable cards. First selected source supplies wording/provenance when equivalent cards overlap; the original downloadable data is unchanged.
+
+## Official free Family Edition printable
+
+`cah-family.json` contains **95 black/505 white cards** from the 33-page Family Edition low-ink PDF linked by the official free-download section at https://www.cardsagainsthumanity.com/#steal . Exact PDF: https://cdn.sanity.io/files/vc07edlh/production/e3f1de78a0a6f355f269ecf7f5ee1b7517f4085c.pdf . SHA256: `4a227e74b2678ecd8c45cabc49809fccfdd26f11802b2edf514d256628eed6bb`. Official current download terms link **CC BY-NC-SA 4.0**, https://creativecommons.org/licenses/by-nc-sa/4.0/ . Author: Cards Against Humanity LLC. This is the early-2020 free printable, not every later retail Family addition.
+
+Reproduce: install pdfplumber in an isolated tooling environment, then `python scripts/import-cah-family.py /path/to/family-low-ink.pdf`. Extraction uses individual card rectangles, omits footers, normalizes whitespace/blank lengths, and adds source page/position and Pick/Draw metadata. Original wording is retained. Card adaptations retain the noncommercial/share-alike terms. Rendered source pages 3, 7, 8 and 33 were checked visually; all 600 entries checked for extraction artifacts/counts.
+
+## Research limits
+
+The official site also links US/UK/CA/AU/International current base PDFs. Their text is outlined glyphs rather than selectable text; they were downloaded/inspected but not imported without a validated OCR pass. Existing live Xyzzy and historic printable content are not claimed to exhaust those editions. JSON Against Humanity (https://jah.firer.at/ and https://github.com/FireRat666/Json-Against-Humanity) mixes official, fan and third-party commercial decks; its aggregate license claim was not treated as verified permission from every rights holder, and that corpus was not imported. Current retail additions and arbitrary custom decks remain unverified. No upstream Xyzzy game code or CAH logos are copied; no affiliation is claimed.

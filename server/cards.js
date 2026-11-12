@@ -1,8 +1,12 @@
 import classic from './data/cah-classic.json' with { type: 'json' }
 import xyzzy from './data/pyx-packs.json' with { type: 'json' }
+import xyzzyLive from './data/pyx-live-packs.json' with { type: 'json' }
+import family from './data/cah-family.json' with { type: 'json' }
 export const packs = {
+  ...xyzzyLive,
+  family,
   classic,
-  ...xyzzy,
+  ...Object.fromEntries(Object.entries(xyzzy).map(([id, pack]) => [id, { ...pack, name: pack.name + ' · 2017 archive', collection: 'xyzzy-archive' }])),
   core: {
     name: 'Core',
     prompts: [

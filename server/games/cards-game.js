@@ -60,14 +60,21 @@ export function setCardBots(room, count) {
     ),
   ]
 }
-export function selectedCardContent(room) {
+export function selectedCardContent(room, { requirePlayable = true } = {}) {
   if (
     !Array.isArray(room.enabled) ||
     !room.enabled.length ||
     room.enabled.some((id) => !Object.hasOwn(packs, id))
   )
     throw Error('Select at least one valid card pack.')
-  const unique = (cards) => [...new Map(cards.map((c) => [c.sourceId || c.id, c])).values()]
+  const unique = (cards, prompt = false) => {
+    const seen = new Map()
+    for (const card of cards) {
+      const key = card.text.normalize('NFKC').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/_+/g, '_').replace(/\s+/g, ' ').trim().toLowerCase() + (prompt ? `|${card.pick}|${card.draw || 0}` : '')
+      if (!seen.has(key)) seen.set(key, card)
+    }
+    return [...seen.values()]
+  }
   const content = {
     prompts: unique(room.enabled.flatMap((pack) =>
       packs[pack].prompts.map((p, index) => ({
@@ -75,7 +82,7 @@ export function selectedCardContent(room) {
         pack,
         ...(typeof p === 'string' ? { text: p, pick: 1, draw: 0 } : p),
       })),
-    )),
+    ), true),
     answers: unique(room.enabled.flatMap((pack) =>
       packs[pack].answers.map((answer, index) => ({
         sourceId: typeof answer === 'object' ? answer.sourceId : `${pack}-answer-${index}`,
@@ -84,7 +91,7 @@ export function selectedCardContent(room) {
       })),
     )),
   }
-  if (!content.prompts.length || !content.answers.length)
+  if (requirePlayable && (!content.prompts.length || !content.answers.length))
     throw Error('Select packs with both black and white cards. Add a base deck to small bonus packs.')
   return content
 }

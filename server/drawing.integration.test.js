@@ -68,11 +68,11 @@ test('real clients complete drawing/telephone rounds with secret views and host 
   )
   await request(a, 'action', { type: 'settings', settings: { rounds: 1, seconds: 15, target: 7 } })
   await request(a, 'action', { type: 'start' })
-  await until(() => a.state.phase === 'choose')
+  await until(() => [a, b, c].every((s) => s.state?.phase === 'choose'))
   const word = a.state.game.choices[0]
   assert.equal(b.state.game.choices.length, 0)
   await request(a, 'action', { type: 'word', word })
-  await until(() => b.state.phase === 'drawing')
+  await until(() => [b, c].every((s) => s.state?.phase === 'drawing'))
   assert.equal(b.state.game.word, null)
   const stroke = {
     color: '#222222',
@@ -90,7 +90,7 @@ test('real clients complete drawing/telephone rounds with secret views and host 
   assert.equal(c.state.game.word, null)
   assert.ok(b.state.players.find((p) => p.id === b.state.me).score > 0)
   await request(c, 'action', { type: 'guess', text: word })
-  await until(() => a.state.phase === 'reveal')
+  await until(() => [a, c].every((s) => s.state?.phase === 'reveal'))
   assert.equal(c.state.game.word, word)
   // Host leaves immediately, and the server gives the next player control.
   a.emit('leave')

@@ -28,7 +28,7 @@
 
 | Reference | Current implementation | Remaining / evidence limits |
 | --- | --- | --- |
-| Cards Against Humanity | Original rules engine: ten-card hands, ordered Pick 2/3/Draw 2, private plays, rotating Czar/Awesome Points, optional target/wagers/Packing Heat/Meritocracy. All 42 published Xyzzy packs plus official historic printable; original club packs optional. Rando bots and solo workshop. | Full latest retail/custom Cardcast catalog, every house variant and cooperative extension remain open; first Czar is host. No claim of official affiliation. |
+| Cards Against Humanity | Original rules engine: ten-card hands, ordered Pick 2/3/Draw 2, private plays, rotating Czar/Awesome Points, optional target/wagers/Packing Heat/Meritocracy. All 52 live Xyzzy packs, 42 preserved archived packs, and official classic/600-card Family printables; searchable View cards; original club packs optional. Rando bots and solo workshop. | Full latest retail/custom Cardcast catalog, every house variant and cooperative extension remain open; first Czar is host. No claim of official affiliation. |
 | OpenFront | Original independent20-tile Frontier preserved | Full OpenFront absent: terrain/economy/structures/navy/diplomacy/nukes/etc. Upstream license research recorded; do not call Frontier a clone |
 | A Dark Room | Full upstream source integrated locally; shared theme; fire, unlocked forest, save/reload verified in Safari | Full long-run exploration/combat/endgame and mobile playthrough not verified |
 | 2018 Google console adventure | Reference identity confirmed | Not implemented; blue G finds other letters |
@@ -76,7 +76,7 @@ Every game needs single-player **and** multiplayer. Social games need computer p
 | Game / collection | Solo / computer players / practice | Competitive multiplayer | Cooperative multiplayer |
 | --- | --- | --- | --- |
 | Songless | Five-song solo implemented; practice via unlimited runs | Continuous live implemented/tested | Shared team implemented/tested |
-| Cards Against Humanity | Rando random bots plus solo prompt/hand/preview/favorites workshop implemented and tested | Original classic rules and published decks implemented/tested; optional goal and selected house rules | Pending extension; keep separate from original rules |
+| Cards Against Humanity | Rando random bots plus solo prompt/hand/preview/favorites workshop implemented and tested | Original classic rules and live/archived published decks implemented/tested; optional goal and selected house rules | Pending extension; keep separate from original rules |
 | Frontier / OpenFront | Bots/practice pending; full OpenFront pending | Frontier only; full reference pending | Pending |
 | Sketch & Guess / skribbl | Computer artist/guessers and practice pending | Normal mode implemented | Pending |
 | Picture Telephone / Gartic | Computer partners and practice pending | Competitive variants pending | Normal collaborative chains implemented; further variants pending |
@@ -133,3 +133,12 @@ Final visual direction: animated2D, not3D. Cloudflare Pages frontend chosen; bac
 - **54 tests passed**, lint/build/diff check clean. Six Coin rule cases and one real-client integration plus route-diversity/legacy-save regression. Full three-stage races/co-op, autonomous catches, private boards/forged results, simultaneous moves, host/token rejoin/restart/empty-room cleanup covered. No current failing test.
 - Safari: original implementation complete53-slide solo with stage2 recovery/390px swipe; revised reference-style screen complete50-slide run0:59.57, best saved. Two tabs contributed8+3 slides to one stage, automatic stage2, Bob left→Alice host/shared11-slide total retained; idle chaser caused a catch and restored50coins while total time/12crew slides continued. Revised390px light/dark layout checked. Physical touch, reduced-motion runtime, hosted Pages flow and exact reference final presentation remain untested.
 - Full procedural level variety and introduction/transition timer behavior remain fidelity work. See docs/REFERENCE_FIDELITY.md. No push/merge/deployment; full remaining collection and mode audit still apply.
+
+
+## Stage8 — live Xyzzy catalog and View cards (2026-11-11)
+
+- Followed owner’s all-packs/View Cards steering in Safari:52selected,0unchecked; complete718black/2,695white source records imported with original membership/Pick/Draw and pinned public data snapshot. Ten newly available packs plus updated existing sets. All42 old packs retained as2017 archive. Official free Family printable adds95black/505white, original wording/page provenance. Licenses/credits/import commands documented; no every-retail/custom-catalog claim.
+- Added live US default, bulk selection and searchable/type-filtered/paged View cards in lobby and active play. Bounded private API exposes public source content only, allowed-origin credentials and existing production access gate. Runtime equivalent-wording dedup keeps original source data and different Pick/Draw variants; live52 gives618black/2,545white. Large-list Deal control made reachable above98packs.
+- **59tests passed**, lint/build/diff check clean, both importers reproduce. Fixed asynchronous drawing test fixture waits surfaced by full suite; no drawing production changes. Focused post-CORS card integration6/6 passed.
+- Safari: actual live reference all52 selection/viewer; local two-round bot match with Czar rotation/submission/scoring; desktop card search/filter/pagination and390px result recovery/viewer. Fixed native dialog StrictMode close and mobile Close wrapping. Test rooms left, local hub restored, public reference viewer left open. Did not complete reference-server rounds. No physical touch/hosted validation or full collection completion claimed.
+- Latest next focus remains CAH fidelity/current official base PDF text validation, then recorded Coin/Air/Traffic gaps; full matrix/modes unchanged. No push/merge/deployment. See docs/STAGE_8.md.

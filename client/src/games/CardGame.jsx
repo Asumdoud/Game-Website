@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import CardCatalog from './CardCatalog'
 const serverUrl =
   import.meta.env.VITE_SERVER_URL ||
   (import.meta.env.PROD ? location.origin : 'http://localhost:3001')
@@ -87,14 +88,28 @@ export function CardLobby({ room, action, connected }) {
           ? 'Practice is for one person: preview ordered answers, try another prompt and save combinations on this device.'
           : 'A classic match needs three seats. Playing alone? Add at least two Rando bots. They choose answers and winners randomly, following the Rando house-rule idea; they do not evaluate humor.'}
       </p>
+      <button
+        className="primary wide"
+        disabled={
+          !host || !connected || (options.mode === 'classic' && room.players.length < 3)
+        }
+        onClick={() => action({ type: 'start' })}
+      >
+        {host
+          ? options.mode === 'practice'
+            ? 'Open practice hand →'
+            : 'Deal the cards →'
+          : 'Waiting for the host'}
+      </button>
       <div className="pack-list">
         <h3>Choose the card packs</h3>
         <p>
-          The US base deck from Pretend You’re Xyzzy is selected by default. Choose from all
-          42 packs in its published 2017 database, the older official printable deck, or optional
-          original club cards. Shared Xyzzy cards appear once when packs overlap. Small bonus
-          packs may need a base deck.
+          The live Xyzzy US base deck is selected by default. All 52 packs from its current
+          card viewer are available, plus the preserved 2017 archive, official printable
+          cards and optional club originals. Duplicate wording appears once across packs;
+          distinct Pick/Draw versions are preserved. Small bonus packs may need a base deck.
         </p>
+        <div className="card-pack-bulk"><button disabled={!host || !connected} onClick={() => action({ type: 'packs', enabled: room.packs.filter((p) => p.collection === 'xyzzy-live').map((p) => p.id) })}>Select all 52 Xyzzy packs</button><button disabled={!host || !connected} onClick={() => action({ type: 'packs', enabled: ['pyx-live-2'] })}>Use US base only</button><CardCatalog packIds={room.enabled} packs={room.packs} /></div>
         <label className="card-pack-search">
           Find a deck · {room.enabled.length} selected
           <input type="search" value={packQuery} placeholder="Base, Red Box, holiday…"
@@ -144,19 +159,6 @@ export function CardLobby({ room, action, connected }) {
         ))}
         </div>
       </div>
-      <button
-        className="primary wide"
-        disabled={
-          !host || !connected || (options.mode === 'classic' && room.players.length < 3)
-        }
-        onClick={() => action({ type: 'start' })}
-      >
-        {host
-          ? options.mode === 'practice'
-            ? 'Open practice hand →'
-            : 'Deal the cards →'
-          : 'Waiting for the host'}
-      </button>
     </>
   )
 }
@@ -265,6 +267,7 @@ export default function CardGame({ room, action, connected }) {
           {practice ? 'NO SCORE' : `${g.submittedCount} / ${g.requiredCount} PLAYS`}
         </span>
       </div>
+      <CardCatalog packIds={room.enabled} packs={room.packs} />
       {practice && (
         <label className="practice-prompt-picker">
           Choose a practice prompt

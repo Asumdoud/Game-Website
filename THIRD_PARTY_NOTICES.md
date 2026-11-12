@@ -34,3 +34,12 @@ Sliding-puck rules,12 maze layouts, breadth-first search generator, CSS ice/puck
 ## Coin Maze original implementation
 
 The maze generator,12 layouts/solutions, pursuit/collection rules, game integration and CSS/vector art are independently written. https://playdaily.org/play/coin-maze was played and its public client timing inspected as reference evidence; no downloaded client source, sprites or level layouts are included. The blue brick/round coin/runner presentation reconstructs the observed general visual design using original CSS and vector drawings. No affiliation is claimed. Shared staged-room and clock utilities also serve the other route games.
+
+
+## Live Xyzzy and Family printable card additions
+
+`server/data/pyx-live-packs.json` imports all 52 published packs from the live View Cards catalog inspected 2026-11-11: https://pyx-1.pretendyoure.xyz/zy/viewcards.jsp . Its card-database notice at https://pyx-1.pretendyoure.xyz/zy/license.html explicitly uses CC BY-NC-SA 3.0, https://creativecommons.org/licenses/by-nc-sa/3.0/ . Card text: Cards Against Humanity LLC; database: Andy Janata. Public data only, with original card identities, wording, memberships and Pick/Draw; HTML italics become plain text and entities/line breaks are decoded. Raw data snapshot, pinned hashes and reproducible importer are retained. The 42-pack older database is preserved as an archive.
+
+`server/data/cah-family.json` adapts all 600 cards in the official free Family printable linked from https://www.cardsagainsthumanity.com/#steal under its linked CC BY-NC-SA 4.0 terms, https://creativecommons.org/licenses/by-nc-sa/4.0/ . Author: Cards Against Humanity LLC. PDF source: https://cdn.sanity.io/files/vc07edlh/production/e3f1de78a0a6f355f269ecf7f5ee1b7517f4085c.pdf . Whitespace/blank lengths normalized; source-page identities and Pick/Draw metadata added; wording retained. This is the early-2020 free printable, not later retail additions.
+
+Each data adaptation retains its respective noncommercial/share-alike license. Do not relabel historic classic data from 2.0 or Xyzzy data from 3.0 as 4.0. Downloadable packs contain credit, source/hash/license/modification information. Runtime deduplication combines equivalent wording but leaves source files intact and preserves different Pick/Draw variants. See server/data/README.md for provenance and reproduction. No affiliation is claimed, and the catalog is not asserted to contain every current retail/custom card.

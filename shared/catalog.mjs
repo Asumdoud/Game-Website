@@ -35,7 +35,7 @@ export const multiplayer = [
     icon: '✳',
     category: 'Party',
     description:
-      'Black cards, white cards, and your funniest answers. Official printable and Xyzzy decks, original rules, optional bots and practice.',
+      'Black cards, white cards, and your funniest answers. All 52 live Xyzzy packs, official printables, original rules, optional bots and practice.',
   },
   {
     id: 'strategy',

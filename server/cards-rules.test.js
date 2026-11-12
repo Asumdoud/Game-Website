@@ -33,15 +33,15 @@ const physicallyHeld = (r) => [
   ...r.game.submissions.flatMap((s) => s.cards),
 ]
 test('Xyzzy licensed catalog keeps 42 complete pack memberships and deduplicates shared cards', () => {
-  const decks = Object.entries(packs).filter(([id]) => id.startsWith('pyx-'))
+  const decks = Object.entries(packs).filter(([, pack]) => pack.collection === 'xyzzy-archive')
   assert.equal(decks.length, 42)
   assert.equal(packs['pyx-2'].prompts.length, 100)
   assert.equal(packs['pyx-2'].answers.length, 500)
   const r = table()
   r.enabled = decks.map(([id]) => id)
   const all = selectedCardContent(r)
-  assert.equal(all.prompts.length, 541)
-  assert.equal(all.answers.length, 2039)
+  assert.equal(all.prompts.length, 538)
+  assert.equal(all.answers.length, 2038)
   for (const [, pack] of decks) {
     assert.equal(pack.license, 'CC BY-NC-SA3.0')
     assert.match(pack.sourceSha256, /^[a-f0-9]{64}$/)
@@ -53,7 +53,7 @@ test('Xyzzy licensed catalog keeps 42 complete pack memberships and deduplicates
   }
   startCards(r, 0, () => 0.5)
   assert.equal(r.game.copies, 1)
-  assert.equal(new Set(physicallyHeld(r).map((c) => c.id)).size, 2039)
+  assert.equal(new Set(physicallyHeld(r).map((c) => c.id)).size, 2038)
   r.enabled = ['pyx-2131']
   assert.throws(() => startCards(r), /both black and white/)
   r.enabled = ['pyx-494']
