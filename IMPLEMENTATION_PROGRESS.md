@@ -135,7 +135,7 @@ Final visual direction: animated2D, not3D. Cloudflare Pages frontend chosen; bac
 - Full procedural level variety and introduction/transition timer behavior remain fidelity work. See docs/REFERENCE_FIDELITY.md. No push/merge/deployment; full remaining collection and mode audit still apply.
 
 
-## Stage8 — live Xyzzy catalog and View cards (2026-11-11)
+## Stage8 — live Xyzzy catalog and View cards, signed local33f972f (2026-11-11)
 
 - Followed owner’s all-packs/View Cards steering in Safari:52selected,0unchecked; complete718black/2,695white source records imported with original membership/Pick/Draw and pinned public data snapshot. Ten newly available packs plus updated existing sets. All42 old packs retained as2017 archive. Official free Family printable adds95black/505white, original wording/page provenance. Licenses/credits/import commands documented; no every-retail/custom-catalog claim.
 - Added live US default, bulk selection and searchable/type-filtered/paged View cards in lobby and active play. Bounded private API exposes public source content only, allowed-origin credentials and existing production access gate. Runtime equivalent-wording dedup keeps original source data and different Pick/Draw variants; live52 gives618black/2,545white. Large-list Deal control made reachable above98packs.
