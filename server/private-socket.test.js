@@ -1,0 +1,53 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { createServer } from 'node:net'
+import { io } from 'socket.io-client'
+const delay = (ms) => new Promise((r) => setTimeout(r, ms))
+test('production socket handshake requires the same friend-access session as HTTP', async (t) => {
+  const portPicker = createServer()
+  await new Promise((r) => portPicker.listen(0, r))
+  const port = portPicker.address().port
+  await new Promise((r) => portPicker.close(r))
+  const child = spawn(process.execPath, ['index.js'], {
+    cwd: import.meta.dirname,
+    env: {
+      ...process.env,
+      NODE_ENV: 'production',
+      CLUB_PASSWORD: 'private-socket-test',
+      PORT: String(port),
+    },
+  })
+  t.after(() => child.kill())
+  const base = `http://localhost:${port}`
+  for (let i = 0; i < 100; i++) {
+    try {
+      if ((await fetch(base + '/health')).ok) break
+    } catch {}
+    await delay(20)
+  }
+  const locked = io(base, { reconnection: false, timeout: 2000 })
+  t.after(() => locked.disconnect())
+  await new Promise((r, j) => {
+    locked.once('connect_error', r)
+    locked.once('connect', () => j(Error('unauthenticated socket connected')))
+  })
+  const login = await fetch(base + '/login', {
+    method: 'POST',
+    body: new URLSearchParams({ password: 'private-socket-test' }),
+    redirect: 'manual',
+  })
+  assert.match(login.headers.get('set-cookie'), /Secure/)
+  const cookie = login.headers.get('set-cookie').split(';')[0]
+  const client = io(base, { reconnection: false, extraHeaders: { Cookie: cookie } })
+  t.after(() => client.disconnect())
+  await new Promise((r, j) => {
+    client.once('connect', r)
+    client.once('connect_error', j)
+  })
+  const result = await new Promise((r) =>
+    client.emit('create', { name: 'Friend', type: 'cards' }, r),
+  )
+  assert.ok(result.token)
+  assert.match(result.code, /^[A-F0-9]{6}$/)
+})

@@ -1,0 +1,238 @@
+import { randomBytes, randomInt } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import {
+  clipLength,
+  clipPoints,
+  speedBonus,
+  filterSongs,
+  normalizeSongOptions,
+  shuffled,
+} from '../../shared/songless-rules.mjs'
+const key = () => randomBytes(24).toString('hex')
+const rng = () => randomInt(0, 2 ** 32) / 2 ** 32
+const manifest = JSON.parse(
+  readFileSync(new URL('../../private-media/manifest.json', import.meta.url)),
+)
+const metadata = JSON.parse(
+  readFileSync(new URL('../../private-media/songless-metadata.json', import.meta.url)),
+)
+export const songCatalog = manifest.tracks.map(({ id, name, artist }) => ({
+  ...metadata.tracks.find((t) => t.id === id),
+  id,
+  name,
+  artist,
+}))
+export const SONG_MS = 20000,
+  REVEAL_MS = 6000,
+  COUNTDOWN_MS = 3000
+const emptyTeam = () => ({ unlocked: 0.1, wrong: [], done: false, delta: 0 })
+function pcm(id) {
+  const wav = readFileSync(new URL(`../../private-media/songless/${id}.wav`, import.meta.url))
+  let position = 12
+  while (position + 8 <= wav.length) {
+    const size = wav.readUInt32LE(position + 4)
+    if (wav.toString('ascii', position, position + 4) === 'data')
+      return wav.subarray(position + 8, position + 8 + size)
+    position += 8 + size + (size % 2)
+  }
+  throw Error('Missing audio data.')
+}
+const samples = new Map(songCatalog.map((t) => [t.id, pcm(t.id)]))
+export function prefixWav(id, seconds) {
+  const data = samples.get(id)
+  if (!data) throw Error('Recording not found.')
+  const size = Math.round(clipLength(seconds) * 22050) * 2,
+    head = Buffer.alloc(44)
+  head.write('RIFF')
+  head.writeUInt32LE(36 + size, 4)
+  head.write('WAVEfmt ', 8)
+  head.writeUInt32LE(16, 16)
+  head.writeUInt16LE(1, 20)
+  head.writeUInt16LE(1, 22)
+  head.writeUInt32LE(22050, 24)
+  head.writeUInt32LE(44100, 28)
+  head.writeUInt16LE(2, 32)
+  head.writeUInt16LE(16, 34)
+  head.write('data', 36)
+  head.writeUInt32LE(size, 40)
+  return Buffer.concat([head, data.subarray(0, size)])
+}
+export function beginSongless(room, now = Date.now(), random = rng) {
+  const options = normalizeSongOptions(room.songOptions, 4),
+    pool = filterSongs(songCatalog, options)
+  if (!pool.length)
+    throw Error(
+      'No songs match these options. Broaden the filters; clean recordings are not verified yet.',
+    )
+  room.songOptions = options
+  room.game = {
+    pool: pool.map((t) => t.id),
+    queue: [],
+    round: 0,
+    slots: {},
+    messages: [],
+    team: emptyTeam(),
+    teamScore: 0,
+    random,
+  }
+  room.phase = 'countdown'
+  room.game.deadline = now + COUNTDOWN_MS
+  room.players.forEach((p) => songlessJoin(room, p, now))
+}
+export function songlessJoin(room, player, now = Date.now()) {
+  if (!room.game.slots[player.id])
+    room.game.slots[player.id] = {
+      key: key(),
+      unlocked: 0.1,
+      wrong: [],
+      done: false,
+      eligible: room.phase === 'playing' && room.game.deadline - now >= 10000,
+      delta: 0,
+    }
+}
+function nextSong(room, now) {
+  const g = room.game
+  if (!g.queue.length) {
+    g.queue = shuffled(g.pool, g.random)
+    if (g.queue.length > 1 && g.queue[0] === g.trackId)
+      [g.queue[0], g.queue[1]] = [g.queue[1], g.queue[0]]
+  }
+  g.trackId = g.queue.shift()
+  g.round++
+  g.roundId = key()
+  g.startedAt = now
+  g.deadline = now + SONG_MS
+  g.slots = {}
+  g.team = emptyTeam()
+  room.phase = 'playing'
+  room.players.forEach((p) => songlessJoin(room, p, now))
+}
+export function songlessTick(room, now = Date.now()) {
+  const g = room.game
+  if (!g || now < g.deadline) return false
+  if (room.phase === 'playing') {
+    room.phase = 'reveal'
+    g.deadline = now + REVEAL_MS
+  } else nextSong(room, now)
+  return true
+}
+const answer = (room) => songCatalog.find((t) => t.id === room.game.trackId)
+export function songlessView(room, player, now = Date.now()) {
+  const g = room.game,
+    slot = g.slots[player.id],
+    s = room.songMode === 'cooperative' ? g.team : slot
+  const shown = room.phase === 'reveal' || s?.done
+  return {
+    round: g.round,
+    roundId: g.roundId || null,
+    deadline: g.deadline,
+    startedAt: g.startedAt,
+    serverNow: now,
+    unlocked: s?.unlocked || 0.1,
+    wrong: s?.wrong || [],
+    done: s?.done || false,
+    eligible: slot?.eligible || false,
+    delta: s?.delta || 0,
+    clip: slot && g.trackId ? `/api/songless/clip/${slot.key}` : null,
+    mode: room.songMode || 'competitive',
+    teamScore: g.teamScore,
+    answer: shown ? answer(room) : null,
+    solved: room.players.filter((p) => g.slots[p.id]?.done === 'correct').map((p) => p.id),
+    messages: g.messages.slice(-40),
+    catalog: songCatalog.map(({ id, name, artist }) => ({ id, name, artist })),
+  }
+}
+const normalize = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
+const prohibited = /\b(fuck|shit|cunt|nigger|faggot)\b/i
+export function songlessAction(room, player, data, now = Date.now()) {
+  const g = room.game,
+    slot = g.slots[player.id],
+    coop = room.songMode === 'cooperative',
+    s = coop ? g.team : slot
+  if (data.type === 'chat') {
+    const text = typeof data.text === 'string' ? data.text.trim().slice(0, 180) : ''
+    if (!text) throw Error('Write a message first.')
+    if (prohibited.test(text)) throw Error('Keep the club chat friendly.')
+    if (room.phase === 'playing' && normalize(text).includes(normalize(answer(room).name)))
+      throw Error('Save the song title for the reveal.')
+    g.messages.push({ name: player.name, text })
+    g.messages = g.messages.slice(-40)
+    return
+  }
+  if (data.type === 'reaction') {
+    if (!['👏', '🔥', '🎵', '😅'].includes(data.reaction)) throw Error('Choose a reaction.')
+    g.messages.push({ name: player.name, text: data.reaction })
+    g.messages = g.messages.slice(-40)
+    return
+  }
+  if (data.type === 'rename') {
+    const name = typeof data.name === 'string' ? data.name.trim().slice(0, 20) : ''
+    if (!name || prohibited.test(name)) throw Error('Choose a friendly display name.')
+    player.name = name
+    return
+  }
+  if (room.phase !== 'playing' || now >= g.deadline || data.roundId !== g.roundId)
+    throw Error('That song has ended. Wait for the next round.')
+  if (!slot?.eligible) throw Error('This is a warm-up. Your score starts next song.')
+  if (s.done) throw Error('Your answer is locked for this song.')
+  if (data.type === 'unlock') {
+    s.unlocked = Math.max(s.unlocked, clipLength(data.seconds))
+    return
+  }
+  if (data.type === 'skip') {
+    s.done = 'skipped'
+    return
+  }
+  if (data.type !== 'guess' || !songCatalog.some((t) => t.id === data.trackId))
+    throw Error('Select a song from the results.')
+  if (s.wrong.includes(data.trackId)) throw Error('You already tried that song.')
+  if (data.trackId === g.trackId) {
+    const points = clipPoints(s.unlocked) + speedBonus((now - g.startedAt) / 1000)
+    player.score += points
+    if (coop) {
+      g.teamScore += points
+      slot.done = 'correct'
+    }
+    s.delta += points
+    s.done = 'correct'
+  } else {
+    s.wrong.push(data.trackId)
+    player.score -= 500
+    if (coop) g.teamScore -= 500
+    s.delta -= 500
+  }
+}
+export function registerSongless(app, rooms, { allowedOrigins = [] } = {}) {
+  app.use('/api/songless', (req, res, next) => {
+    const origin = req.headers.origin
+    if (origin && !allowedOrigins.includes(origin)) return res.status(403).end()
+    if (origin) {
+      res.setHeader('Access-Control-Allow-Origin', origin)
+      res.setHeader('Access-Control-Allow-Credentials', 'true')
+      res.setHeader('Vary', 'Origin')
+    }
+    res.setHeader('Cache-Control', 'private, no-store')
+    next()
+  })
+  app.get('/api/songless/catalog', (_req, res) => res.json({ tracks: songCatalog }))
+  app.get('/api/songless/solo/:id', (req, res) => {
+    try {
+      res.type('wav').send(prefixWav(req.params.id, Number(req.query.seconds)))
+    } catch {
+      res.status(400).json({ error: 'Invalid song or clip length.' })
+    }
+  })
+  app.get('/api/songless/clip/:key', (req, res) => {
+    for (const room of rooms.values()) {
+      if (room.type !== 'songless-multiplayer' || !room.game) continue
+      const g = room.game,
+        slot = Object.values(g.slots).find((s) => s.key === req.params.key),
+        s = room.songMode === 'cooperative' ? g.team : slot
+      if (!slot || !g.trackId) continue
+      const seconds = room.phase === 'reveal' || s.done ? 30 : s.unlocked
+      // Query strings cannot request more than this player's authoritative unlock.
+      return res.type('wav').send(prefixWav(g.trackId, seconds))
+    }
+    res.status(404).end()
+  })
+}

@@ -1,94 +1,138 @@
 # Afterhours Game Club
 
-A lightweight game night hub for up to 10 friends per room. The React/Vite client is in `client/`; the Express and Socket.IO server is in `server/`.
+A private game-night hub for friends, with a React/Vite client and an Express/Socket.IO backend. Multiplayer rooms share one authoritative server. The shared light/dark theme and persistent music player follow you between games; audio-dependent games pause and hide background music.
 
-## Games
+This is an incremental implementation. The full requested collection is tracked in [IMPLEMENTATION_PROGRESS.md](IMPLEMENTATION_PROGRESS.md); many reference games and variants remain open. Links and placeholder cards are not counted as games. The owner’s latest priority is complete reference behavior and close visual fidelity for the listed games; the shared hub/theme/radio surround each game’s own presentation. Current fidelity gaps are recorded in [docs/REFERENCE_FIDELITY.md](docs/REFERENCE_FIDELITY.md).
 
-- **Wild Cards** is a party-card game for 3–10 players. The host chooses packs in the lobby; players submit answers, a rotating Card Czar picks a winner, and the server tracks scores. The host advances each round.
-- **Frontier** launches a separately hosted fork of [OpenFrontIO](https://github.com/openfrontio/OpenFrontIO), a real-time territory strategy game. The forked source is in `openfront/`; it retains OpenFront attribution and licenses and includes the World 4000, Europe, and North America maps.
-- **Daily Five** is a browser-only daily word puzzle. Guesses are stored locally and the puzzle changes at midnight UTC. It does not need a server or socket connection.
+## Playable now
 
-The included Core and Arcade cards are **original sample content**, not Cards Against Humanity's core game or expansion packs. Cards Against Humanity and its expansions are not included; check the rights and license for any third-party cards before adding or distributing them. To add your own packs, edit `server/cards.js` using the existing `name`, `prompts`, and `answers` format.
+| Game | Players | Current mode |
+| --- | --- | --- |
+| Tile Fit |1 solo;2–10 in rooms | Endless9×9 block placement, continuous tray, row/column/box clears, combos, oversized pieces, saved solo/private races/shared co-op |
+| Word Hunt |1 solo;2–10 in rooms | Two-minute4×4 word paths, length scores, three same-letter shuffles, saved solo/best, private races and shared co-op |
+| Coin Maze |1 solo;2–10 in rooms | Three timed sliding mazes, real-time shortest-path chaser,12 original layouts, solo resume/best, private races and shared-runner co-op |
+| Air Hockey |1 solo;2–10 in rooms | Three-stage sliding-puck/key puzzle,12 original mazes, solo save/best, private-board races and shared-puck co-op |
+| Traffic Jam |1 solo;2–10 in rooms | Three timed sliding-car puzzles,12 original solved layouts, solo resume/best, shared-seed races and live cooperative boards |
+| Cards Against Humanity |1–10 seats | Ten-card hands, ordered Pick 2/3, rotating Card Czar, Awesome Points; All 52 live Xyzzy packs, 42 archived packs and official classic/Family printables; searchable View cards. Solo Rando bots and practice available. |
+| Frontier |2–10 | Preserved independent20-tile territory game; not OpenFront |
+| Sketch & Guess |2–10 | Secret word selection, live pointer/touch drawing, guesses, hints, timed turns and server scores |
+| Picture Telephone |3–10 | Write→draw→describe chains with timers, missing-entry handling and full reveal |
+| Songless |1 | Five-song runs,0.1–30s clips, search/guess/skip, local resume/results and filters |
+| Songless Live |1–50 | Continuous20s rounds, private/club-listed discovery, competitive individual or shared cooperative scores |
+| Rhythm Plus |1 |4-lane D/F/J/K/touch tap-and-hold play, results, calibration, chart recording/editing/import/export; original practice audio and eight copied-song chart drafts |
+| Daily Five |1 | Original daily word puzzle, six guesses, UTC reset, local save |
+| Snake |1 | Standard grid game, keyboard/direction pad, best-score saving |
+| Minesweeper |1 | Safe first neighborhood, flood/chord/flags, two difficulties, saved easy board |
+| A Dark Room |1 | Full locally hosted licensed source with shared theme and upstream saves |
 
-The `openfront/` application is forked from OpenFrontIO at commit `5bc2925873d94b12484cf7b6e8d2b4f8b4fe237b`. Its code is licensed under AGPL-3.0; the included open assets are CC BY-SA 4.0. OpenFront copyright notices are retained in the game UI. Restricted `proprietary/` assets are not included. The game footer provides a downloadable source archive at `/openfront-source.tar.gz` for network users; keep this link and archive available when deploying the fork.
+See [controls and current limits](docs/game-controls.md). Normal drawing/telephone modes and standard classics do not imply every feature of their references is complete. A Dark Room's opening progression/save recovery is verified; a complete endgame/mobile playthrough is still open.
 
 ## Run locally
 
-1. Install Node.js 20.19+ or 22.12+ and npm for the game hub.
-2. From the repository root, install the hub dependencies:
+Use a recent supported Node release (Node24 LTS recommended; this checkpoint was tested on26.11.1) and npm. From this directory:
 
-   ```sh
-   npm ci
-   ```
-
-3. In one terminal start the server:
-
-   ```sh
-   npm run dev:server
-   ```
-
-4. In another terminal start the client:
-
-   ```sh
-   npm run dev:client
-   ```
-
-5. Open `http://localhost:5173`, enter a nickname, and create a room. Share its six-character code with friends, who enter a nickname and join from the hub. To play from other devices, expose the client and server on your network and configure the URLs and allowed origin as described below.
-
-The server defaults to port `3001` and accepts browser connections from `http://localhost:5173`. For a different port or frontend origin, set environment variables before starting the server, for example:
-
-```sh
-PORT=3001 CLIENT_ORIGIN=http://localhost:5173 npm run dev:server
+```
+npm ci --include=dev
 ```
 
-`CLIENT_ORIGIN` is a comma-separated list of exact browser origins (scheme, hostname and port, without a trailing slash). It controls Socket.IO CORS and origin checks. Set `VITE_SERVER_URL` when starting/building the client if the server is not at `http://localhost:3001`:
+In separate terminals:
 
-```sh
-VITE_SERVER_URL=http://localhost:3001 npm run dev:client
+```
+npm run dev:server
+npm run dev:client
 ```
 
-The Frontier card defaults to the official `https://openfront.io`. Set `VITE_OPENFRONT_URL` when starting or building the hub to use your own fork instead:
+Open http://localhost:5173. Enter a nickname, create a room, and share its six-character code/invite link. Dev backend defaults to127.0.0.1:3001. Restart it after backend edits; `npm run dev:watch --workspace server` is optional where watchers work. Vite uses polling for reliable refresh in restricted environments.
+
+If this Mac's default npm cache is not writable, use `npm ci --include=dev --cache /private/tmp/game-website-npm-cache`.
+
+## OpenFront fork (separate application)
+
+The merge from `main` preserves the OpenFront fork in `openfront/`, contributed in PR #2, alongside the original Frontier. It retains upstream commit `5bc2925873d94b12484cf7b6e8d2b4f8b4fe237b`, AGPL-3.0 code, CC BY-SA 4.0 open assets, visible copyright/source notices, and World 4000, Europe and North America maps. Restricted `proprietary/` assets are excluded. See [OpenFront licensing](openfront/LICENSING.md) and [upstream setup](openfront/OPENFRONT-README.md).
+
+OpenFront uses its own dependencies, server, rooms and UI. Its declared engine range is **Node >=24.15.0 <25 and npm >=12.1.0 <13**; the hub's Node26/npm11 installation does not satisfy that separate package. With a matching runtime, install/start from the repository root:
 
 ```sh
-VITE_OPENFRONT_URL=https://your-openfront.example.com npm run dev:client
+npm --prefix openfront run inst
+npm run dev:openfront
 ```
 
-Run `npm test` for the server integration test, `npm run lint` for the client lint check, and `npm run build` for a production client build.
-
-## Run the OpenFront fork
-
-The fork runs its own client and multiplayer server; it does not use this site's Socket.IO room server or root dependencies. It requires Node.js 24.15+ and npm 12.1+. From the repository root, install its dependencies and start it:
+OpenFront's dev client runs at `http://localhost:9000`. Point the hub at that fork when starting or building the hub:
 
 ```sh
-cd openfront
-npm run inst
-npm run dev
+VITE_OPENFRONT_URL=http://localhost:9000 npm run dev:client
 ```
 
-Open the fork at `http://localhost:9000`. To link the hub's Frontier card to this local fork, start the hub client with `VITE_OPENFRONT_URL=http://localhost:9000 npm run dev:client` from the repository root.
+Without `VITE_OPENFRONT_URL`, the separate OpenFront shelf link explicitly opens the official site, preserving the previous `main` behavior. That link is **not** counted as a completed local implementation. The vendored fork still needs its own runtime/gameplay validation, private hosting configuration, and shared theme/media/room integration. The default hub build does not build or serve OpenFront.
 
-For production, build from `openfront/` with `npm run build-prod` and deploy using its included `Dockerfile`. Configure the OpenFront server environment as described in `openfront/OPENFRONT-README.md` and `openfront/example.env`, then set the hub's `VITE_OPENFRONT_URL` to the deployed fork's origin. The fork's development and production builds generate the AGPL source archive linked in its footer; keep that download available when deploying.
+For a later production setup, `npm run build:openfront` builds the fork and `npm run start:openfront` starts its server; its Dockerfile and environment example describe its separate hosting requirements. Keep `/openfront-source.tar.gz` available through the fork footer: its build generates this corresponding-source archive. Do not include the hub's private media or secrets in that archive. Nothing is deployed by this merge.
 
-The fork's map catalog is intentionally reduced to World 4000, Europe, and North America to keep this repository practical to clone. The source archive is generated during OpenFront builds and served from the game footer so users of a network deployment can obtain the corresponding source even though this repository is private.
+## Cloudflare Pages frontend + portable Node backend (not deployed)
 
-## Deploy separately
+Cloudflare Pages is the chosen frontend host. The backend provider is undecided. Keep one long-running Node instance with WebSocket upgrades; room state and login sessions are still in memory. No hosting accounts, DNS, deployment, or external configuration have been created by this work.
 
-The frontend is static; the backend must be a Node process that supports long-lived Socket.IO connections and WebSocket upgrades.
+Pages setup, when deployment is requested:
+- Repository root as project root; build command `npm ci --include=dev && npm run build`; output `client/dist`.
+- Keep the repository-root `functions/` directory: `_middleware.js` protects frontend files and proxies login/logout/API/audio/Socket.IO to the backend. `client/public/_routes.json` includes every path. Do not upload only static dist files without the Functions adapter: that would omit private frontend access.
+- Set the Pages Function variable `BACKEND_ORIGIN` to the chosen backend HTTPS origin, without a path. This is a server-side Function variable, not a VITE variable. Leave production `VITE_SERVER_URL` unset so the client uses the Pages origin.
+- Backend build: `npm ci --include=dev`; start: `npm start`. Supply `CLUB_PASSWORD` (at least12characters), exact frontend HTTPS `CLIENT_ORIGIN`, and the host's `PORT`. Include only actual approved preview/custom origins if used.
 
-### Backend: for example, Render
+The proxy keeps club cookies on the Pages origin and forwards streaming audio and Socket.IO requests. An authenticated `/api/access` check protects frontend assets. Missing/invalid backend configuration fails closed with503. Invitations retain their room query through login. This design avoids relying on cross-site cookies between unrelated frontend/backend domains. [Pages Functions](https://developers.cloudflare.com/pages/functions/) uses the Workers runtime; its [WebSockets API](https://developers.cloudflare.com/workers/examples/websockets/) supports upstream upgrades. Local proxy-contract tests and Wrangler compilation pass; **actual hosted HTTPS/WebSocket behavior is not yet verified**.
 
-1. Create a **Web Service** from this repository, with the repository root as the root directory and a supported Node version (e.g. set `NODE_VERSION` to `22`).
-2. Set the build command to `npm ci` and the start command to `npm run start --workspace server`.
-3. Set `CLIENT_ORIGIN` to your exact deployed frontend origin, for example `https://your-site.pages.dev`. For multiple approved frontend origins, separate them with commas. The platform supplies `PORT`; the server listens on it. Health checks can use `/health`.
-4. Deploy and note the public HTTPS backend URL. Ensure the hosting platform permits WebSocket upgrades.
+`npm start` enables production mode and refuses startup without a12-character CLUB_PASSWORD. Cookies are HttpOnly/SameSite and Secure in production, expire after seven days, and revoke on sign-out. Server restarts clear sessions and rooms. Public `/health` returns only `{ok:true}`. Production binds to0.0.0.0; `HOST` can override. Keep the copied private-media directory with the backend checkout; it is intentionally outside the Pages build output. Never put passwords or backend secrets in VITE variables.
 
-### Frontend: for example, Cloudflare Pages
+For local work, use the two dev commands above. To inspect the single-server build locally without production HTTPS cookies, run `npm run build`, then `node server/index.js`; this local-only mode binds to127.0.0.1. Do not use a password-free development server as a hosted service.
 
-1. Create a Pages project from the same repository, with the repository root as the root directory.
-2. Set the build command to `npm ci && npm run build` and the output directory to `client/dist`.
-3. Set the build environment variable `VITE_SERVER_URL` to the public HTTPS backend URL, for example `https://your-game-server.onrender.com`, with no trailing slash. Vite embeds this value at **build time**, so redeploy after changing it.
-4. Deploy. Update `CLIENT_ORIGIN` on the backend to the actual Pages origin and redeploy/restart the backend. Include preview origins explicitly if you want to use them; do not use a wildcard for a private group.
+## Music
 
-Use HTTPS on both sides in production. Free hosting services may sleep or restart, and plans and availability can change. Room state is held only in server memory: restarts, sleeping instances, and deployments erase rooms. Run a **single server instance**; multiple independent instances do not share rooms. Players have 60 seconds to reconnect using their browser tab's session storage; after that they are removed, the host transfers if needed, and an empty room is deleted. Refreshing the same tab can reconnect, but a new tab or cleared storage cannot reclaim the seat. The daily puzzle's local progress is separate from multiplayer sessions.
+The universal player supports a queue, play/pause, previous/next, seeking, volume, shuffle, repeat, local audio files and the **Club library**. Local files stay in the browser and are not uploaded. Queue/position survive in-app navigation, not reloads.
 
-This is intended for a trusted group, not a public service: room codes are invitations, not passwords, and there are no accounts, moderation, persistence, or rate limits. Avoid sharing sensitive information in nicknames or rooms.
+Songless, Bandle/Layered, Rhythm Plus and future games marked `audioFocus:'exclusive'` hide the player and Music button and pause background playback. Leaving restores the preserved queue/position paused. Songless solo/live/co-op and the Rhythm Plus core are implemented; Bandle/Layered remains open; audio-focus switches in `client/qa/audio-focus.html` are a developer fixture, not games.
+
+The owner approved a small selection copied from their media library for this private friends-only site. Eight160kbps MP3 copies total about41.9MiB, each below7MiB. Originals on Umbrel were not edited or removed. Copies live in `private-media/` outside the public frontend folder and are served through protected backend routes. Deploy them from the private GitHub checkout; do not replace these routes with public raw-file/Pages URLs. [Provenance and manifests](private-media/README.md) include track metadata, sizes and SHA256.
+
+Rhythm charts for the copied songs are editable automatic beginner drafts, not expert-reviewed charts. Record your own map by playing along or edit/import/export chart JSON. Best scores and charts for club/local recordings save on the device. Full upstream Rhythm Plus V2 feature/scoring parity remains open.
+
+The earlier read-only Jellyfin proxy remains optional in server/media.js (server-only JELLYFIN_URL/JELLYFIN_API_KEY), but is no longer the player's default source. No key was obtained/committed. Mixed recordings are not isolated instrument stems; Layered/Bandle content remains open.
+
+## Tile Fit
+
+Launch Tile Fit · Solo or create a Tile Fit room. Drag a tray piece onto the9×9 board; it floats above your pointer/finger. Alternatively select a piece, choose its top-left board position and press Place piece. Keyboard arrows move the preview, Enter places and Escape cancels. Pieces keep their shown orientation.
+
+The three-piece tray refills after every placement. Fill rows, columns or3×3boxes; all completed groups clear together. Score10 per block, plus100 × cleared groups² × combo multiplier; the multiplier starts at1 and rises by0.5 each combo step. Three placements without a clear reset the combo. Perfect clears add1,000. Every tenth placement adds the previewed connected10–16-block oversized piece, spanning4×4, to the back of the tray. Game over occurs when none of the three pieces fits. Runs have no time limit or daily lock.
+
+Solo saves validated placement history and best scores on this device. Races use private boards with the same piece sequence; highest score wins once every player locks out or retires, with tied winners. Retired players keep their recorded score but cannot win. Co-op shares one board/tray/score; each accepted move contributes its full earned points, including clear bonuses, to that player’s crew total. Stale board revisions are rejected, reconnection uses the normal room grace, and departed contributions remain. Board/piece generation and all game art/code are original; exact seeded sequences, oversized sampling and animation timing are not claimed identical to Play Daily.
+
+## Word Hunt
+
+Launch Word Hunt · Solo or create a Word Hunt room. Trace adjacent tiles in any direction without reusing a tile; release to submit. Tap/keyboard controls and an explicit Submit word button are available. Three shuffles preserve all sixteen letters and keep the clock running. Score:3letters100,4letters400,5letters800,6+letters2,000. Each word scores once per round, even across shuffles. Solo progress and best score save locally; the120-second clock continues through reloads/hidden tabs/leaving. There is no daily lock.
+
+Rooms support private-board races and a shared co-op word set/three-shuffle budget. The server validates paths, word membership, score, layout/match identity and deadline. Different co-op words can arrive concurrently; duplicate words score once. Departed-player contributions persist, tokens reclaim seats within the normal grace period, and host control transfers. Race words stay private until the deadline, when scores and word comparisons appear. Highest score wins, ties share the win. Host returns to lobby for another round.
+
+The public-domain ENABLE2K lexicon has171,108 playable entries with source notices in shared/data/. Boards are original seeded, quality-checked layouts, not copied reference boards. Exact word acceptance/layout selection can differ from Play Daily. Word Hunt and its lexicon load on demand; the first production load is about479KB compressed, separate from the hub bundle. No backend is needed for solo play after the frontend loads.
+
+## Room behavior and limits
+
+Rooms are kept in one server process's memory. Refresh/reconnect in the same tab uses session storage to reclaim the seat within60 seconds. Host control transfers to a connected player immediately. After grace expiry the departed seat is removed; too few drawing/telephone players reset to lobby. New seats join cards/drawing/Frontier before start. Songless accepts mid-round joins; at least10seconds must remain for scored eligibility, otherwise that song is a warm-up. Host can end a game and restart from lobby. Songless supports up to50seats; other current room types retain10. Remaining reference caps, spectator modes, advanced moderation and durable room persistence remain open.
+
+Cards Against Humanity defaults to Xyzzy’s published US base deck (500 white/100 black). All 52 packs from its live View Cards catalog (snapshot 2026-11-11) are selectable, alongside the preserved 42-pack 2017 archive, historic classic printable (500 white/80 black) and official free Family printable (505 white/95 black). Use Select all 52 Xyzzy packs in the lobby, then View cards to search, filter black/white cards and browse every selected card in pages. Repeated wording is deduplicated during play; different Pick/Draw versions remain separate. The live 52-pack selection yields 618 black/2,545 white cards from 718 black/2,695 white source identities; content attribution and CC BY-NC-SA terms are in server/data/README.md and each downloadable pack. This is an independent implementation, with no affiliation claimed. It is not the latest retail catalog or every custom Cardcast deck. Original Core/Arcade packs remain optional. Frontier is independently written and deliberately simplified, not a port of OpenFront.
+
+## Verification and continuation
+
+```
+npm test
+npm run lint
+npm run build
+```
+
+Current tests cover game rules, real Socket.IO clients, secret views and lifecycle recovery, copied-file integrity/range playback, private HTTP/WebSocket access and optional Jellyfin proxy fixtures. Safari JS verified copied audio, shared theme/audio isolation, actual rhythm recording/hold/tap scoring, a complete Songless solo run and two-client cooperative scoring/auto rounds/host transfer. Earlier multi-client browser checks verified drawing and telephone. Physical mobile/390px Safari, full upstream endgames and advanced modes remain unverified; see the progress record.
+
+To resume after a credit interruption, say **continue** in the existing chat. Workspace/repository AGENTS.md routes the agent to [RESUME.md](RESUME.md), the full [checklist](IMPLEMENTATION_PROGRESS.md), [requirements](docs/requirements.md), and current Git/source state. Do not rely on a dev process surviving interruption. Your friend's agent can use [the handoff and suggested independent work](docs/AGENT_HANDOFF.md). No work has been assigned or messaged to that agent.
+
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) records the full A Dark Room source/license and integration modifications. Preserve upstream attribution and license obligations.
+
+## Mode coverage and motion
+
+Every requested game must ultimately support solo plus multiplayer. Social games also need computer players/practice; originally solo games need competitive/cooperative variants. Only Songless currently has all three solo/competitive/cooperative forms. See the per-game mode audit; none of the other games is declared complete merely because one mode works.
+
+The interface remains2D. Shared motion covers page/shelf entrances, buttons/focus, theme transitions, scores, reveals, radio and game feedback, with reduced-motion CSS. `client/qa/responsive.html` embeds the real app at390/768/1280px for development QA; it is not a physical touch-device simulator and is not part of the production build.

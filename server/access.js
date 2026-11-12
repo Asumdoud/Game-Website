@@ -1,0 +1,139 @@
+import express from 'express'
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
+const hash = (value) => createHash('sha256').update(String(value)).digest()
+const loginPage = `<!doctype html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Afterhours · Come on in</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#111018;color:#f5f2fb;font:16px system-ui,sans-serif}main{width:min(360px,80vw);padding:35px;border:1px solid #454052;border-radius:16px;background:#201d29}small{letter-spacing:.15em;color:#b89aff}h1{font-size:38px;letter-spacing:-.05em}p{color:#b2aabd;line-height:1.6}label{display:block;font-size:13px}input,button{box-sizing:border-box;width:100%;font:inherit;border-radius:8px;padding:13px;margin-top:12px}input{background:#16141e;color:white;border:1px solid #61556e}button{background:#b89aff;color:#211939;border:0;font-weight:700}a{color:#b89aff}body{background-image:radial-gradient(ellipse at top,#b89aff18,transparent 65%)}main{animation:club-enter .5s cubic-bezier(.22,1,.36,1) both;box-shadow:0 25px 90px #0003}input,button{transition:background-color .2s,transform .2s,box-shadow .2s,border-color .2s}input:focus{outline:0;border-color:#b89aff;box-shadow:0 0 0 4px #b89aff20}button:hover{filter:brightness(1.08)}button:active{transform:scale(.98)}@keyframes club-enter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style><main><small>✳ AFTERHOURS GAME CLUB</small><h1>Just our people.</h1><p>Enter the club password your host shared with you.</p><form method="post" action="/login"><label for="password">Club password</label><input type="password" id="password" name="password" autocomplete="current-password" required autofocus><button>Come on in →</button></form></main></html>`
+export function safeReturn(value) {
+  if (
+    typeof value !== 'string' ||
+    value.length > 2048 ||
+    !value.startsWith('/') ||
+    value.startsWith('//') ||
+    value.includes('\\')
+  )
+    return '/'
+  try {
+    const url = new URL(value, 'https://club.invalid')
+    return url.origin === 'https://club.invalid' &&
+      !['/login', '/logout'].includes(url.pathname)
+      ? url.pathname + url.search
+      : '/'
+  } catch {
+    return '/'
+  }
+}
+const escape = (value) =>
+  value
+    .replaceAll('&', '&amp;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+const page = (next) =>
+  loginPage.replace(
+    '<label for="password">',
+    `<input type="hidden" name="next" value="${escape(safeReturn(next))}"><label for="password">`,
+  )
+export function createAccessGate({
+  password = process.env.CLUB_PASSWORD,
+  production = process.env.NODE_ENV === 'production',
+} = {}) {
+  if (production && (!password || password.length < 12))
+    throw Error(
+      'Set CLUB_PASSWORD to at least 12 characters before starting the private production site.',
+    )
+  const required = Boolean(password),
+    expected = hash(password || ''),
+    sessions = new Map(),
+    attempts = new Map(),
+    router = express.Router()
+  const cookie = (req) =>
+    String(req.headers.cookie || '')
+      .split(';')
+      .map((s) => s.trim())
+      .find((s) => s.startsWith('club_session='))
+      ?.slice(13)
+  function authorized(req) {
+    if (!required) return true
+    const token = cookie(req),
+      expires = token && sessions.get(token)
+    if (!expires) return false
+    if (expires < Date.now()) {
+      sessions.delete(token)
+      return false
+    }
+    return true
+  }
+  function sameOrigin(req) {
+    if (!req.headers.origin) return true
+    try {
+      const configured = (process.env.CLIENT_ORIGIN || '')
+        .split(',')
+        .map((value) => value.trim())
+      return (
+        new URL(req.headers.origin).host === req.headers.host ||
+        configured.includes(req.headers.origin)
+      )
+    } catch {
+      return false
+    }
+  }
+  router.get('/api/access', (req, res) => {
+    res.setHeader('Cache-Control', 'private, no-store')
+    res.status(authorized(req) ? 200 : 401).json({ authenticated: authorized(req) })
+  })
+  router.get('/health', (_req, res) => res.json({ ok: true }))
+  router.get('/login', (req, res) =>
+    authorized(req)
+      ? res.redirect(safeReturn(req.query.next))
+      : res.type('html').send(page(req.query.next)),
+  )
+  router.post('/login', express.urlencoded({ extended: false, limit: '2kb' }), (req, res) => {
+    if (!sameOrigin(req)) return res.status(403).send('Open the club sign-in page to continue.')
+    const ip = req.socket.remoteAddress,
+      now = Date.now(),
+      previous = attempts.get(ip),
+      entry = previous && now - previous.since < 300000 ? previous : { since: now, count: 0 }
+    if (entry.count >= 20)
+      return res.status(429).send('Too many attempts. Try again in five minutes.')
+    entry.count++
+    attempts.set(ip, entry)
+    if (!required || !timingSafeEqual(hash(req.body?.password || ''), expected))
+      return res
+        .status(401)
+        .type('html')
+        .send(
+          page(req.body?.next).replace(
+            'Enter the club password your host shared with you.',
+            'That password didn’t match. Try again, or check with your host.',
+          ),
+        )
+    attempts.delete(ip)
+    for (const [token, expiry] of sessions) if (expiry < now) sessions.delete(token)
+    const token = randomBytes(32).toString('hex')
+    sessions.set(token, now + 7 * 86400000)
+    res.setHeader(
+      'Set-Cookie',
+      `club_session=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800${production ? '; Secure' : ''}`,
+    )
+    res.redirect(303, safeReturn(req.body?.next))
+  })
+  router.post('/logout', (req, res) => {
+    if (!sameOrigin(req)) return res.status(403).end()
+    sessions.delete(cookie(req))
+    res.setHeader('Set-Cookie', 'club_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0')
+    res.redirect(303, '/login')
+  })
+  router.use((req, res, next) => {
+    if (authorized(req)) return next()
+    res.setHeader('Cache-Control', 'no-store')
+    if (req.path.startsWith('/api/'))
+      res.status(401).json({ error: 'Sign in to the private club to continue.' })
+    else
+      res.redirect(
+        303,
+        req.originalUrl === '/'
+          ? '/login'
+          : '/login?next=' + encodeURIComponent(req.originalUrl),
+      )
+  })
+  return { middleware: router, authorized, required }
+}

@@ -1,0 +1,3206 @@
+{
+  "name": "Family Edition · official free printable",
+  "collection": "official-printable",
+  "author": "Cards Against Humanity LLC",
+  "source": "https://cdn.sanity.io/files/vc07edlh/production/e3f1de78a0a6f355f269ecf7f5ee1b7517f4085c.pdf",
+  "sourceSha256": "4a227e74b2678ecd8c45cabc49809fccfdd26f11802b2edf514d256628eed6bb",
+  "license": "CC BY-NC-SA4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+  "licenseSource": "https://www.cardsagainsthumanity.com/#steal",
+  "edition": "Official33-page Family Edition free printable currently linked by CAH; early2020 edition, not current retail additions",
+  "modifications": "Extracted each card rectangle; whitespace and blank lengths normalized; Pick/Draw metadata and source-page identities added. Original wording retained.",
+  "prompts": [
+    {
+      "sourceId": "cah-family-print-p3-1",
+      "text": "Papa, come quickly! There, in the garden! Do you see ____? Tell me you see it, Papa!",
+      "sourcePage": 3,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p3-2",
+      "text": "Attention students! Principal Butthead is at home recovering from ____. We hope he’ll be back soon.",
+      "sourcePage": 3,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p3-3",
+      "text": "I’m sorry, Jordan, but that’s not an acceptable Science Fair project. That’s just ____.",
+      "sourcePage": 3,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p3-4",
+      "text": "The warm August air was filled with change. Things were different, for Kayla was now ____.",
+      "sourcePage": 3,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p3-5",
+      "text": "This is gonna be the best sleepover ever. Once Mom goes to bed, it’s time for ____!",
+      "sourcePage": 3,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p3-6",
+      "text": "Coming soon! Batman vs. ____.",
+      "sourcePage": 3,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p3-7",
+      "text": "Class, pay close attention. I will now demonstrate the physics of ____.",
+      "sourcePage": 3,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p3-8",
+      "text": "Hey Riley, I’ll give you five bucks if you try ____.",
+      "sourcePage": 3,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p3-9",
+      "text": "When I look in the mirror, I see .",
+      "sourcePage": 3,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p3-10",
+      "text": "My dad and I enjoy ____ together.",
+      "sourcePage": 3,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p3-11",
+      "text": "Hey, kids. I’m Sensei Todd. Today, I’m gonna teach you how to defend yourself against ____.",
+      "sourcePage": 3,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p3-12",
+      "text": "MY NAME CHUNGO. CHUNGO LOVE ____.",
+      "sourcePage": 3,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p3-13",
+      "text": "Never fear, Captain ____ is here!",
+      "sourcePage": 3,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p3-14",
+      "text": "Kids, Dad is trying something new this week. It’s called “____.”",
+      "sourcePage": 3,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p3-15",
+      "text": "Oh, no thank you, Mrs. Lee. I’ve had plenty of ____ for now.",
+      "sourcePage": 3,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p3-16",
+      "text": "Time to put on my favorite t-shirt, the one that says “I .”",
+      "sourcePage": 3,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p3-17",
+      "text": "And over here is Picasso’s most famous painting, “Portrait of ____.”",
+      "sourcePage": 3,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p3-18",
+      "text": "The aliens are here. They want ____.",
+      "sourcePage": 3,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p3-19",
+      "text": "They call me “Mr. ____.”",
+      "sourcePage": 3,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p3-20",
+      "text": "CHUNGO FEEL SICK. CHUNGO NO LIKE ____ ANYMORE.",
+      "sourcePage": 3,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p4-1",
+      "text": "Mom!? You have to come pick me up! There’s ____ at this party!",
+      "sourcePage": 4,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p4-2",
+      "text": "CNN breaking news! Over half of Americans are now ____.",
+      "sourcePage": 4,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p4-3",
+      "text": "On the next episode of Dora the Explorer, Dora explores ____.",
+      "sourcePage": 4,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p4-4",
+      "text": "Alright, which one of you little turds is responsible for ____?!",
+      "sourcePage": 4,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p4-5",
+      "text": "Ladies and gentlemen, I have discovered something amazing. I have discovered ____.",
+      "sourcePage": 4,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p4-6",
+      "text": "And in the blue corner, weighing in at 280 pounds, it’s Tommy “____” Takahashi!",
+      "sourcePage": 4,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p4-7",
+      "text": "Outback Steakhouse: No rules. Just ____.",
+      "sourcePage": 4,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p4-8",
+      "text": "Ew. Grandpa smells like ____.",
+      "sourcePage": 4,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p4-9",
+      "text": "My name is Peter Parker. I was bitten by a radioactive spider, and now I’m ____.",
+      "sourcePage": 4,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p4-10",
+      "text": "Put on your helmet, strap on your goggles, and get ready for ____!",
+      "sourcePage": 4,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p4-11",
+      "text": "Attention students! This is Principal Butthead reminding you that we do not allow ____ in the hallway. Thank you.",
+      "sourcePage": 4,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p4-12",
+      "text": "What’s about to take this school dance to the next level?",
+      "sourcePage": 4,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p4-13",
+      "text": "Little Miss Muffet Sat on a tuffet Eating her curds and ____.",
+      "sourcePage": 4,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p4-14",
+      "text": "All I want for Christmas is ____.",
+      "sourcePage": 4,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p4-15",
+      "text": "Me and my friends don’t play with dolls anymore. We’re into ____ now.",
+      "sourcePage": 4,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p4-16",
+      "text": "We’re not supposed to go in the attic. My parents keep ____ in there.",
+      "sourcePage": 4,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p4-17",
+      "text": "Police! Arrest this man! He’s ____.",
+      "sourcePage": 4,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p4-18",
+      "text": "My favorite dinosaur is “____asaurus.”",
+      "sourcePage": 4,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p4-19",
+      "text": "When I pooped, what came out of my butt?",
+      "sourcePage": 4,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p4-20",
+      "text": "I’m not like the other children. Toys bore me, and I don’t care for sweets. I prefer ____.",
+      "sourcePage": 4,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p5-1",
+      "text": "I’m sorry, Mrs. Sanchez, but I couldn’t finish my homework because of ____.",
+      "sourcePage": 5,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p5-2",
+      "text": "Oh Dark Lord, we show our devotion with a humble offering of ____!",
+      "sourcePage": 5,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p5-3",
+      "text": "Thanks for watching! If you want to see more vids of ____, smash that subscribe.",
+      "sourcePage": 5,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p5-4",
+      "text": "We’re off to see the wizard, the wonderful wizard of ____!",
+      "sourcePage": 5,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p5-5",
+      "text": "What’s all fun and games until somebody gets hurt?",
+      "sourcePage": 5,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p5-6",
+      "text": "Young lady, we do not allow ____ at the dinner table.",
+      "sourcePage": 5,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p5-7",
+      "text": "Welcome! We’re glad you’re here. Now sit back, relax, and enjoy ____.",
+      "sourcePage": 5,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p5-8",
+      "text": "My favorite book is The Amazing Adventures of ____.",
+      "sourcePage": 5,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p5-9",
+      "text": "Well, look what we have here! A big fancy man walkin’ in like he’s ____.",
+      "sourcePage": 5,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p5-10",
+      "text": "ENOUGH! I will not let ____ tear this family apart!",
+      "sourcePage": 5,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p5-11",
+      "text": "Rub a dub dub, ____ in a tub!",
+      "sourcePage": 5,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p5-12",
+      "text": "Madam President, we’ve run out of time. The only option is ____.",
+      "sourcePage": 5,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p5-13",
+      "text": "I have invented a new sport. I call it “____ ball.”",
+      "sourcePage": 5,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p5-14",
+      "text": "Hey, check out my band! We’re called “Rage Against ____.”",
+      "sourcePage": 5,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p5-15",
+      "text": "Moms love ____.",
+      "sourcePage": 5,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p5-16",
+      "text": "Where do babies come from?",
+      "sourcePage": 5,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p5-17",
+      "text": "CHUNGO ANGRY. CHUNGO DESTROY ____.",
+      "sourcePage": 5,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p5-18",
+      "text": "At school, I’m just Mandy. But at summer camp, I’m “____ Mandy.”",
+      "sourcePage": 5,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p5-19",
+      "text": "Did you hear about the new Avenger? She’s !",
+      "sourcePage": 5,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p5-20",
+      "text": "It’s BIG. It’s SCARY. It’s ____!",
+      "sourcePage": 5,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p6-1",
+      "text": "Disney proudly presents: “____ on Ice.”",
+      "sourcePage": 6,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p6-2",
+      "text": "What really killed the dinosaurs?",
+      "sourcePage": 6,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p6-3",
+      "text": "Beep beep! ____ coming through!",
+      "sourcePage": 6,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p6-4",
+      "text": "New from McDonald’s: it’s the Mc Burger.",
+      "sourcePage": 6,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p6-5",
+      "text": "You don’t love me, Sam. All you care about is ____.",
+      "sourcePage": 6,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p6-6",
+      "text": "Did you know that Benjamin Franklin invented ____?",
+      "sourcePage": 6,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p6-7",
+      "text": "“On the 12th day of Christmas, my true love gave to me: .”",
+      "sourcePage": 6,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p6-8",
+      "text": "The easiest way to tell me and my twin apart is that I have a freckle on my cheek and she’s ____.",
+      "sourcePage": 6,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p6-9",
+      "text": "Hey guys. I just want to tell all my followers who are struggling with ____: it DOES get better.",
+      "sourcePage": 6,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p6-10",
+      "text": "You’re grounded, young lady! No for a whole week.",
+      "sourcePage": 6,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p6-11",
+      "text": "Princess Marigold, the kingdom is in danger! You must stop ____.",
+      "sourcePage": 6,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p6-12",
+      "text": "Shut up, Becky! At least I’m not ____.",
+      "sourcePage": 6,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p6-13",
+      "text": "I lost my arm in a ____ accident.",
+      "sourcePage": 6,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p6-14",
+      "text": "Isn’t this great, honey? Just you, me, the kids, and ____.",
+      "sourcePage": 6,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p6-15",
+      "text": "Foolish child! Did you think you could escape from ____?",
+      "sourcePage": 6,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p6-16",
+      "text": "Girls just wanna have ____.",
+      "sourcePage": 6,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p6-17",
+      "text": "Run, run, as fast as you can. You can’t catch me, I’m ____!",
+      "sourcePage": 6,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p6-18",
+      "text": "New from Mattel, it’s ____ Barbie!",
+      "sourcePage": 6,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p6-19",
+      "text": "No fair! How come Chloe gets her own phone, and all I get is ____?",
+      "sourcePage": 6,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p6-20",
+      "text": "Bow before me, for I am the Queen of ____!",
+      "sourcePage": 6,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p7-1",
+      "text": "New from Hasbro! It’s BUNGO: The Game of ____.",
+      "sourcePage": 7,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p7-2",
+      "text": "I don’t really know what my mom’s job is, but I think it has something to do with ____.",
+      "sourcePage": 7,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p7-3",
+      "text": "Our day at the water park was totally ruined by ____.",
+      "sourcePage": 7,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p7-4",
+      "text": "Alright, kids. The votes are in, and the new school mascot will be !",
+      "sourcePage": 7,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p7-5",
+      "text": "What killed Old Jim?",
+      "sourcePage": 7,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p7-6",
+      "text": "Next from J.K. Rowling: Harry Potter and the Chamber of ____.",
+      "sourcePage": 7,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p7-7",
+      "text": "What’s keeping Dad so busy in the garage?",
+      "sourcePage": 7,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p7-8",
+      "text": "Boys? No. ____? Yes!",
+      "sourcePage": 7,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p7-9",
+      "text": "ME HUNGRY. ME WANT ____.",
+      "sourcePage": 7,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p7-10",
+      "text": "Oh, that’s my mom’s friend Carl. He comes over and helps her with ____.",
+      "sourcePage": 7,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p7-11",
+      "text": "Guys, stop it! There’s nothing funny about ____.",
+      "sourcePage": 7,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p7-12",
+      "text": "Huddle up, Wildcats! They may be bigger. They may be faster. But we’ve got a secret weapon: ____.",
+      "sourcePage": 7,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p7-13",
+      "text": "Coming to theaters this holiday season, “Star Wars: The Rise of ____.”",
+      "sourcePage": 7,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p7-14",
+      "text": "I do not fight for wealth. I do not fight for glory. I fight for ____!",
+      "sourcePage": 7,
+      "pick": 1,
+      "draw": 0
+    },
+    {
+      "sourceId": "cah-family-print-p7-15",
+      "text": "Come on, Danny. All the cool kids are doin’ it. Wanna try ____?",
+      "sourcePage": 7,
+      "pick": 1,
+      "draw": 0
+    }
+  ],
+  "answers": [
+    {
+      "sourceId": "cah-family-print-p8-1",
+      "text": "A big wet kiss from Great Aunt Sharon.",
+      "sourcePage": 8
+    },
+    {
+      "sourceId": "cah-family-print-p8-2",
+      "text": "A cloud that rains diarrhea.",
+      "sourcePage": 8
+    },
+    {
+      "sourceId": "cah-family-print-p8-3",
+      "text": "A caveperson named Helen.",
+      "sourcePage": 8
+    },
+    {
+      "sourceId": "cah-family-print-p8-4",
+      "text": "Acting kinda sus.",
+      "sourcePage": 8
+    },
+    {
+      "sourceId": "cah-family-print-p8-5",
+      "text": "All of your teeth falling out.",
+      "sourcePage": 8
+    },
+    {
+      "sourceId": "cah-family-print-p8-6",
+      "text": "Beautiful Grandma.",
+      "sourcePage": 8
+    },
+    {
+      "sourceId": "cah-family-print-p8-7",
+      "text": "Defecating on the neighbor’s lawn.",
+      "sourcePage": 8
+    },
+    {
+      "sourceId": "cah-family-print-p8-8",
+      "text": "Eight hours of video games.",
+      "sourcePage": 8
+    },
+    {
+      "sourceId": "cah-family-print-p8-9",
+      "text": "Going night-night.",
+      "sourcePage": 8
+    },
+    {
+      "sourceId": "cah-family-print-p8-10",
+      "text": "Hanging out with Zendaya.",
+      "sourcePage": 8
+    },
+    {
+      "sourceId": "cah-family-print-p8-11",
+      "text": "Kissing Mom on the lips.",
+      "sourcePage": 8
+    },
+    {
+      "sourceId": "cah-family-print-p8-12",
+      "text": "Me, your dad.",
+      "sourcePage": 8
+    },
+    {
+      "sourceId": "cah-family-print-p8-13",
+      "text": "Playing trumpet for the Mayor.",
+      "sourcePage": 8
+    },
+    {
+      "sourceId": "cah-family-print-p8-14",
+      "text": "Ratzilla.",
+      "sourcePage": 8
+    },
+    {
+      "sourceId": "cah-family-print-p8-15",
+      "text": "Teeny tiny turds.",
+      "sourcePage": 8
+    },
+    {
+      "sourceId": "cah-family-print-p8-16",
+      "text": "That there tarantula.",
+      "sourcePage": 8
+    },
+    {
+      "sourceId": "cah-family-print-p8-17",
+      "text": "The way Grandpa smells.",
+      "sourcePage": 8
+    },
+    {
+      "sourceId": "cah-family-print-p8-18",
+      "text": "Three glasses of red wine.",
+      "sourcePage": 8
+    },
+    {
+      "sourceId": "cah-family-print-p8-19",
+      "text": "Whatever Dad does at work.",
+      "sourcePage": 8
+    },
+    {
+      "sourceId": "cah-family-print-p8-20",
+      "text": "Getting shot out of a cannon.",
+      "sourcePage": 8
+    },
+    {
+      "sourceId": "cah-family-print-p9-1",
+      "text": "Jesus.",
+      "sourcePage": 9
+    },
+    {
+      "sourceId": "cah-family-print-p9-2",
+      "text": "Eating pasta out of my pants.",
+      "sourcePage": 9
+    },
+    {
+      "sourceId": "cah-family-print-p9-3",
+      "text": "A burrito smoothie.",
+      "sourcePage": 9
+    },
+    {
+      "sourceId": "cah-family-print-p9-4",
+      "text": "A bear.",
+      "sourcePage": 9
+    },
+    {
+      "sourceId": "cah-family-print-p9-5",
+      "text": "Old people.",
+      "sourcePage": 9
+    },
+    {
+      "sourceId": "cah-family-print-p9-6",
+      "text": "My sister’s stupid boyfriend.",
+      "sourcePage": 9
+    },
+    {
+      "sourceId": "cah-family-print-p9-7",
+      "text": "Stuffing my underwear with pancakes.",
+      "sourcePage": 9
+    },
+    {
+      "sourceId": "cah-family-print-p9-8",
+      "text": "Stinky Martha, the superhero that nobody likes.",
+      "sourcePage": 9
+    },
+    {
+      "sourceId": "cah-family-print-p9-9",
+      "text": "My chainsaw.",
+      "sourcePage": 9
+    },
+    {
+      "sourceId": "cah-family-print-p9-10",
+      "text": "Diarrhea.",
+      "sourcePage": 9
+    },
+    {
+      "sourceId": "cah-family-print-p9-11",
+      "text": "Boogers.",
+      "sourcePage": 9
+    },
+    {
+      "sourceId": "cah-family-print-p9-12",
+      "text": "The police.",
+      "sourcePage": 9
+    },
+    {
+      "sourceId": "cah-family-print-p9-13",
+      "text": "Sniffing a dog’s butt.",
+      "sourcePage": 9
+    },
+    {
+      "sourceId": "cah-family-print-p9-14",
+      "text": "Horrible allergies.",
+      "sourcePage": 9
+    },
+    {
+      "sourceId": "cah-family-print-p9-15",
+      "text": "Your face.",
+      "sourcePage": 9
+    },
+    {
+      "sourceId": "cah-family-print-p9-16",
+      "text": "A gerbil named “Gerbil.”",
+      "sourcePage": 9
+    },
+    {
+      "sourceId": "cah-family-print-p9-17",
+      "text": "Fartus Magnimus, God of Beans.",
+      "sourcePage": 9
+    },
+    {
+      "sourceId": "cah-family-print-p9-18",
+      "text": "Rated-R stuff.",
+      "sourcePage": 9
+    },
+    {
+      "sourceId": "cah-family-print-p9-19",
+      "text": "Blowing up the Moon.",
+      "sourcePage": 9
+    },
+    {
+      "sourceId": "cah-family-print-p9-20",
+      "text": "Getting launched into space.",
+      "sourcePage": 9
+    },
+    {
+      "sourceId": "cah-family-print-p10-1",
+      "text": "Likes.",
+      "sourcePage": 10
+    },
+    {
+      "sourceId": "cah-family-print-p10-2",
+      "text": "A bird pooping on the president’s head.",
+      "sourcePage": 10
+    },
+    {
+      "sourceId": "cah-family-print-p10-3",
+      "text": "Chungo, the talking gorilla.",
+      "sourcePage": 10
+    },
+    {
+      "sourceId": "cah-family-print-p10-4",
+      "text": "The way I feel when I see Kyle.",
+      "sourcePage": 10
+    },
+    {
+      "sourceId": "cah-family-print-p10-5",
+      "text": "Hot gossip.",
+      "sourcePage": 10
+    },
+    {
+      "sourceId": "cah-family-print-p10-6",
+      "text": "Forgetting to put on underwear.",
+      "sourcePage": 10
+    },
+    {
+      "sourceId": "cah-family-print-p10-7",
+      "text": "Running full speed into a wall.",
+      "sourcePage": 10
+    },
+    {
+      "sourceId": "cah-family-print-p10-8",
+      "text": "The Russians.",
+      "sourcePage": 10
+    },
+    {
+      "sourceId": "cah-family-print-p10-9",
+      "text": "A black hole.",
+      "sourcePage": 10
+    },
+    {
+      "sourceId": "cah-family-print-p10-10",
+      "text": "Putting my butt on stuff.",
+      "sourcePage": 10
+    },
+    {
+      "sourceId": "cah-family-print-p10-11",
+      "text": "Racism, sexism, and homophobia.",
+      "sourcePage": 10
+    },
+    {
+      "sourceId": "cah-family-print-p10-12",
+      "text": "Making the bees angry.",
+      "sourcePage": 10
+    },
+    {
+      "sourceId": "cah-family-print-p10-13",
+      "text": "My strong, terrifying daughter.",
+      "sourcePage": 10
+    },
+    {
+      "sourceId": "cah-family-print-p10-14",
+      "text": "A Democrat.",
+      "sourcePage": 10
+    },
+    {
+      "sourceId": "cah-family-print-p10-15",
+      "text": "TikTok.",
+      "sourcePage": 10
+    },
+    {
+      "sourceId": "cah-family-print-p10-16",
+      "text": "Cheeto fingers.",
+      "sourcePage": 10
+    },
+    {
+      "sourceId": "cah-family-print-p10-17",
+      "text": "A huge honkin’ carrot.",
+      "sourcePage": 10
+    },
+    {
+      "sourceId": "cah-family-print-p10-18",
+      "text": "The country of Bolivia.",
+      "sourcePage": 10
+    },
+    {
+      "sourceId": "cah-family-print-p10-19",
+      "text": "My parents.",
+      "sourcePage": 10
+    },
+    {
+      "sourceId": "cah-family-print-p10-20",
+      "text": "Idiots.",
+      "sourcePage": 10
+    },
+    {
+      "sourceId": "cah-family-print-p11-1",
+      "text": "Filling my butt with spaghetti.",
+      "sourcePage": 11
+    },
+    {
+      "sourceId": "cah-family-print-p11-2",
+      "text": "Putting an apple in a little boy’s mouth and roasting him for dinner.",
+      "sourcePage": 11
+    },
+    {
+      "sourceId": "cah-family-print-p11-3",
+      "text": "Taking a dump in the backyard and blaming it on the dog.",
+      "sourcePage": 11
+    },
+    {
+      "sourceId": "cah-family-print-p11-4",
+      "text": "Climbing into a cow’s butt.",
+      "sourcePage": 11
+    },
+    {
+      "sourceId": "cah-family-print-p11-5",
+      "text": "Work.",
+      "sourcePage": 11
+    },
+    {
+      "sourceId": "cah-family-print-p11-6",
+      "text": "Mashing a banana into your belly button.",
+      "sourcePage": 11
+    },
+    {
+      "sourceId": "cah-family-print-p11-7",
+      "text": "China.",
+      "sourcePage": 11
+    },
+    {
+      "sourceId": "cah-family-print-p11-8",
+      "text": "Shrek.",
+      "sourcePage": 11
+    },
+    {
+      "sourceId": "cah-family-print-p11-9",
+      "text": "Cavities.",
+      "sourcePage": 11
+    },
+    {
+      "sourceId": "cah-family-print-p11-10",
+      "text": "Eating people.",
+      "sourcePage": 11
+    },
+    {
+      "sourceId": "cah-family-print-p11-11",
+      "text": "Butts of all shapes and sizes.",
+      "sourcePage": 11
+    },
+    {
+      "sourceId": "cah-family-print-p11-12",
+      "text": "A 40-piece Chicken McNuggets.",
+      "sourcePage": 11
+    },
+    {
+      "sourceId": "cah-family-print-p11-13",
+      "text": "Climate change.",
+      "sourcePage": 11
+    },
+    {
+      "sourceId": "cah-family-print-p11-14",
+      "text": "Barf.",
+      "sourcePage": 11
+    },
+    {
+      "sourceId": "cah-family-print-p11-15",
+      "text": "A poop as big as Mom.",
+      "sourcePage": 11
+    },
+    {
+      "sourceId": "cah-family-print-p11-16",
+      "text": "A couch that eats children.",
+      "sourcePage": 11
+    },
+    {
+      "sourceId": "cah-family-print-p11-17",
+      "text": "Going to Hell.",
+      "sourcePage": 11
+    },
+    {
+      "sourceId": "cah-family-print-p11-18",
+      "text": "The loose skin at the joint of the elbow known as “the weenus.”",
+      "sourcePage": 11
+    },
+    {
+      "sourceId": "cah-family-print-p11-19",
+      "text": "A horse with no legs.",
+      "sourcePage": 11
+    },
+    {
+      "sourceId": "cah-family-print-p11-20",
+      "text": "Fat stacks of cash.",
+      "sourcePage": 11
+    },
+    {
+      "sourceId": "cah-family-print-p12-1",
+      "text": "Dora the Explorer.",
+      "sourcePage": 12
+    },
+    {
+      "sourceId": "cah-family-print-p12-2",
+      "text": "Illegal drugs.",
+      "sourcePage": 12
+    },
+    {
+      "sourceId": "cah-family-print-p12-3",
+      "text": "Cold, wet garlic bread.",
+      "sourcePage": 12
+    },
+    {
+      "sourceId": "cah-family-print-p12-4",
+      "text": "Dad’s meatloaf.",
+      "sourcePage": 12
+    },
+    {
+      "sourceId": "cah-family-print-p12-5",
+      "text": "Extra-warm Pepsi.",
+      "sourcePage": 12
+    },
+    {
+      "sourceId": "cah-family-print-p12-6",
+      "text": "The old man with the rake who lives down the dark and winding road.",
+      "sourcePage": 12
+    },
+    {
+      "sourceId": "cah-family-print-p12-7",
+      "text": "Calling 9-1-1.",
+      "sourcePage": 12
+    },
+    {
+      "sourceId": "cah-family-print-p12-8",
+      "text": "Spending my parents’ hard-earned money.",
+      "sourcePage": 12
+    },
+    {
+      "sourceId": "cah-family-print-p12-9",
+      "text": "Toe jam.",
+      "sourcePage": 12
+    },
+    {
+      "sourceId": "cah-family-print-p12-10",
+      "text": "Hot lava.",
+      "sourcePage": 12
+    },
+    {
+      "sourceId": "cah-family-print-p12-11",
+      "text": "Butt surgery.",
+      "sourcePage": 12
+    },
+    {
+      "sourceId": "cah-family-print-p12-12",
+      "text": "Freeing all the animals from the zoo.",
+      "sourcePage": 12
+    },
+    {
+      "sourceId": "cah-family-print-p12-13",
+      "text": "A bountiful harvest of squashes and corns.",
+      "sourcePage": 12
+    },
+    {
+      "sourceId": "cah-family-print-p12-14",
+      "text": "Bombs.",
+      "sourcePage": 12
+    },
+    {
+      "sourceId": "cah-family-print-p12-15",
+      "text": "Boobies.",
+      "sourcePage": 12
+    },
+    {
+      "sourceId": "cah-family-print-p12-16",
+      "text": "Respecting personal boundaries.",
+      "sourcePage": 12
+    },
+    {
+      "sourceId": "cah-family-print-p12-17",
+      "text": "Having no idea what’s going on.",
+      "sourcePage": 12
+    },
+    {
+      "sourceId": "cah-family-print-p12-18",
+      "text": "John Wilkes Booth.",
+      "sourcePage": 12
+    },
+    {
+      "sourceId": "cah-family-print-p12-19",
+      "text": "Getting married.",
+      "sourcePage": 12
+    },
+    {
+      "sourceId": "cah-family-print-p12-20",
+      "text": "Politics.",
+      "sourcePage": 12
+    },
+    {
+      "sourceId": "cah-family-print-p13-1",
+      "text": "Garbage.",
+      "sourcePage": 13
+    },
+    {
+      "sourceId": "cah-family-print-p13-2",
+      "text": "Naked people.",
+      "sourcePage": 13
+    },
+    {
+      "sourceId": "cah-family-print-p13-3",
+      "text": "This stupid game.",
+      "sourcePage": 13
+    },
+    {
+      "sourceId": "cah-family-print-p13-4",
+      "text": "Biting a rich person.",
+      "sourcePage": 13
+    },
+    {
+      "sourceId": "cah-family-print-p13-5",
+      "text": "Screaming at birds.",
+      "sourcePage": 13
+    },
+    {
+      "sourceId": "cah-family-print-p13-6",
+      "text": "Getting stuck in the toilet.",
+      "sourcePage": 13
+    },
+    {
+      "sourceId": "cah-family-print-p13-7",
+      "text": "Getting crushed by a piano.",
+      "sourcePage": 13
+    },
+    {
+      "sourceId": "cah-family-print-p13-8",
+      "text": "Huge pants.",
+      "sourcePage": 13
+    },
+    {
+      "sourceId": "cah-family-print-p13-9",
+      "text": "Mom’s spaghetti.",
+      "sourcePage": 13
+    },
+    {
+      "sourceId": "cah-family-print-p13-10",
+      "text": "An old, dirty cat with bad breath.",
+      "sourcePage": 13
+    },
+    {
+      "sourceId": "cah-family-print-p13-11",
+      "text": "A corn dog.",
+      "sourcePage": 13
+    },
+    {
+      "sourceId": "cah-family-print-p13-12",
+      "text": "Hot wet garbage.",
+      "sourcePage": 13
+    },
+    {
+      "sourceId": "cah-family-print-p13-13",
+      "text": "Principal Butthead.",
+      "sourcePage": 13
+    },
+    {
+      "sourceId": "cah-family-print-p13-14",
+      "text": "A statue of a naked guy.",
+      "sourcePage": 13
+    },
+    {
+      "sourceId": "cah-family-print-p13-15",
+      "text": "A chicken that has pickles as horns and a butt the size of a bus.",
+      "sourcePage": 13
+    },
+    {
+      "sourceId": "cah-family-print-p13-16",
+      "text": "Joining the army.",
+      "sourcePage": 13
+    },
+    {
+      "sourceId": "cah-family-print-p13-17",
+      "text": "Witchcraft.",
+      "sourcePage": 13
+    },
+    {
+      "sourceId": "cah-family-print-p13-18",
+      "text": "Taking out my eyeballs.",
+      "sourcePage": 13
+    },
+    {
+      "sourceId": "cah-family-print-p13-19",
+      "text": "Sacrificing Uncle Tim.",
+      "sourcePage": 13
+    },
+    {
+      "sourceId": "cah-family-print-p13-20",
+      "text": "Moving to Ohio.",
+      "sourcePage": 13
+    },
+    {
+      "sourceId": "cah-family-print-p14-1",
+      "text": "A hundred screaming monkeys.",
+      "sourcePage": 14
+    },
+    {
+      "sourceId": "cah-family-print-p14-2",
+      "text": "A dinosaur that is pooping but doesn’t know it is pooping.",
+      "sourcePage": 14
+    },
+    {
+      "sourceId": "cah-family-print-p14-3",
+      "text": "Emotions.",
+      "sourcePage": 14
+    },
+    {
+      "sourceId": "cah-family-print-p14-4",
+      "text": "Ham.",
+      "sourcePage": 14
+    },
+    {
+      "sourceId": "cah-family-print-p14-5",
+      "text": "Clams.",
+      "sourcePage": 14
+    },
+    {
+      "sourceId": "cah-family-print-p14-6",
+      "text": "Spider-Man.",
+      "sourcePage": 14
+    },
+    {
+      "sourceId": "cah-family-print-p14-7",
+      "text": "Drinking out of the toilet and eating garbage.",
+      "sourcePage": 14
+    },
+    {
+      "sourceId": "cah-family-print-p14-8",
+      "text": "Trying to catch that dang raccoon.",
+      "sourcePage": 14
+    },
+    {
+      "sourceId": "cah-family-print-p14-9",
+      "text": "Slapping my huge belly.",
+      "sourcePage": 14
+    },
+    {
+      "sourceId": "cah-family-print-p14-10",
+      "text": "The doll that watches me sleep.",
+      "sourcePage": 14
+    },
+    {
+      "sourceId": "cah-family-print-p14-11",
+      "text": "Money.",
+      "sourcePage": 14
+    },
+    {
+      "sourceId": "cah-family-print-p14-12",
+      "text": "LeBron James.",
+      "sourcePage": 14
+    },
+    {
+      "sourceId": "cah-family-print-p14-13",
+      "text": "Divorce.",
+      "sourcePage": 14
+    },
+    {
+      "sourceId": "cah-family-print-p14-14",
+      "text": "Me.",
+      "sourcePage": 14
+    },
+    {
+      "sourceId": "cah-family-print-p14-15",
+      "text": "Salmon.",
+      "sourcePage": 14
+    },
+    {
+      "sourceId": "cah-family-print-p14-16",
+      "text": "Screaming the F-word.",
+      "sourcePage": 14
+    },
+    {
+      "sourceId": "cah-family-print-p14-17",
+      "text": "A whole thing of cottage cheese.",
+      "sourcePage": 14
+    },
+    {
+      "sourceId": "cah-family-print-p14-18",
+      "text": "Crab-walking from the toilet to get more toilet paper.",
+      "sourcePage": 14
+    },
+    {
+      "sourceId": "cah-family-print-p14-19",
+      "text": "Mayonnaise.",
+      "sourcePage": 14
+    },
+    {
+      "sourceId": "cah-family-print-p14-20",
+      "text": "Total world domination.",
+      "sourcePage": 14
+    },
+    {
+      "sourceId": "cah-family-print-p15-1",
+      "text": "Failure.",
+      "sourcePage": 15
+    },
+    {
+      "sourceId": "cah-family-print-p15-2",
+      "text": "JoJo Siwa.",
+      "sourcePage": 15
+    },
+    {
+      "sourceId": "cah-family-print-p15-3",
+      "text": "Getting kicked in the nuts.",
+      "sourcePage": 15
+    },
+    {
+      "sourceId": "cah-family-print-p15-4",
+      "text": "Farting and walking away.",
+      "sourcePage": 15
+    },
+    {
+      "sourceId": "cah-family-print-p15-5",
+      "text": "Sharks with legs.",
+      "sourcePage": 15
+    },
+    {
+      "sourceId": "cah-family-print-p15-6",
+      "text": "Triangles.",
+      "sourcePage": 15
+    },
+    {
+      "sourceId": "cah-family-print-p15-7",
+      "text": "Ninjas.",
+      "sourcePage": 15
+    },
+    {
+      "sourceId": "cah-family-print-p15-8",
+      "text": "The floor.",
+      "sourcePage": 15
+    },
+    {
+      "sourceId": "cah-family-print-p15-9",
+      "text": "The whole family.",
+      "sourcePage": 15
+    },
+    {
+      "sourceId": "cah-family-print-p15-10",
+      "text": "Bench pressing a horse.",
+      "sourcePage": 15
+    },
+    {
+      "sourceId": "cah-family-print-p15-11",
+      "text": "Spiders.",
+      "sourcePage": 15
+    },
+    {
+      "sourceId": "cah-family-print-p15-12",
+      "text": "Uranus.",
+      "sourcePage": 15
+    },
+    {
+      "sourceId": "cah-family-print-p15-13",
+      "text": "A Republican.",
+      "sourcePage": 15
+    },
+    {
+      "sourceId": "cah-family-print-p15-14",
+      "text": "Giving wedgies to my haters.",
+      "sourcePage": 15
+    },
+    {
+      "sourceId": "cah-family-print-p15-15",
+      "text": "“Baby Shark” on repeat forever.",
+      "sourcePage": 15
+    },
+    {
+      "sourceId": "cah-family-print-p15-16",
+      "text": "Big Randy.",
+      "sourcePage": 15
+    },
+    {
+      "sourceId": "cah-family-print-p15-17",
+      "text": "Blasting my math teacher into the sun.",
+      "sourcePage": 15
+    },
+    {
+      "sourceId": "cah-family-print-p15-18",
+      "text": "Dreaming about boys.",
+      "sourcePage": 15
+    },
+    {
+      "sourceId": "cah-family-print-p15-19",
+      "text": "Taking a dump in the pool.",
+      "sourcePage": 15
+    },
+    {
+      "sourceId": "cah-family-print-p15-20",
+      "text": "Crying in the bathroom.",
+      "sourcePage": 15
+    },
+    {
+      "sourceId": "cah-family-print-p16-1",
+      "text": "Happiness.",
+      "sourcePage": 16
+    },
+    {
+      "sourceId": "cah-family-print-p16-2",
+      "text": "Poison.",
+      "sourcePage": 16
+    },
+    {
+      "sourceId": "cah-family-print-p16-3",
+      "text": "Hot, juicy broccoli farts.",
+      "sourcePage": 16
+    },
+    {
+      "sourceId": "cah-family-print-p16-4",
+      "text": "A scoop of tuna.",
+      "sourcePage": 16
+    },
+    {
+      "sourceId": "cah-family-print-p16-5",
+      "text": "Doing karate.",
+      "sourcePage": 16
+    },
+    {
+      "sourceId": "cah-family-print-p16-6",
+      "text": "Eating bicycles to somehow become famous.",
+      "sourcePage": 16
+    },
+    {
+      "sourceId": "cah-family-print-p16-7",
+      "text": "Lil Nas X.",
+      "sourcePage": 16
+    },
+    {
+      "sourceId": "cah-family-print-p16-8",
+      "text": "Dad’s famous poops.",
+      "sourcePage": 16
+    },
+    {
+      "sourceId": "cah-family-print-p16-9",
+      "text": "Squirty cheese.",
+      "sourcePage": 16
+    },
+    {
+      "sourceId": "cah-family-print-p16-10",
+      "text": "My girlfriend, who goes to another school.",
+      "sourcePage": 16
+    },
+    {
+      "sourceId": "cah-family-print-p16-11",
+      "text": "Having too many fingers.",
+      "sourcePage": 16
+    },
+    {
+      "sourceId": "cah-family-print-p16-12",
+      "text": "Slapping that butt.",
+      "sourcePage": 16
+    },
+    {
+      "sourceId": "cah-family-print-p16-13",
+      "text": "Questioning authority.",
+      "sourcePage": 16
+    },
+    {
+      "sourceId": "cah-family-print-p16-14",
+      "text": "Chugging a gallon of milk and then vomiting a gallon of milk.",
+      "sourcePage": 16
+    },
+    {
+      "sourceId": "cah-family-print-p16-15",
+      "text": "Farting a lot today.",
+      "sourcePage": 16
+    },
+    {
+      "sourceId": "cah-family-print-p16-16",
+      "text": "Going bald.",
+      "sourcePage": 16
+    },
+    {
+      "sourceId": "cah-family-print-p16-17",
+      "text": "Germs.",
+      "sourcePage": 16
+    },
+    {
+      "sourceId": "cah-family-print-p16-18",
+      "text": "Nuclear war.",
+      "sourcePage": 16
+    },
+    {
+      "sourceId": "cah-family-print-p16-19",
+      "text": "Barfing into a popcorn bucket.",
+      "sourcePage": 16
+    },
+    {
+      "sourceId": "cah-family-print-p16-20",
+      "text": "A cursed llama with no eyes.",
+      "sourcePage": 16
+    },
+    {
+      "sourceId": "cah-family-print-p17-1",
+      "text": "The wettest fart you ever heard.",
+      "sourcePage": 17
+    },
+    {
+      "sourceId": "cah-family-print-p17-2",
+      "text": "Shaving Dad’s back.",
+      "sourcePage": 17
+    },
+    {
+      "sourceId": "cah-family-print-p17-3",
+      "text": "Overthrowing the government.",
+      "sourcePage": 17
+    },
+    {
+      "sourceId": "cah-family-print-p17-4",
+      "text": "Murdering.",
+      "sourcePage": 17
+    },
+    {
+      "sourceId": "cah-family-print-p17-5",
+      "text": "Exploding.",
+      "sourcePage": 17
+    },
+    {
+      "sourceId": "cah-family-print-p17-6",
+      "text": "Bleeding.",
+      "sourcePage": 17
+    },
+    {
+      "sourceId": "cah-family-print-p17-7",
+      "text": "The oppressive system of capitalism.",
+      "sourcePage": 17
+    },
+    {
+      "sourceId": "cah-family-print-p17-8",
+      "text": "Saying “I love you.”",
+      "sourcePage": 17
+    },
+    {
+      "sourceId": "cah-family-print-p17-9",
+      "text": "A long, hot pee.",
+      "sourcePage": 17
+    },
+    {
+      "sourceId": "cah-family-print-p17-10",
+      "text": "Throwing up double peace signs with your besties at Starbucks.",
+      "sourcePage": 17
+    },
+    {
+      "sourceId": "cah-family-print-p17-11",
+      "text": "A balloon filled with chili.",
+      "sourcePage": 17
+    },
+    {
+      "sourceId": "cah-family-print-p17-12",
+      "text": "Stealing dead bodies from the morgue.",
+      "sourcePage": 17
+    },
+    {
+      "sourceId": "cah-family-print-p17-13",
+      "text": "The freedom of speech.",
+      "sourcePage": 17
+    },
+    {
+      "sourceId": "cah-family-print-p17-14",
+      "text": "Egg salad.",
+      "sourcePage": 17
+    },
+    {
+      "sourceId": "cah-family-print-p17-15",
+      "text": "Mom’s friend, Donna.",
+      "sourcePage": 17
+    },
+    {
+      "sourceId": "cah-family-print-p17-16",
+      "text": "Rich people.",
+      "sourcePage": 17
+    },
+    {
+      "sourceId": "cah-family-print-p17-17",
+      "text": "Pirate music.",
+      "sourcePage": 17
+    },
+    {
+      "sourceId": "cah-family-print-p17-18",
+      "text": "Being a dinosaur.",
+      "sourcePage": 17
+    },
+    {
+      "sourceId": "cah-family-print-p17-19",
+      "text": "A fake kid made out of wood.",
+      "sourcePage": 17
+    },
+    {
+      "sourceId": "cah-family-print-p17-20",
+      "text": "Homework.",
+      "sourcePage": 17
+    },
+    {
+      "sourceId": "cah-family-print-p18-1",
+      "text": "Batman.",
+      "sourcePage": 18
+    },
+    {
+      "sourceId": "cah-family-print-p18-2",
+      "text": "A dead body.",
+      "sourcePage": 18
+    },
+    {
+      "sourceId": "cah-family-print-p18-3",
+      "text": "Drinking a whole bottle of ranch.",
+      "sourcePage": 18
+    },
+    {
+      "sourceId": "cah-family-print-p18-4",
+      "text": "Destroying the planet.",
+      "sourcePage": 18
+    },
+    {
+      "sourceId": "cah-family-print-p18-5",
+      "text": "Living in a pineapple under the sea.",
+      "sourcePage": 18
+    },
+    {
+      "sourceId": "cah-family-print-p18-6",
+      "text": "Lovingly placing two bagel bites over the eyes of my dead brother.",
+      "sourcePage": 18
+    },
+    {
+      "sourceId": "cah-family-print-p18-7",
+      "text": "This pumpkin.",
+      "sourcePage": 18
+    },
+    {
+      "sourceId": "cah-family-print-p18-8",
+      "text": "Extremely tight underpants.",
+      "sourcePage": 18
+    },
+    {
+      "sourceId": "cah-family-print-p18-9",
+      "text": "A nice, warm glass of pee.",
+      "sourcePage": 18
+    },
+    {
+      "sourceId": "cah-family-print-p18-10",
+      "text": "Magical corn that makes you fart rainbows.",
+      "sourcePage": 18
+    },
+    {
+      "sourceId": "cah-family-print-p18-11",
+      "text": "Complaining.",
+      "sourcePage": 18
+    },
+    {
+      "sourceId": "cah-family-print-p18-12",
+      "text": "Bursting into flames.",
+      "sourcePage": 18
+    },
+    {
+      "sourceId": "cah-family-print-p18-13",
+      "text": "Poop from the sky.",
+      "sourcePage": 18
+    },
+    {
+      "sourceId": "cah-family-print-p18-14",
+      "text": "My whole body getting big and strong and beautiful.",
+      "sourcePage": 18
+    },
+    {
+      "sourceId": "cah-family-print-p18-15",
+      "text": "Big, juicy pimples.",
+      "sourcePage": 18
+    },
+    {
+      "sourceId": "cah-family-print-p18-16",
+      "text": "The humble earthworm.",
+      "sourcePage": 18
+    },
+    {
+      "sourceId": "cah-family-print-p18-17",
+      "text": "The garbage man.",
+      "sourcePage": 18
+    },
+    {
+      "sourceId": "cah-family-print-p18-18",
+      "text": "A big, and I mean BIG turtle.",
+      "sourcePage": 18
+    },
+    {
+      "sourceId": "cah-family-print-p18-19",
+      "text": "Your mom!",
+      "sourcePage": 18
+    },
+    {
+      "sourceId": "cah-family-print-p18-20",
+      "text": "The octopus stuck to my face.",
+      "sourcePage": 18
+    },
+    {
+      "sourceId": "cah-family-print-p19-1",
+      "text": "Dying of old age.",
+      "sourcePage": 19
+    },
+    {
+      "sourceId": "cah-family-print-p19-2",
+      "text": "Pantaloons.",
+      "sourcePage": 19
+    },
+    {
+      "sourceId": "cah-family-print-p19-3",
+      "text": "Screaming into a can of Pringles.",
+      "sourcePage": 19
+    },
+    {
+      "sourceId": "cah-family-print-p19-4",
+      "text": "Grandpa.",
+      "sourcePage": 19
+    },
+    {
+      "sourceId": "cah-family-print-p19-5",
+      "text": "Shutting up.",
+      "sourcePage": 19
+    },
+    {
+      "sourceId": "cah-family-print-p19-6",
+      "text": "Silence.",
+      "sourcePage": 19
+    },
+    {
+      "sourceId": "cah-family-print-p19-7",
+      "text": "My annoying brother.",
+      "sourcePage": 19
+    },
+    {
+      "sourceId": "cah-family-print-p19-8",
+      "text": "My future husband.",
+      "sourcePage": 19
+    },
+    {
+      "sourceId": "cah-family-print-p19-9",
+      "text": "A hot air balloon powered by fart gas.",
+      "sourcePage": 19
+    },
+    {
+      "sourceId": "cah-family-print-p19-10",
+      "text": "Sitting on the toilet and going poop.",
+      "sourcePage": 19
+    },
+    {
+      "sourceId": "cah-family-print-p19-11",
+      "text": "A screaming soccer dad.",
+      "sourcePage": 19
+    },
+    {
+      "sourceId": "cah-family-print-p19-12",
+      "text": "Cocktail weenies.",
+      "sourcePage": 19
+    },
+    {
+      "sourceId": "cah-family-print-p19-13",
+      "text": "The British.",
+      "sourcePage": 19
+    },
+    {
+      "sourceId": "cah-family-print-p19-14",
+      "text": "WAR!",
+      "sourcePage": 19
+    },
+    {
+      "sourceId": "cah-family-print-p19-15",
+      "text": "Science.",
+      "sourcePage": 19
+    },
+    {
+      "sourceId": "cah-family-print-p19-16",
+      "text": "Picking my nose and eating it.",
+      "sourcePage": 19
+    },
+    {
+      "sourceId": "cah-family-print-p19-17",
+      "text": "Having a really big head.",
+      "sourcePage": 19
+    },
+    {
+      "sourceId": "cah-family-print-p19-18",
+      "text": "A dead whale.",
+      "sourcePage": 19
+    },
+    {
+      "sourceId": "cah-family-print-p19-19",
+      "text": "Eating a burger while farting on a manatee.",
+      "sourcePage": 19
+    },
+    {
+      "sourceId": "cah-family-print-p19-20",
+      "text": "The power of the Dark Side.",
+      "sourcePage": 19
+    },
+    {
+      "sourceId": "cah-family-print-p20-1",
+      "text": "Big butt cheeks filled with poop.",
+      "sourcePage": 20
+    },
+    {
+      "sourceId": "cah-family-print-p20-2",
+      "text": "My friend Steve.",
+      "sourcePage": 20
+    },
+    {
+      "sourceId": "cah-family-print-p20-3",
+      "text": "Violence.",
+      "sourcePage": 20
+    },
+    {
+      "sourceId": "cah-family-print-p20-4",
+      "text": "Going live on Zoom without pants on.",
+      "sourcePage": 20
+    },
+    {
+      "sourceId": "cah-family-print-p20-5",
+      "text": "Eating toenail clippings.",
+      "sourcePage": 20
+    },
+    {
+      "sourceId": "cah-family-print-p20-6",
+      "text": "Using balloons as boobies.",
+      "sourcePage": 20
+    },
+    {
+      "sourceId": "cah-family-print-p20-7",
+      "text": "My dang kids.",
+      "sourcePage": 20
+    },
+    {
+      "sourceId": "cah-family-print-p20-8",
+      "text": "Squeezing a lemon into my eye.",
+      "sourcePage": 20
+    },
+    {
+      "sourceId": "cah-family-print-p20-9",
+      "text": "Tombus, the talking rhombus.",
+      "sourcePage": 20
+    },
+    {
+      "sourceId": "cah-family-print-p20-10",
+      "text": "Eating a rock, getting the rock stuck in your stomach, swallowing a second rock to push out the first rock, then getting that rock stuck, and then having to go to the emergency room.",
+      "sourcePage": 20
+    },
+    {
+      "sourceId": "cah-family-print-p20-11",
+      "text": "Ellen.",
+      "sourcePage": 20
+    },
+    {
+      "sourceId": "cah-family-print-p20-12",
+      "text": "Uncle Bob.",
+      "sourcePage": 20
+    },
+    {
+      "sourceId": "cah-family-print-p20-13",
+      "text": "Outback Steakhouse.",
+      "sourcePage": 20
+    },
+    {
+      "sourceId": "cah-family-print-p20-14",
+      "text": "Dwayne “The Rock” Johnson.",
+      "sourcePage": 20
+    },
+    {
+      "sourceId": "cah-family-print-p20-15",
+      "text": "A baby with a full mustache.",
+      "sourcePage": 20
+    },
+    {
+      "sourceId": "cah-family-print-p20-16",
+      "text": "Getting hit in the face with a soccer ball.",
+      "sourcePage": 20
+    },
+    {
+      "sourceId": "cah-family-print-p20-17",
+      "text": "Eating a whole roll of toilet paper.",
+      "sourcePage": 20
+    },
+    {
+      "sourceId": "cah-family-print-p20-18",
+      "text": "The bacon.",
+      "sourcePage": 20
+    },
+    {
+      "sourceId": "cah-family-print-p20-19",
+      "text": "The first female president of the United States.",
+      "sourcePage": 20
+    },
+    {
+      "sourceId": "cah-family-print-p20-20",
+      "text": "Falling off a mountain.",
+      "sourcePage": 20
+    },
+    {
+      "sourceId": "cah-family-print-p21-1",
+      "text": "Person milk.",
+      "sourcePage": 21
+    },
+    {
+      "sourceId": "cah-family-print-p21-2",
+      "text": "Pink eye.",
+      "sourcePage": 21
+    },
+    {
+      "sourceId": "cah-family-print-p21-3",
+      "text": "Pork.",
+      "sourcePage": 21
+    },
+    {
+      "sourceId": "cah-family-print-p21-4",
+      "text": "The government.",
+      "sourcePage": 21
+    },
+    {
+      "sourceId": "cah-family-print-p21-5",
+      "text": "JOHN CENAAAA!",
+      "sourcePage": 21
+    },
+    {
+      "sourceId": "cah-family-print-p21-6",
+      "text": "Nothing.",
+      "sourcePage": 21
+    },
+    {
+      "sourceId": "cah-family-print-p21-7",
+      "text": "GOOOAAALLLL!!!",
+      "sourcePage": 21
+    },
+    {
+      "sourceId": "cah-family-print-p21-8",
+      "text": "Mom’s new haircut.",
+      "sourcePage": 21
+    },
+    {
+      "sourceId": "cah-family-print-p21-9",
+      "text": "Happy daddies with happy sandals.",
+      "sourcePage": 21
+    },
+    {
+      "sourceId": "cah-family-print-p21-10",
+      "text": "Giggling and farting and slurping milkshakes.",
+      "sourcePage": 21
+    },
+    {
+      "sourceId": "cah-family-print-p21-11",
+      "text": "Ice pee.",
+      "sourcePage": 21
+    },
+    {
+      "sourceId": "cah-family-print-p21-12",
+      "text": "Obama.",
+      "sourcePage": 21
+    },
+    {
+      "sourceId": "cah-family-print-p21-13",
+      "text": "Twerking.",
+      "sourcePage": 21
+    },
+    {
+      "sourceId": "cah-family-print-p21-14",
+      "text": "Reading my sister’s diary.",
+      "sourcePage": 21
+    },
+    {
+      "sourceId": "cah-family-print-p21-15",
+      "text": "The ice cream man.",
+      "sourcePage": 21
+    },
+    {
+      "sourceId": "cah-family-print-p21-16",
+      "text": "Love.",
+      "sourcePage": 21
+    },
+    {
+      "sourceId": "cah-family-print-p21-17",
+      "text": "Raisins.",
+      "sourcePage": 21
+    },
+    {
+      "sourceId": "cah-family-print-p21-18",
+      "text": "Living in the dumpster.",
+      "sourcePage": 21
+    },
+    {
+      "sourceId": "cah-family-print-p21-19",
+      "text": "Having a baby.",
+      "sourcePage": 21
+    },
+    {
+      "sourceId": "cah-family-print-p21-20",
+      "text": "Shoplifting.",
+      "sourcePage": 21
+    },
+    {
+      "sourceId": "cah-family-print-p22-1",
+      "text": "My father, who is a walrus.",
+      "sourcePage": 22
+    },
+    {
+      "sourceId": "cah-family-print-p22-2",
+      "text": "The dentist.",
+      "sourcePage": 22
+    },
+    {
+      "sourceId": "cah-family-print-p22-3",
+      "text": "Aunt Linda.",
+      "sourcePage": 22
+    },
+    {
+      "sourceId": "cah-family-print-p22-4",
+      "text": "One tough mama.",
+      "sourcePage": 22
+    },
+    {
+      "sourceId": "cah-family-print-p22-5",
+      "text": "Releasing the falcons!",
+      "sourcePage": 22
+    },
+    {
+      "sourceId": "cah-family-print-p22-6",
+      "text": "Literally ruining my life.",
+      "sourcePage": 22
+    },
+    {
+      "sourceId": "cah-family-print-p22-7",
+      "text": "Flushing myself down the toilet.",
+      "sourcePage": 22
+    },
+    {
+      "sourceId": "cah-family-print-p22-8",
+      "text": "Fire farts.",
+      "sourcePage": 22
+    },
+    {
+      "sourceId": "cah-family-print-p22-9",
+      "text": "Lice.",
+      "sourcePage": 22
+    },
+    {
+      "sourceId": "cah-family-print-p22-10",
+      "text": "A big, fat, wiggly, squishy, talking, screaming turd.",
+      "sourcePage": 22
+    },
+    {
+      "sourceId": "cah-family-print-p22-11",
+      "text": "Anti-vaxxers.",
+      "sourcePage": 22
+    },
+    {
+      "sourceId": "cah-family-print-p22-12",
+      "text": "Wiping my butt.",
+      "sourcePage": 22
+    },
+    {
+      "sourceId": "cah-family-print-p22-13",
+      "text": "Saying mean stuff and making people feel bad.",
+      "sourcePage": 22
+    },
+    {
+      "sourceId": "cah-family-print-p22-14",
+      "text": "Beyoncé.",
+      "sourcePage": 22
+    },
+    {
+      "sourceId": "cah-family-print-p22-15",
+      "text": "A truck.",
+      "sourcePage": 22
+    },
+    {
+      "sourceId": "cah-family-print-p22-16",
+      "text": "Only beans.",
+      "sourcePage": 22
+    },
+    {
+      "sourceId": "cah-family-print-p22-17",
+      "text": "The beautiful potato.",
+      "sourcePage": 22
+    },
+    {
+      "sourceId": "cah-family-print-p22-18",
+      "text": "Legs.",
+      "sourcePage": 22
+    },
+    {
+      "sourceId": "cah-family-print-p22-19",
+      "text": "The woman I’m going to marry one day.",
+      "sourcePage": 22
+    },
+    {
+      "sourceId": "cah-family-print-p22-20",
+      "text": "Unleashing a hell demon that will destroy our world.",
+      "sourcePage": 22
+    },
+    {
+      "sourceId": "cah-family-print-p23-1",
+      "text": "Feminism.",
+      "sourcePage": 23
+    },
+    {
+      "sourceId": "cah-family-print-p23-2",
+      "text": "Lighting stuff on fire.",
+      "sourcePage": 23
+    },
+    {
+      "sourceId": "cah-family-print-p23-3",
+      "text": "Turning 40.",
+      "sourcePage": 23
+    },
+    {
+      "sourceId": "cah-family-print-p23-4",
+      "text": "Getting a skull tattoo.",
+      "sourcePage": 23
+    },
+    {
+      "sourceId": "cah-family-print-p23-5",
+      "text": "An invisible giant who takes giant, visible poops.",
+      "sourcePage": 23
+    },
+    {
+      "sourceId": "cah-family-print-p23-6",
+      "text": "A cowboy who is half boy, half cow.",
+      "sourcePage": 23
+    },
+    {
+      "sourceId": "cah-family-print-p23-7",
+      "text": "The longest tongue in the world.",
+      "sourcePage": 23
+    },
+    {
+      "sourceId": "cah-family-print-p23-8",
+      "text": "Josh.",
+      "sourcePage": 23
+    },
+    {
+      "sourceId": "cah-family-print-p23-9",
+      "text": "Locking Mother in the pantry.",
+      "sourcePage": 23
+    },
+    {
+      "sourceId": "cah-family-print-p23-10",
+      "text": "Ariana Grande.",
+      "sourcePage": 23
+    },
+    {
+      "sourceId": "cah-family-print-p23-11",
+      "text": "Puberty.",
+      "sourcePage": 23
+    },
+    {
+      "sourceId": "cah-family-print-p23-12",
+      "text": "A glorious beard.",
+      "sourcePage": 23
+    },
+    {
+      "sourceId": "cah-family-print-p23-13",
+      "text": "A dog that stares into eternal nothingness.",
+      "sourcePage": 23
+    },
+    {
+      "sourceId": "cah-family-print-p23-14",
+      "text": "Dumbness.",
+      "sourcePage": 23
+    },
+    {
+      "sourceId": "cah-family-print-p23-15",
+      "text": "Farting, barfing, and passing out.",
+      "sourcePage": 23
+    },
+    {
+      "sourceId": "cah-family-print-p23-16",
+      "text": "Flamin’ Hot Cheetos.",
+      "sourcePage": 23
+    },
+    {
+      "sourceId": "cah-family-print-p23-17",
+      "text": "Peeing in a glorious golden arc.",
+      "sourcePage": 23
+    },
+    {
+      "sourceId": "cah-family-print-p23-18",
+      "text": "Eating a ham and cheese sandwich on March 24, 2022.",
+      "sourcePage": 23
+    },
+    {
+      "sourceId": "cah-family-print-p23-19",
+      "text": "Niagara Falls, but with diarrhea instead of water.",
+      "sourcePage": 23
+    },
+    {
+      "sourceId": "cah-family-print-p23-20",
+      "text": "My ex-wife.",
+      "sourcePage": 23
+    },
+    {
+      "sourceId": "cah-family-print-p24-1",
+      "text": "Using my butt as a microwave.",
+      "sourcePage": 24
+    },
+    {
+      "sourceId": "cah-family-print-p24-2",
+      "text": "Glen’s fabulous body.",
+      "sourcePage": 24
+    },
+    {
+      "sourceId": "cah-family-print-p24-3",
+      "text": "Gluten.",
+      "sourcePage": 24
+    },
+    {
+      "sourceId": "cah-family-print-p24-4",
+      "text": "Who cares.",
+      "sourcePage": 24
+    },
+    {
+      "sourceId": "cah-family-print-p24-5",
+      "text": "Many wolves.",
+      "sourcePage": 24
+    },
+    {
+      "sourceId": "cah-family-print-p24-6",
+      "text": "One long hair growing out of a mole.",
+      "sourcePage": 24
+    },
+    {
+      "sourceId": "cah-family-print-p24-7",
+      "text": "A butt that eats underwear.",
+      "sourcePage": 24
+    },
+    {
+      "sourceId": "cah-family-print-p24-8",
+      "text": "Poo-poo.",
+      "sourcePage": 24
+    },
+    {
+      "sourceId": "cah-family-print-p24-9",
+      "text": "Mooing.",
+      "sourcePage": 24
+    },
+    {
+      "sourceId": "cah-family-print-p24-10",
+      "text": "Meat blindness.",
+      "sourcePage": 24
+    },
+    {
+      "sourceId": "cah-family-print-p24-11",
+      "text": "Punching everyone.",
+      "sourcePage": 24
+    },
+    {
+      "sourceId": "cah-family-print-p24-12",
+      "text": "How much wood a woodchuck would chuck if a woodchuck could chuck wood.",
+      "sourcePage": 24
+    },
+    {
+      "sourceId": "cah-family-print-p24-13",
+      "text": "Swords.",
+      "sourcePage": 24
+    },
+    {
+      "sourceId": "cah-family-print-p24-14",
+      "text": "Kevin’s mom.",
+      "sourcePage": 24
+    },
+    {
+      "sourceId": "cah-family-print-p24-15",
+      "text": "Getting scalded in the face with hot beans.",
+      "sourcePage": 24
+    },
+    {
+      "sourceId": "cah-family-print-p24-16",
+      "text": "Chest hair.",
+      "sourcePage": 24
+    },
+    {
+      "sourceId": "cah-family-print-p24-17",
+      "text": "My annoying sister.",
+      "sourcePage": 24
+    },
+    {
+      "sourceId": "cah-family-print-p24-18",
+      "text": "Getting slapped with a fish.",
+      "sourcePage": 24
+    },
+    {
+      "sourceId": "cah-family-print-p24-19",
+      "text": "Harry Potter.",
+      "sourcePage": 24
+    },
+    {
+      "sourceId": "cah-family-print-p24-20",
+      "text": "Peeing sand.",
+      "sourcePage": 24
+    },
+    {
+      "sourceId": "cah-family-print-p25-1",
+      "text": "Being French, hoh-hoh-hoh!",
+      "sourcePage": 25
+    },
+    {
+      "sourceId": "cah-family-print-p25-2",
+      "text": "Guacamole.",
+      "sourcePage": 25
+    },
+    {
+      "sourceId": "cah-family-print-p25-3",
+      "text": "Getting naked.",
+      "sourcePage": 25
+    },
+    {
+      "sourceId": "cah-family-print-p25-4",
+      "text": "A super angry cat I found outside.",
+      "sourcePage": 25
+    },
+    {
+      "sourceId": "cah-family-print-p25-5",
+      "text": "Slappy Spatchy, the game where you slap each other with spatulas. Learn more at www.SlappySpatchy.com.",
+      "sourcePage": 25
+    },
+    {
+      "sourceId": "cah-family-print-p25-6",
+      "text": "A pregnant person.",
+      "sourcePage": 25
+    },
+    {
+      "sourceId": "cah-family-print-p25-7",
+      "text": "A bunch of dead squirrels on a trampoline.",
+      "sourcePage": 25
+    },
+    {
+      "sourceId": "cah-family-print-p25-8",
+      "text": "Grandma panties.",
+      "sourcePage": 25
+    },
+    {
+      "sourceId": "cah-family-print-p25-9",
+      "text": "Thick, nasty burps.",
+      "sourcePage": 25
+    },
+    {
+      "sourceId": "cah-family-print-p25-10",
+      "text": "Having no bones.",
+      "sourcePage": 25
+    },
+    {
+      "sourceId": "cah-family-print-p25-11",
+      "text": "Famous peanut scientist George Washington Carver.",
+      "sourcePage": 25
+    },
+    {
+      "sourceId": "cah-family-print-p25-12",
+      "text": "Saving up my boogers for ten years and then building the world’s largest booger.",
+      "sourcePage": 25
+    },
+    {
+      "sourceId": "cah-family-print-p25-13",
+      "text": "Swallowing a bunch of popcorn kernels and shooting them out of my butt like a machine gun.",
+      "sourcePage": 25
+    },
+    {
+      "sourceId": "cah-family-print-p25-14",
+      "text": "A hug.",
+      "sourcePage": 25
+    },
+    {
+      "sourceId": "cah-family-print-p25-15",
+      "text": "The Dark Lord.",
+      "sourcePage": 25
+    },
+    {
+      "sourceId": "cah-family-print-p25-16",
+      "text": "Being super serious right now.",
+      "sourcePage": 25
+    },
+    {
+      "sourceId": "cah-family-print-p25-17",
+      "text": "Freeing a fart from its butt prison.",
+      "sourcePage": 25
+    },
+    {
+      "sourceId": "cah-family-print-p25-18",
+      "text": "An order of mozzarella sticks.",
+      "sourcePage": 25
+    },
+    {
+      "sourceId": "cah-family-print-p25-19",
+      "text": "Fake news.",
+      "sourcePage": 25
+    },
+    {
+      "sourceId": "cah-family-print-p25-20",
+      "text": "The baby.",
+      "sourcePage": 25
+    },
+    {
+      "sourceId": "cah-family-print-p26-1",
+      "text": "Like a million alligators.",
+      "sourcePage": 26
+    },
+    {
+      "sourceId": "cah-family-print-p26-2",
+      "text": "Big, slappy hands.",
+      "sourcePage": 26
+    },
+    {
+      "sourceId": "cah-family-print-p26-3",
+      "text": "Beer.",
+      "sourcePage": 26
+    },
+    {
+      "sourceId": "cah-family-print-p26-4",
+      "text": "Spit.",
+      "sourcePage": 26
+    },
+    {
+      "sourceId": "cah-family-print-p26-5",
+      "text": "The fifth graders.",
+      "sourcePage": 26
+    },
+    {
+      "sourceId": "cah-family-print-p26-6",
+      "text": "Licking a goat.",
+      "sourcePage": 26
+    },
+    {
+      "sourceId": "cah-family-print-p26-7",
+      "text": "A flamethrower.",
+      "sourcePage": 26
+    },
+    {
+      "sourceId": "cah-family-print-p26-8",
+      "text": "Drama!",
+      "sourcePage": 26
+    },
+    {
+      "sourceId": "cah-family-print-p26-9",
+      "text": "Old Jim’s Steamy Butt Sauce.",
+      "sourcePage": 26
+    },
+    {
+      "sourceId": "cah-family-print-p26-10",
+      "text": "Going to the emergency room.",
+      "sourcePage": 26
+    },
+    {
+      "sourceId": "cah-family-print-p26-11",
+      "text": "Sitting atop a pile of tuna, like some kind of tuna queen.",
+      "sourcePage": 26
+    },
+    {
+      "sourceId": "cah-family-print-p26-12",
+      "text": "Girls.",
+      "sourcePage": 26
+    },
+    {
+      "sourceId": "cah-family-print-p26-13",
+      "text": "A Pringle.",
+      "sourcePage": 26
+    },
+    {
+      "sourceId": "cah-family-print-p26-14",
+      "text": "Never showering.",
+      "sourcePage": 26
+    },
+    {
+      "sourceId": "cah-family-print-p26-15",
+      "text": "Hunky men.",
+      "sourcePage": 26
+    },
+    {
+      "sourceId": "cah-family-print-p26-16",
+      "text": "The gym teacher.",
+      "sourcePage": 26
+    },
+    {
+      "sourceId": "cah-family-print-p26-17",
+      "text": "Coming back from the dead.",
+      "sourcePage": 26
+    },
+    {
+      "sourceId": "cah-family-print-p26-18",
+      "text": "Burning books.",
+      "sourcePage": 26
+    },
+    {
+      "sourceId": "cah-family-print-p26-19",
+      "text": "Deep-frying Dad’s laptop.",
+      "sourcePage": 26
+    },
+    {
+      "sourceId": "cah-family-print-p26-20",
+      "text": "Violating the dress code.",
+      "sourcePage": 26
+    },
+    {
+      "sourceId": "cah-family-print-p27-1",
+      "text": "Building a ladder of hot dogs to the moon.",
+      "sourcePage": 27
+    },
+    {
+      "sourceId": "cah-family-print-p27-2",
+      "text": "Practicing kissing.",
+      "sourcePage": 27
+    },
+    {
+      "sourceId": "cah-family-print-p27-3",
+      "text": "Eating a lightning bug to gain its lightning powers.",
+      "sourcePage": 27
+    },
+    {
+      "sourceId": "cah-family-print-p27-4",
+      "text": "Slowly turning into cheese.",
+      "sourcePage": 27
+    },
+    {
+      "sourceId": "cah-family-print-p27-5",
+      "text": "Whispering secrets to my best friend, Turkey.",
+      "sourcePage": 27
+    },
+    {
+      "sourceId": "cah-family-print-p27-6",
+      "text": "Ear wax.",
+      "sourcePage": 27
+    },
+    {
+      "sourceId": "cah-family-print-p27-7",
+      "text": "Knives.",
+      "sourcePage": 27
+    },
+    {
+      "sourceId": "cah-family-print-p27-8",
+      "text": "Stuff.",
+      "sourcePage": 27
+    },
+    {
+      "sourceId": "cah-family-print-p27-9",
+      "text": "Taking a selfie.",
+      "sourcePage": 27
+    },
+    {
+      "sourceId": "cah-family-print-p27-10",
+      "text": "Dancing with my son.",
+      "sourcePage": 27
+    },
+    {
+      "sourceId": "cah-family-print-p27-11",
+      "text": "Punching a guy through a wall.",
+      "sourcePage": 27
+    },
+    {
+      "sourceId": "cah-family-print-p27-12",
+      "text": "Nipples.",
+      "sourcePage": 27
+    },
+    {
+      "sourceId": "cah-family-print-p27-13",
+      "text": "Cat pee.",
+      "sourcePage": 27
+    },
+    {
+      "sourceId": "cah-family-print-p27-14",
+      "text": "Cringe.",
+      "sourcePage": 27
+    },
+    {
+      "sourceId": "cah-family-print-p27-15",
+      "text": "Billie Eilish.",
+      "sourcePage": 27
+    },
+    {
+      "sourceId": "cah-family-print-p27-16",
+      "text": "Really bad Dad jokes.",
+      "sourcePage": 27
+    },
+    {
+      "sourceId": "cah-family-print-p27-17",
+      "text": "Elegant party hats.",
+      "sourcePage": 27
+    },
+    {
+      "sourceId": "cah-family-print-p27-18",
+      "text": "Santa Claus.",
+      "sourcePage": 27
+    },
+    {
+      "sourceId": "cah-family-print-p27-19",
+      "text": "The gluteus maximus.",
+      "sourcePage": 27
+    },
+    {
+      "sourceId": "cah-family-print-p27-20",
+      "text": "Baby Yoda.",
+      "sourcePage": 27
+    },
+    {
+      "sourceId": "cah-family-print-p28-1",
+      "text": "Peeing in the cat’s litter box.",
+      "sourcePage": 28
+    },
+    {
+      "sourceId": "cah-family-print-p28-2",
+      "text": "A big sad dragon with no friends.",
+      "sourcePage": 28
+    },
+    {
+      "sourceId": "cah-family-print-p28-3",
+      "text": "A big whiny cry-baby.",
+      "sourcePage": 28
+    },
+    {
+      "sourceId": "cah-family-print-p28-4",
+      "text": "Seymour Butts.",
+      "sourcePage": 28
+    },
+    {
+      "sourceId": "cah-family-print-p28-5",
+      "text": "The bus driver.",
+      "sourcePage": 28
+    },
+    {
+      "sourceId": "cah-family-print-p28-6",
+      "text": "Getting run over by a train.",
+      "sourcePage": 28
+    },
+    {
+      "sourceId": "cah-family-print-p28-7",
+      "text": "Spinning and barfing.",
+      "sourcePage": 28
+    },
+    {
+      "sourceId": "cah-family-print-p28-8",
+      "text": "Some freakin’ privacy.",
+      "sourcePage": 28
+    },
+    {
+      "sourceId": "cah-family-print-p28-9",
+      "text": "Butt hair.",
+      "sourcePage": 28
+    },
+    {
+      "sourceId": "cah-family-print-p28-10",
+      "text": "Having many husbands.",
+      "sourcePage": 28
+    },
+    {
+      "sourceId": "cah-family-print-p28-11",
+      "text": "Making the bathroom smell.",
+      "sourcePage": 28
+    },
+    {
+      "sourceId": "cah-family-print-p28-12",
+      "text": "Coffee.",
+      "sourcePage": 28
+    },
+    {
+      "sourceId": "cah-family-print-p28-13",
+      "text": "Anime.",
+      "sourcePage": 28
+    },
+    {
+      "sourceId": "cah-family-print-p28-14",
+      "text": "The sweet honking of Karen’s bassoon.",
+      "sourcePage": 28
+    },
+    {
+      "sourceId": "cah-family-print-p28-15",
+      "text": "Pooping in a bag and lighting it on fire.",
+      "sourcePage": 28
+    },
+    {
+      "sourceId": "cah-family-print-p28-16",
+      "text": "Space lasers.",
+      "sourcePage": 28
+    },
+    {
+      "sourceId": "cah-family-print-p28-17",
+      "text": "Being dead.",
+      "sourcePage": 28
+    },
+    {
+      "sourceId": "cah-family-print-p28-18",
+      "text": "Pooping barf forever.",
+      "sourcePage": 28
+    },
+    {
+      "sourceId": "cah-family-print-p28-19",
+      "text": "FOOOOD FIIIIIIIIIIIIIIIIIGHT!!!",
+      "sourcePage": 28
+    },
+    {
+      "sourceId": "cah-family-print-p28-20",
+      "text": "Wearing high heels.",
+      "sourcePage": 28
+    },
+    {
+      "sourceId": "cah-family-print-p29-1",
+      "text": "A long, long snake.",
+      "sourcePage": 29
+    },
+    {
+      "sourceId": "cah-family-print-p29-2",
+      "text": "Getting trampled by horses.",
+      "sourcePage": 29
+    },
+    {
+      "sourceId": "cah-family-print-p29-3",
+      "text": "The babysitter.",
+      "sourcePage": 29
+    },
+    {
+      "sourceId": "cah-family-print-p29-4",
+      "text": "The lunch lady.",
+      "sourcePage": 29
+    },
+    {
+      "sourceId": "cah-family-print-p29-5",
+      "text": "Peeing on my poopy.",
+      "sourcePage": 29
+    },
+    {
+      "sourceId": "cah-family-print-p29-6",
+      "text": "Not wearing pants.",
+      "sourcePage": 29
+    },
+    {
+      "sourceId": "cah-family-print-p29-7",
+      "text": "Meatballs, meatballs, meatballs!",
+      "sourcePage": 29
+    },
+    {
+      "sourceId": "cah-family-print-p29-8",
+      "text": "Finding Waldo.",
+      "sourcePage": 29
+    },
+    {
+      "sourceId": "cah-family-print-p29-9",
+      "text": "Going around sniffing people’s armpits.",
+      "sourcePage": 29
+    },
+    {
+      "sourceId": "cah-family-print-p29-10",
+      "text": "Stealing Mom’s credit card.",
+      "sourcePage": 29
+    },
+    {
+      "sourceId": "cah-family-print-p29-11",
+      "text": "Diaper beans.",
+      "sourcePage": 29
+    },
+    {
+      "sourceId": "cah-family-print-p29-12",
+      "text": "Cigarettes.",
+      "sourcePage": 29
+    },
+    {
+      "sourceId": "cah-family-print-p29-13",
+      "text": "Getting my ponytail stuck in my butt.",
+      "sourcePage": 29
+    },
+    {
+      "sourceId": "cah-family-print-p29-14",
+      "text": "Looking into people’s windows.",
+      "sourcePage": 29
+    },
+    {
+      "sourceId": "cah-family-print-p29-15",
+      "text": "Sucking at life.",
+      "sourcePage": 29
+    },
+    {
+      "sourceId": "cah-family-print-p29-16",
+      "text": "Covering my body with vaseline and sliding on the floor like a slug.",
+      "sourcePage": 29
+    },
+    {
+      "sourceId": "cah-family-print-p29-17",
+      "text": "Evil.",
+      "sourcePage": 29
+    },
+    {
+      "sourceId": "cah-family-print-p29-18",
+      "text": "A big rock.",
+      "sourcePage": 29
+    },
+    {
+      "sourceId": "cah-family-print-p29-19",
+      "text": "Rubbing lotion on a hairless cat.",
+      "sourcePage": 29
+    },
+    {
+      "sourceId": "cah-family-print-p29-20",
+      "text": "Goblins.",
+      "sourcePage": 29
+    },
+    {
+      "sourceId": "cah-family-print-p30-1",
+      "text": "Nasty Cousin Amber.",
+      "sourcePage": 30
+    },
+    {
+      "sourceId": "cah-family-print-p30-2",
+      "text": "Tongue kissing.",
+      "sourcePage": 30
+    },
+    {
+      "sourceId": "cah-family-print-p30-3",
+      "text": "Abraham Lincoln.",
+      "sourcePage": 30
+    },
+    {
+      "sourceId": "cah-family-print-p30-4",
+      "text": "Covering myself with ketchup and mustard because I am hot dog.",
+      "sourcePage": 30
+    },
+    {
+      "sourceId": "cah-family-print-p30-5",
+      "text": "Hot, fresh doodies.",
+      "sourcePage": 30
+    },
+    {
+      "sourceId": "cah-family-print-p30-6",
+      "text": "Feet.",
+      "sourcePage": 30
+    },
+    {
+      "sourceId": "cah-family-print-p30-7",
+      "text": "Sadness.",
+      "sourcePage": 30
+    },
+    {
+      "sourceId": "cah-family-print-p30-8",
+      "text": "Going beast mode.",
+      "sourcePage": 30
+    },
+    {
+      "sourceId": "cah-family-print-p30-9",
+      "text": "An owl that hates you.",
+      "sourcePage": 30
+    },
+    {
+      "sourceId": "cah-family-print-p30-10",
+      "text": "A doll that pees real pee!",
+      "sourcePage": 30
+    },
+    {
+      "sourceId": "cah-family-print-p30-11",
+      "text": "A naked lady in a painting.",
+      "sourcePage": 30
+    },
+    {
+      "sourceId": "cah-family-print-p30-12",
+      "text": "Chunks.",
+      "sourcePage": 30
+    },
+    {
+      "sourceId": "cah-family-print-p30-13",
+      "text": "Some weird guy.",
+      "sourcePage": 30
+    },
+    {
+      "sourceId": "cah-family-print-p30-14",
+      "text": "Getting a girlfriend.",
+      "sourcePage": 30
+    },
+    {
+      "sourceId": "cah-family-print-p30-15",
+      "text": "Falling in love with a hot dog.",
+      "sourcePage": 30
+    },
+    {
+      "sourceId": "cah-family-print-p30-16",
+      "text": "Throwing stuff at other stuff.",
+      "sourcePage": 30
+    },
+    {
+      "sourceId": "cah-family-print-p30-17",
+      "text": "Hogs.",
+      "sourcePage": 30
+    },
+    {
+      "sourceId": "cah-family-print-p30-18",
+      "text": "A turd that just won’t flush.",
+      "sourcePage": 30
+    },
+    {
+      "sourceId": "cah-family-print-p30-19",
+      "text": "The entire state of Texas.",
+      "sourcePage": 30
+    },
+    {
+      "sourceId": "cah-family-print-p30-20",
+      "text": "Showing everyone my butt.",
+      "sourcePage": 30
+    },
+    {
+      "sourceId": "cah-family-print-p31-1",
+      "text": "My big donkey brother.",
+      "sourcePage": 31
+    },
+    {
+      "sourceId": "cah-family-print-p31-2",
+      "text": "The huge, stupid moon.",
+      "sourcePage": 31
+    },
+    {
+      "sourceId": "cah-family-print-p31-3",
+      "text": "Math.",
+      "sourcePage": 31
+    },
+    {
+      "sourceId": "cah-family-print-p31-4",
+      "text": "Pee-pee.",
+      "sourcePage": 31
+    },
+    {
+      "sourceId": "cah-family-print-p31-5",
+      "text": "Dinner.",
+      "sourcePage": 31
+    },
+    {
+      "sourceId": "cah-family-print-p31-6",
+      "text": "Butthole.",
+      "sourcePage": 31
+    },
+    {
+      "sourceId": "cah-family-print-p31-7",
+      "text": "Smelling like onions.",
+      "sourcePage": 31
+    },
+    {
+      "sourceId": "cah-family-print-p31-8",
+      "text": "Being fake.",
+      "sourcePage": 31
+    },
+    {
+      "sourceId": "cah-family-print-p31-9",
+      "text": "Peer pressure.",
+      "sourcePage": 31
+    },
+    {
+      "sourceId": "cah-family-print-p31-10",
+      "text": "Peeing in my backpack.",
+      "sourcePage": 31
+    },
+    {
+      "sourceId": "cah-family-print-p31-11",
+      "text": "Bad parenting.",
+      "sourcePage": 31
+    },
+    {
+      "sourceId": "cah-family-print-p31-12",
+      "text": "Mom’s butt.",
+      "sourcePage": 31
+    },
+    {
+      "sourceId": "cah-family-print-p31-13",
+      "text": "One weird lookin’ toe.",
+      "sourcePage": 31
+    },
+    {
+      "sourceId": "cah-family-print-p31-14",
+      "text": "You.",
+      "sourcePage": 31
+    },
+    {
+      "sourceId": "cah-family-print-p31-15",
+      "text": "Boys.",
+      "sourcePage": 31
+    },
+    {
+      "sourceId": "cah-family-print-p31-16",
+      "text": "Sitting on a cake.",
+      "sourcePage": 31
+    },
+    {
+      "sourceId": "cah-family-print-p31-17",
+      "text": "Teaching a chicken to kill.",
+      "sourcePage": 31
+    },
+    {
+      "sourceId": "cah-family-print-p31-18",
+      "text": "The middle finger.",
+      "sourcePage": 31
+    },
+    {
+      "sourceId": "cah-family-print-p31-19",
+      "text": "A bra.",
+      "sourcePage": 31
+    },
+    {
+      "sourceId": "cah-family-print-p31-20",
+      "text": "Being famous on YouTube.",
+      "sourcePage": 31
+    },
+    {
+      "sourceId": "cah-family-print-p32-1",
+      "text": "Cream.",
+      "sourcePage": 32
+    },
+    {
+      "sourceId": "cah-family-print-p32-2",
+      "text": "Balls.",
+      "sourcePage": 32
+    },
+    {
+      "sourceId": "cah-family-print-p32-3",
+      "text": "Having no friends.",
+      "sourcePage": 32
+    },
+    {
+      "sourceId": "cah-family-print-p32-4",
+      "text": "Peeing into everyone’s mouth.",
+      "sourcePage": 32
+    },
+    {
+      "sourceId": "cah-family-print-p32-5",
+      "text": "Gluing my butt cheeks together.",
+      "sourcePage": 32
+    },
+    {
+      "sourceId": "cah-family-print-p32-6",
+      "text": "How school slowly breaks your spirit and drains your will to live.",
+      "sourcePage": 32
+    },
+    {
+      "sourceId": "cah-family-print-p32-7",
+      "text": "A Pokémon named “Jim.”",
+      "sourcePage": 32
+    },
+    {
+      "sourceId": "cah-family-print-p32-8",
+      "text": "True love’s kiss.",
+      "sourcePage": 32
+    },
+    {
+      "sourceId": "cah-family-print-p32-9",
+      "text": "Total crap.",
+      "sourcePage": 32
+    },
+    {
+      "sourceId": "cah-family-print-p32-10",
+      "text": "Cool sunglasses.",
+      "sourcePage": 32
+    },
+    {
+      "sourceId": "cah-family-print-p32-11",
+      "text": "Literally dying from the smell of a fart.",
+      "sourcePage": 32
+    },
+    {
+      "sourceId": "cah-family-print-p32-12",
+      "text": "Snot bubbles.",
+      "sourcePage": 32
+    },
+    {
+      "sourceId": "cah-family-print-p32-13",
+      "text": "Doing crimes and going to jail.",
+      "sourcePage": 32
+    },
+    {
+      "sourceId": "cah-family-print-p32-14",
+      "text": "This goat, who is my friend.",
+      "sourcePage": 32
+    },
+    {
+      "sourceId": "cah-family-print-p32-15",
+      "text": "Aliens.",
+      "sourcePage": 32
+    },
+    {
+      "sourceId": "cah-family-print-p32-16",
+      "text": "School.",
+      "sourcePage": 32
+    },
+    {
+      "sourceId": "cah-family-print-p32-17",
+      "text": "A cow.",
+      "sourcePage": 32
+    },
+    {
+      "sourceId": "cah-family-print-p32-18",
+      "text": "The terrible winter of 1609.",
+      "sourcePage": 32
+    },
+    {
+      "sourceId": "cah-family-print-p32-19",
+      "text": "Getting sucked into a jet engine.",
+      "sourcePage": 32
+    },
+    {
+      "sourceId": "cah-family-print-p32-20",
+      "text": "Not breathing.",
+      "sourcePage": 32
+    },
+    {
+      "sourceId": "cah-family-print-p33-1",
+      "text": "Licking a used band-aid.",
+      "sourcePage": 33
+    },
+    {
+      "sourceId": "cah-family-print-p33-2",
+      "text": "Braiding my armpit hair.",
+      "sourcePage": 33
+    },
+    {
+      "sourceId": "cah-family-print-p33-3",
+      "text": "Waking up inside of a spider web.",
+      "sourcePage": 33
+    },
+    {
+      "sourceId": "cah-family-print-p33-4",
+      "text": "An eggy smell.",
+      "sourcePage": 33
+    },
+    {
+      "sourceId": "cah-family-print-p33-5",
+      "text": "Getting hit by an airplane.",
+      "sourcePage": 33
+    }
+  ]
+}

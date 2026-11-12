@@ -1,0 +1,1426 @@
+[
+  {
+    "id": "club-0-1",
+    "level": 0,
+    "blocks": [
+      22,
+      28
+    ],
+    "cars": [
+      {
+        "id": "R",
+        "axis": "h",
+        "lane": 2,
+        "length": 2,
+        "pos": 0
+      },
+      {
+        "id": "A",
+        "axis": "v",
+        "lane": 3,
+        "length": 3,
+        "pos": 0
+      },
+      {
+        "id": "B",
+        "axis": "v",
+        "lane": 0,
+        "length": 2,
+        "pos": 4
+      },
+      {
+        "id": "C",
+        "axis": "h",
+        "lane": 3,
+        "length": 3,
+        "pos": 0
+      },
+      {
+        "id": "D",
+        "axis": "h",
+        "lane": 4,
+        "length": 2,
+        "pos": 1
+      },
+      {
+        "id": "E",
+        "axis": "v",
+        "lane": 4,
+        "length": 2,
+        "pos": 1
+      },
+      {
+        "id": "F",
+        "axis": "h",
+        "lane": 1,
+        "length": 3,
+        "pos": 0
+      },
+      {
+        "id": "G",
+        "axis": "h",
+        "lane": 0,
+        "length": 2,
+        "pos": 1
+      },
+      {
+        "id": "H",
+        "axis": "h",
+        "lane": 5,
+        "length": 2,
+        "pos": 2
+      },
+      {
+        "id": "I",
+        "axis": "v",
+        "lane": 5,
+        "length": 3,
+        "pos": 3
+      },
+      {
+        "id": "K",
+        "axis": "h",
+        "lane": 0,
+        "length": 2,
+        "pos": 4
+      }
+    ],
+    "par": 6,
+    "solution": [
+      [
+        "G",
+        0
+      ],
+      [
+        "H",
+        1
+      ],
+      [
+        "A",
+        3
+      ],
+      [
+        "K",
+        2
+      ],
+      [
+        "E",
+        0
+      ],
+      [
+        "R",
+        6
+      ]
+    ]
+  },
+  {
+    "id": "club-0-2",
+    "level": 0,
+    "blocks": [
+      0,
+      11
+    ],
+    "cars": [
+      {
+        "id": "R",
+        "axis": "h",
+        "lane": 2,
+        "length": 2,
+        "pos": 0
+      },
+      {
+        "id": "A",
+        "axis": "h",
+        "lane": 1,
+        "length": 3,
+        "pos": 0
+      },
+      {
+        "id": "B",
+        "axis": "v",
+        "lane": 4,
+        "length": 2,
+        "pos": 2
+      },
+      {
+        "id": "C",
+        "axis": "h",
+        "lane": 4,
+        "length": 2,
+        "pos": 1
+      },
+      {
+        "id": "D",
+        "axis": "h",
+        "lane": 5,
+        "length": 2,
+        "pos": 2
+      },
+      {
+        "id": "E",
+        "axis": "h",
+        "lane": 3,
+        "length": 2,
+        "pos": 0
+      },
+      {
+        "id": "F",
+        "axis": "v",
+        "lane": 3,
+        "length": 3,
+        "pos": 2
+      },
+      {
+        "id": "G",
+        "axis": "v",
+        "lane": 5,
+        "length": 3,
+        "pos": 2
+      },
+      {
+        "id": "H",
+        "axis": "v",
+        "lane": 4,
+        "length": 2,
+        "pos": 0
+      },
+      {
+        "id": "I",
+        "axis": "h",
+        "lane": 0,
+        "length": 3,
+        "pos": 1
+      }
+    ],
+    "par": 5,
+    "solution": [
+      [
+        "B",
+        3
+      ],
+      [
+        "D",
+        1
+      ],
+      [
+        "F",
+        3
+      ],
+      [
+        "G",
+        3
+      ],
+      [
+        "R",
+        6
+      ]
+    ]
+  },
+  {
+    "id": "club-0-3",
+    "level": 0,
+    "blocks": [
+      31,
+      34
+    ],
+    "cars": [
+      {
+        "id": "R",
+        "axis": "h",
+        "lane": 2,
+        "length": 2,
+        "pos": 0
+      },
+      {
+        "id": "A",
+        "axis": "h",
+        "lane": 0,
+        "length": 2,
+        "pos": 2
+      },
+      {
+        "id": "B",
+        "axis": "h",
+        "lane": 1,
+        "length": 2,
+        "pos": 3
+      },
+      {
+        "id": "C",
+        "axis": "v",
+        "lane": 1,
+        "length": 2,
+        "pos": 0
+      },
+      {
+        "id": "D",
+        "axis": "v",
+        "lane": 3,
+        "length": 2,
+        "pos": 2
+      },
+      {
+        "id": "E",
+        "axis": "v",
+        "lane": 2,
+        "length": 3,
+        "pos": 3
+      },
+      {
+        "id": "F",
+        "axis": "v",
+        "lane": 5,
+        "length": 2,
+        "pos": 0
+      },
+      {
+        "id": "G",
+        "axis": "v",
+        "lane": 5,
+        "length": 2,
+        "pos": 4
+      },
+      {
+        "id": "H",
+        "axis": "h",
+        "lane": 4,
+        "length": 2,
+        "pos": 3
+      }
+    ],
+    "par": 5,
+    "solution": [
+      [
+        "E",
+        1
+      ],
+      [
+        "H",
+        0
+      ],
+      [
+        "D",
+        3
+      ],
+      [
+        "E",
+        3
+      ],
+      [
+        "R",
+        6
+      ]
+    ]
+  },
+  {
+    "id": "club-0-4",
+    "level": 0,
+    "blocks": [
+      0,
+      22
+    ],
+    "cars": [
+      {
+        "id": "R",
+        "axis": "h",
+        "lane": 2,
+        "length": 2,
+        "pos": 0
+      },
+      {
+        "id": "A",
+        "axis": "v",
+        "lane": 5,
+        "length": 2,
+        "pos": 0
+      },
+      {
+        "id": "B",
+        "axis": "h",
+        "lane": 3,
+        "length": 3,
+        "pos": 0
+      },
+      {
+        "id": "C",
+        "axis": "h",
+        "lane": 4,
+        "length": 3,
+        "pos": 2
+      },
+      {
+        "id": "D",
+        "axis": "h",
+        "lane": 1,
+        "length": 2,
+        "pos": 2
+      },
+      {
+        "id": "E",
+        "axis": "v",
+        "lane": 5,
+        "length": 3,
+        "pos": 2
+      },
+      {
+        "id": "F",
+        "axis": "h",
+        "lane": 4,
+        "length": 2,
+        "pos": 0
+      },
+      {
+        "id": "G",
+        "axis": "v",
+        "lane": 4,
+        "length": 2,
+        "pos": 1
+      },
+      {
+        "id": "H",
+        "axis": "h",
+        "lane": 0,
+        "length": 3,
+        "pos": 1
+      },
+      {
+        "id": "I",
+        "axis": "h",
+        "lane": 5,
+        "length": 3,
+        "pos": 1
+      },
+      {
+        "id": "K",
+        "axis": "h",
+        "lane": 5,
+        "length": 2,
+        "pos": 4
+      }
+    ],
+    "par": 5,
+    "solution": [
+      [
+        "G",
+        0
+      ],
+      [
+        "I",
+        0
+      ],
+      [
+        "K",
+        3
+      ],
+      [
+        "E",
+        3
+      ],
+      [
+        "R",
+        6
+      ]
+    ]
+  },
+  {
+    "id": "club-1-1",
+    "level": 1,
+    "blocks": [
+      7,
+      10
+    ],
+    "cars": [
+      {
+        "id": "R",
+        "axis": "h",
+        "lane": 2,
+        "length": 2,
+        "pos": 0
+      },
+      {
+        "id": "A",
+        "axis": "h",
+        "lane": 4,
+        "length": 2,
+        "pos": 2
+      },
+      {
+        "id": "B",
+        "axis": "v",
+        "lane": 5,
+        "length": 2,
+        "pos": 1
+      },
+      {
+        "id": "C",
+        "axis": "v",
+        "lane": 2,
+        "length": 2,
+        "pos": 0
+      },
+      {
+        "id": "D",
+        "axis": "h",
+        "lane": 3,
+        "length": 2,
+        "pos": 3
+      },
+      {
+        "id": "E",
+        "axis": "v",
+        "lane": 3,
+        "length": 3,
+        "pos": 0
+      },
+      {
+        "id": "F",
+        "axis": "v",
+        "lane": 5,
+        "length": 2,
+        "pos": 4
+      },
+      {
+        "id": "G",
+        "axis": "v",
+        "lane": 2,
+        "length": 2,
+        "pos": 2
+      },
+      {
+        "id": "H",
+        "axis": "h",
+        "lane": 5,
+        "length": 2,
+        "pos": 3
+      },
+      {
+        "id": "I",
+        "axis": "h",
+        "lane": 5,
+        "length": 2,
+        "pos": 0
+      }
+    ],
+    "par": 8,
+    "solution": [
+      [
+        "A",
+        0
+      ],
+      [
+        "B",
+        0
+      ],
+      [
+        "F",
+        3
+      ],
+      [
+        "G",
+        4
+      ],
+      [
+        "D",
+        1
+      ],
+      [
+        "H",
+        4
+      ],
+      [
+        "E",
+        3
+      ],
+      [
+        "R",
+        6
+      ]
+    ]
+  },
+  {
+    "id": "club-1-2",
+    "level": 1,
+    "blocks": [
+      9,
+      29
+    ],
+    "cars": [
+      {
+        "id": "R",
+        "axis": "h",
+        "lane": 2,
+        "length": 2,
+        "pos": 0
+      },
+      {
+        "id": "A",
+        "axis": "h",
+        "lane": 3,
+        "length": 2,
+        "pos": 4
+      },
+      {
+        "id": "B",
+        "axis": "v",
+        "lane": 5,
+        "length": 2,
+        "pos": 0
+      },
+      {
+        "id": "C",
+        "axis": "h",
+        "lane": 0,
+        "length": 2,
+        "pos": 2
+      },
+      {
+        "id": "D",
+        "axis": "v",
+        "lane": 4,
+        "length": 3,
+        "pos": 0
+      },
+      {
+        "id": "E",
+        "axis": "h",
+        "lane": 4,
+        "length": 3,
+        "pos": 0
+      },
+      {
+        "id": "F",
+        "axis": "h",
+        "lane": 3,
+        "length": 2,
+        "pos": 0
+      },
+      {
+        "id": "G",
+        "axis": "v",
+        "lane": 2,
+        "length": 2,
+        "pos": 2
+      },
+      {
+        "id": "H",
+        "axis": "v",
+        "lane": 3,
+        "length": 2,
+        "pos": 3
+      },
+      {
+        "id": "I",
+        "axis": "v",
+        "lane": 1,
+        "length": 2,
+        "pos": 0
+      },
+      {
+        "id": "J",
+        "axis": "h",
+        "lane": 5,
+        "length": 3,
+        "pos": 1
+      }
+    ],
+    "par": 8,
+    "solution": [
+      [
+        "G",
+        1
+      ],
+      [
+        "J",
+        0
+      ],
+      [
+        "H",
+        4
+      ],
+      [
+        "A",
+        2
+      ],
+      [
+        "D",
+        3
+      ],
+      [
+        "C",
+        3
+      ],
+      [
+        "G",
+        0
+      ],
+      [
+        "R",
+        6
+      ]
+    ]
+  },
+  {
+    "id": "club-1-3",
+    "level": 1,
+    "blocks": [
+      7,
+      23
+    ],
+    "cars": [
+      {
+        "id": "R",
+        "axis": "h",
+        "lane": 2,
+        "length": 2,
+        "pos": 0
+      },
+      {
+        "id": "A",
+        "axis": "v",
+        "lane": 5,
+        "length": 2,
+        "pos": 1
+      },
+      {
+        "id": "B",
+        "axis": "v",
+        "lane": 5,
+        "length": 2,
+        "pos": 4
+      },
+      {
+        "id": "C",
+        "axis": "h",
+        "lane": 4,
+        "length": 3,
+        "pos": 1
+      },
+      {
+        "id": "D",
+        "axis": "v",
+        "lane": 4,
+        "length": 3,
+        "pos": 0
+      },
+      {
+        "id": "E",
+        "axis": "v",
+        "lane": 3,
+        "length": 3,
+        "pos": 1
+      },
+      {
+        "id": "F",
+        "axis": "h",
+        "lane": 5,
+        "length": 2,
+        "pos": 2
+      },
+      {
+        "id": "G",
+        "axis": "v",
+        "lane": 2,
+        "length": 2,
+        "pos": 2
+      },
+      {
+        "id": "H",
+        "axis": "v",
+        "lane": 0,
+        "length": 2,
+        "pos": 0
+      }
+    ],
+    "par": 7,
+    "solution": [
+      [
+        "A",
+        0
+      ],
+      [
+        "C",
+        0
+      ],
+      [
+        "D",
+        3
+      ],
+      [
+        "F",
+        1
+      ],
+      [
+        "E",
+        3
+      ],
+      [
+        "G",
+        0
+      ],
+      [
+        "R",
+        6
+      ]
+    ]
+  },
+  {
+    "id": "club-2-1",
+    "level": 2,
+    "blocks": [
+      11,
+      21
+    ],
+    "cars": [
+      {
+        "id": "R",
+        "axis": "h",
+        "lane": 2,
+        "length": 2,
+        "pos": 0
+      },
+      {
+        "id": "A",
+        "axis": "v",
+        "lane": 5,
+        "length": 2,
+        "pos": 4
+      },
+      {
+        "id": "B",
+        "axis": "v",
+        "lane": 2,
+        "length": 2,
+        "pos": 2
+      },
+      {
+        "id": "C",
+        "axis": "v",
+        "lane": 1,
+        "length": 2,
+        "pos": 0
+      },
+      {
+        "id": "D",
+        "axis": "h",
+        "lane": 5,
+        "length": 2,
+        "pos": 2
+      },
+      {
+        "id": "E",
+        "axis": "v",
+        "lane": 2,
+        "length": 2,
+        "pos": 0
+      },
+      {
+        "id": "F",
+        "axis": "h",
+        "lane": 4,
+        "length": 2,
+        "pos": 1
+      },
+      {
+        "id": "G",
+        "axis": "v",
+        "lane": 0,
+        "length": 2,
+        "pos": 3
+      },
+      {
+        "id": "H",
+        "axis": "h",
+        "lane": 0,
+        "length": 2,
+        "pos": 4
+      },
+      {
+        "id": "I",
+        "axis": "v",
+        "lane": 4,
+        "length": 2,
+        "pos": 4
+      },
+      {
+        "id": "J",
+        "axis": "v",
+        "lane": 3,
+        "length": 2,
+        "pos": 0
+      }
+    ],
+    "par": 11,
+    "solution": [
+      [
+        "I",
+        2
+      ],
+      [
+        "F",
+        3
+      ],
+      [
+        "B",
+        3
+      ],
+      [
+        "R",
+        1
+      ],
+      [
+        "G",
+        0
+      ],
+      [
+        "R",
+        0
+      ],
+      [
+        "B",
+        2
+      ],
+      [
+        "F",
+        0
+      ],
+      [
+        "B",
+        3
+      ],
+      [
+        "I",
+        3
+      ],
+      [
+        "R",
+        6
+      ]
+    ]
+  },
+  {
+    "id": "club-1-4",
+    "level": 1,
+    "blocks": [
+      18,
+      28
+    ],
+    "cars": [
+      {
+        "id": "R",
+        "axis": "h",
+        "lane": 2,
+        "length": 2,
+        "pos": 0
+      },
+      {
+        "id": "A",
+        "axis": "h",
+        "lane": 5,
+        "length": 3,
+        "pos": 1
+      },
+      {
+        "id": "B",
+        "axis": "h",
+        "lane": 3,
+        "length": 2,
+        "pos": 2
+      },
+      {
+        "id": "C",
+        "axis": "h",
+        "lane": 4,
+        "length": 2,
+        "pos": 1
+      },
+      {
+        "id": "D",
+        "axis": "v",
+        "lane": 4,
+        "length": 2,
+        "pos": 1
+      },
+      {
+        "id": "E",
+        "axis": "h",
+        "lane": 5,
+        "length": 2,
+        "pos": 4
+      },
+      {
+        "id": "F",
+        "axis": "v",
+        "lane": 0,
+        "length": 2,
+        "pos": 0
+      },
+      {
+        "id": "G",
+        "axis": "v",
+        "lane": 2,
+        "length": 2,
+        "pos": 0
+      },
+      {
+        "id": "H",
+        "axis": "v",
+        "lane": 5,
+        "length": 3,
+        "pos": 1
+      },
+      {
+        "id": "I",
+        "axis": "h",
+        "lane": 0,
+        "length": 2,
+        "pos": 4
+      }
+    ],
+    "par": 9,
+    "solution": [
+      [
+        "A",
+        0
+      ],
+      [
+        "B",
+        3
+      ],
+      [
+        "C",
+        0
+      ],
+      [
+        "E",
+        3
+      ],
+      [
+        "G",
+        3
+      ],
+      [
+        "H",
+        3
+      ],
+      [
+        "I",
+        2
+      ],
+      [
+        "D",
+        0
+      ],
+      [
+        "R",
+        6
+      ]
+    ]
+  },
+  {
+    "id": "club-2-2",
+    "level": 2,
+    "blocks": [
+      7,
+      25
+    ],
+    "cars": [
+      {
+        "id": "R",
+        "axis": "h",
+        "lane": 2,
+        "length": 2,
+        "pos": 0
+      },
+      {
+        "id": "A",
+        "axis": "h",
+        "lane": 5,
+        "length": 2,
+        "pos": 2
+      },
+      {
+        "id": "B",
+        "axis": "v",
+        "lane": 3,
+        "length": 2,
+        "pos": 1
+      },
+      {
+        "id": "C",
+        "axis": "h",
+        "lane": 0,
+        "length": 3,
+        "pos": 3
+      },
+      {
+        "id": "D",
+        "axis": "h",
+        "lane": 5,
+        "length": 2,
+        "pos": 4
+      },
+      {
+        "id": "E",
+        "axis": "h",
+        "lane": 3,
+        "length": 3,
+        "pos": 2
+      },
+      {
+        "id": "F",
+        "axis": "v",
+        "lane": 5,
+        "length": 3,
+        "pos": 1
+      },
+      {
+        "id": "G",
+        "axis": "v",
+        "lane": 2,
+        "length": 2,
+        "pos": 1
+      },
+      {
+        "id": "H",
+        "axis": "v",
+        "lane": 4,
+        "length": 2,
+        "pos": 1
+      },
+      {
+        "id": "I",
+        "axis": "h",
+        "lane": 4,
+        "length": 3,
+        "pos": 3
+      }
+    ],
+    "par": 14,
+    "solution": [
+      [
+        "A",
+        1
+      ],
+      [
+        "C",
+        0
+      ],
+      [
+        "B",
+        0
+      ],
+      [
+        "D",
+        3
+      ],
+      [
+        "F",
+        0
+      ],
+      [
+        "E",
+        3
+      ],
+      [
+        "G",
+        3
+      ],
+      [
+        "H",
+        0
+      ],
+      [
+        "R",
+        3
+      ],
+      [
+        "G",
+        1
+      ],
+      [
+        "E",
+        2
+      ],
+      [
+        "I",
+        2
+      ],
+      [
+        "F",
+        3
+      ],
+      [
+        "R",
+        6
+      ]
+    ]
+  },
+  {
+    "id": "club-2-3",
+    "level": 2,
+    "blocks": [
+      2,
+      24
+    ],
+    "cars": [
+      {
+        "id": "R",
+        "axis": "h",
+        "lane": 2,
+        "length": 2,
+        "pos": 0
+      },
+      {
+        "id": "A",
+        "axis": "h",
+        "lane": 3,
+        "length": 2,
+        "pos": 1
+      },
+      {
+        "id": "B",
+        "axis": "h",
+        "lane": 0,
+        "length": 2,
+        "pos": 4
+      },
+      {
+        "id": "C",
+        "axis": "h",
+        "lane": 1,
+        "length": 2,
+        "pos": 0
+      },
+      {
+        "id": "D",
+        "axis": "v",
+        "lane": 1,
+        "length": 2,
+        "pos": 4
+      },
+      {
+        "id": "E",
+        "axis": "v",
+        "lane": 3,
+        "length": 3,
+        "pos": 2
+      },
+      {
+        "id": "F",
+        "axis": "h",
+        "lane": 1,
+        "length": 2,
+        "pos": 3
+      },
+      {
+        "id": "G",
+        "axis": "v",
+        "lane": 2,
+        "length": 2,
+        "pos": 1
+      },
+      {
+        "id": "H",
+        "axis": "v",
+        "lane": 4,
+        "length": 2,
+        "pos": 2
+      },
+      {
+        "id": "I",
+        "axis": "h",
+        "lane": 5,
+        "length": 3,
+        "pos": 3
+      },
+      {
+        "id": "J",
+        "axis": "v",
+        "lane": 5,
+        "length": 2,
+        "pos": 3
+      }
+    ],
+    "par": 11,
+    "solution": [
+      [
+        "F",
+        4
+      ],
+      [
+        "E",
+        0
+      ],
+      [
+        "A",
+        2
+      ],
+      [
+        "D",
+        3
+      ],
+      [
+        "I",
+        0
+      ],
+      [
+        "H",
+        4
+      ],
+      [
+        "J",
+        4
+      ],
+      [
+        "A",
+        4
+      ],
+      [
+        "E",
+        3
+      ],
+      [
+        "G",
+        3
+      ],
+      [
+        "R",
+        6
+      ]
+    ]
+  },
+  {
+    "id": "club-2-4",
+    "level": 2,
+    "blocks": [
+      18,
+      25
+    ],
+    "cars": [
+      {
+        "id": "R",
+        "axis": "h",
+        "lane": 2,
+        "length": 2,
+        "pos": 0
+      },
+      {
+        "id": "A",
+        "axis": "h",
+        "lane": 1,
+        "length": 2,
+        "pos": 1
+      },
+      {
+        "id": "B",
+        "axis": "v",
+        "lane": 4,
+        "length": 3,
+        "pos": 0
+      },
+      {
+        "id": "C",
+        "axis": "v",
+        "lane": 2,
+        "length": 2,
+        "pos": 3
+      },
+      {
+        "id": "D",
+        "axis": "h",
+        "lane": 5,
+        "length": 2,
+        "pos": 3
+      },
+      {
+        "id": "E",
+        "axis": "h",
+        "lane": 0,
+        "length": 2,
+        "pos": 2
+      },
+      {
+        "id": "F",
+        "axis": "h",
+        "lane": 0,
+        "length": 2,
+        "pos": 0
+      },
+      {
+        "id": "G",
+        "axis": "h",
+        "lane": 4,
+        "length": 2,
+        "pos": 4
+      },
+      {
+        "id": "H",
+        "axis": "h",
+        "lane": 3,
+        "length": 2,
+        "pos": 4
+      },
+      {
+        "id": "I",
+        "axis": "v",
+        "lane": 3,
+        "length": 2,
+        "pos": 2
+      },
+      {
+        "id": "K",
+        "axis": "v",
+        "lane": 0,
+        "length": 2,
+        "pos": 4
+      }
+    ],
+    "par": 11,
+    "solution": [
+      [
+        "A",
+        0
+      ],
+      [
+        "C",
+        1
+      ],
+      [
+        "D",
+        2
+      ],
+      [
+        "G",
+        2
+      ],
+      [
+        "I",
+        1
+      ],
+      [
+        "H",
+        2
+      ],
+      [
+        "B",
+        3
+      ],
+      [
+        "E",
+        4
+      ],
+      [
+        "C",
+        0
+      ],
+      [
+        "I",
+        0
+      ],
+      [
+        "R",
+        6
+      ]
+    ]
+  }
+]

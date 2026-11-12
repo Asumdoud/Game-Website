@@ -1,0 +1,192 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import {
+  CLIP_ANCHORS,
+  clipPoints,
+  speedBonus,
+  createSoloRun,
+  soloAction,
+  soloScore,
+  restoreSoloRun,
+  filterSongs,
+  normalizeSongOptions,
+} from '../shared/songless-rules.mjs'
+import {
+  songCatalog,
+  beginSongless,
+  songlessTick,
+  songlessJoin,
+  songlessAction,
+  songlessView,
+  prefixWav,
+} from './games/songless.js'
+const player = (id) => ({ id, name: id, socketId: id, score: 0 })
+const room = () => ({ type: 'songless-multiplayer', players: [player('a'), player('b')] })
+test('Songless clip scoring preserves published anchors, monotonic unlock costs and speed bounds', () => {
+  for (const [time, score] of CLIP_ANCHORS) assert.equal(clipPoints(time), score)
+  let previous = 10000
+  for (let i = 1; i <= 300; i++) {
+    const score = clipPoints(i / 10)
+    assert.ok(score <= previous && score >= 3500)
+    previous = score
+  }
+  assert.throws(() => clipPoints(NaN))
+  assert.throws(() => clipPoints(31))
+  assert.throws(() => clipPoints(0))
+  assert.equal(speedBonus(0), 2500)
+  assert.equal(speedBonus(1), 2500)
+  assert.equal(speedBonus(20), 0)
+  assert.equal(speedBonus(10), 1316)
+})
+test('solo five-song run handles wrong guesses, irreversible unlocks, skips, finish and validated local resume', () => {
+  let run = createSoloRun(songCatalog, {}, () => 0.5)
+  const difficulties = run.plan.map((id) => songCatalog.find((t) => t.id === id).difficulty)
+  assert.deepEqual(
+    difficulties,
+    [...difficulties].sort((a, b) => a - b),
+  )
+  assert.equal(new Set(run.plan).size, 5)
+  run = soloAction(run, { type: 'unlock', seconds: 1 }, songCatalog)
+  run = soloAction(run, { type: 'unlock', seconds: 0.1 }, songCatalog)
+  assert.equal(run.unlocked, 1)
+  const wrong = songCatalog.find((t) => t.id !== run.plan[0]).id
+  run = soloAction(run, { type: 'guess', trackId: wrong }, songCatalog)
+  assert.throws(() => soloAction(run, { type: 'guess', trackId: wrong }, songCatalog))
+  run = soloAction(run, { type: 'guess', trackId: run.plan[0] }, songCatalog)
+  assert.equal(soloScore(run), 5917)
+  assert.equal(run.phase, 'reveal')
+  assert.equal(run.results[0].wrong, 1)
+  run = restoreSoloRun(JSON.parse(JSON.stringify(run)), songCatalog)
+  assert.ok(run)
+  for (let i = 1; i < 5; i++) {
+    run = soloAction(run, { type: 'next' }, songCatalog)
+    run = soloAction(run, { type: 'skip' }, songCatalog)
+  }
+  run = soloAction(run, { type: 'next' }, songCatalog)
+  assert.equal(run.phase, 'finished')
+  assert.equal(run.results.length, 5)
+  assert.equal(soloScore(run), 5917)
+  assert.equal(restoreSoloRun({ ...run, results: [] }, songCatalog), null)
+  assert.equal(restoreSoloRun({ ...run, unlocked: 'bad' }, songCatalog), null)
+  assert.equal(restoreSoloRun({ ...run, plan: ['no'] }, songCatalog), null)
+  assert.equal(restoreSoloRun({ version: 1 }, songCatalog), null)
+})
+test('music filters enforce metadata, ranges, clean verification and artist caps without fabricated clean edits', () => {
+  assert.equal(filterSongs(songCatalog, { artists: ['Queen'] }).length, 2)
+  assert.equal(filterSongs(songCatalog, { yearFrom: 2000 }).length, 3)
+  assert.equal(filterSongs(songCatalog, { cleanOnly: true }).length, 0)
+  assert.throws(() => createSoloRun(songCatalog, { cleanOnly: true }))
+  assert.throws(() => normalizeSongOptions({ artists: ['a', 'b', 'c', 'd', 'e'] }, 4))
+  assert.throws(() => normalizeSongOptions({ yearFrom: 2020, yearTo: 2000 }))
+  const narrow = createSoloRun(songCatalog, { artists: ['Queen'] }, () => 0.5)
+  assert.equal(narrow.plan.length, 5)
+})
+test('live room has private unlocks, server-clock scoring, late-join warmups, independent answers and continuous transitions', () => {
+  const r = room()
+  beginSongless(r, 1000, () => 0.5)
+  assert.equal(r.phase, 'countdown')
+  assert.equal(songlessTick(r, 3999), false)
+  songlessTick(r, 4000)
+  assert.equal(r.phase, 'playing')
+  const g = r.game,
+    id = g.trackId,
+    roundId = g.roundId,
+    [a, b] = r.players
+  assert.equal(g.deadline, 24000)
+  assert.equal(songlessView(r, a, 4000).answer, null)
+  assert.equal(songlessView(r, a, 4000).trackId, undefined)
+  assert.notEqual(songlessView(r, a).clip, songlessView(r, b).clip)
+  const action = (p, data, now = 4500) => songlessAction(r, p, { ...data, roundId }, now)
+  action(a, { type: 'unlock', seconds: 3 })
+  assert.equal(g.slots.a.unlocked, 3)
+  assert.equal(g.slots.b.unlocked, 0.1)
+  action(a, { type: 'unlock', seconds: 0.1 })
+  assert.equal(g.slots.a.unlocked, 3)
+  const wrong = songCatalog.find((t) => t.id !== id).id
+  action(a, { type: 'guess', trackId: wrong })
+  assert.equal(a.score, -500)
+  assert.throws(() => action(a, { type: 'guess', trackId: wrong }))
+  assert.equal(a.score, -500)
+  action(a, { type: 'guess', trackId: id, score: 999999, seconds: 0.1, time: 0 })
+  assert.equal(a.score, 5093 + 2500 - 500)
+  assert.equal(songlessView(r, a).answer.id, id)
+  assert.equal(songlessView(r, b).answer, null)
+  assert.throws(() => action(a, { type: 'guess', trackId: id }))
+  const c = player('c')
+  r.players.push(c)
+  songlessJoin(r, c, 14000)
+  assert.equal(g.slots.c.eligible, true)
+  const d = player('d')
+  r.players.push(d)
+  songlessJoin(r, d, 14001)
+  assert.equal(g.slots.d.eligible, false)
+  assert.throws(() => action(d, { type: 'guess', trackId: id }, 15000))
+  assert.equal(d.score, 0)
+  assert.throws(() => action(b, { type: 'guess', trackId: id }, 24000))
+  songlessTick(r, 24000)
+  assert.equal(r.phase, 'reveal')
+  assert.equal(songlessView(r, b).answer.id, id)
+  songlessTick(r, 30000)
+  assert.equal(r.phase, 'playing')
+  assert.equal(g.round, 2)
+  assert.notEqual(g.roundId, roundId)
+  assert.equal(g.slots.d.eligible, true)
+  assert.equal(songlessView(r, b).answer, null)
+  assert.throws(() => action(b, { type: 'guess', trackId: g.trackId }, 30100))
+})
+test('live chat filters title spoilers and basic abusive words; bounded excerpts contain exactly the granted samples', () => {
+  const r = room()
+  beginSongless(r, 0, () => 0.5)
+  songlessTick(r, 3000)
+  const a = r.players[0],
+    title = songCatalog.find((t) => t.id === r.game.trackId).name
+  assert.throws(() => songlessAction(r, a, { type: 'chat', text: title }, 4000))
+  assert.throws(() => songlessAction(r, a, { type: 'chat', text: 'shit' }, 4000))
+  songlessAction(r, a, { type: 'chat', text: 'good luck friends' }, 4000)
+  songlessAction(r, a, { type: 'reaction', reaction: '🔥' }, 4000)
+  songlessAction(r, a, { type: 'rename', name: 'New name' }, 4000)
+  assert.equal(a.name, 'New name')
+  assert.equal(r.game.messages.length, 2)
+  for (const length of [0.1, 0.5, 1, 3, 30]) {
+    const data = prefixWav(r.game.trackId, length)
+    assert.equal(data.length, 44 + length * 44100)
+    assert.equal(data.readUInt32LE(40), length * 44100)
+    assert.equal(data.toString('ascii', 0, 4), 'RIFF')
+  }
+  assert.throws(() => prefixWav('../secret', 1))
+  assert.throws(() => prefixWav(r.game.trackId, Infinity))
+})
+
+test('co-op shares unlocks, attempts and one team result without duplicate-score or late-join exploits', () => {
+  const r = room()
+  r.songMode = 'cooperative'
+  beginSongless(r, 1000, () => 0.5)
+  songlessTick(r, 4000)
+  const [a, b] = r.players,
+    g = r.game,
+    roundId = g.roundId,
+    id = g.trackId
+  songlessAction(r, a, { type: 'unlock', roundId, seconds: 3 }, 4500)
+  assert.equal(songlessView(r, b).unlocked, 3)
+  const wrong = songCatalog.find((t) => t.id !== id).id
+  songlessAction(r, b, { type: 'guess', roundId, trackId: wrong }, 4500)
+  assert.deepEqual(songlessView(r, a).wrong, [wrong])
+  assert.equal(g.teamScore, -500)
+  assert.throws(() => songlessAction(r, a, { type: 'guess', roundId, trackId: wrong }, 4500))
+  songlessAction(r, a, { type: 'guess', roundId, trackId: id }, 4500)
+  assert.equal(g.teamScore, 7093)
+  assert.equal(songlessView(r, b).done, 'correct')
+  assert.equal(songlessView(r, b).answer.id, id)
+  assert.equal(a.score + b.score, g.teamScore)
+  const c = player('c')
+  r.players.push(c)
+  songlessJoin(r, c, 5000)
+  assert.equal(songlessView(r, c).done, 'correct')
+  assert.throws(() => songlessAction(r, c, { type: 'guess', roundId, trackId: id }, 5500))
+  assert.equal(g.teamScore, 7093)
+  songlessTick(r, 24000)
+  songlessTick(r, 30000)
+  assert.equal(songlessView(r, b).unlocked, 0.1)
+  assert.equal(songlessView(r, b).done, false)
+  assert.equal(g.teamScore, 7093)
+})

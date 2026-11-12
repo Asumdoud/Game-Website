@@ -1,0 +1,13 @@
+/* Afterhours integration theme. Original A Dark Room sources remain under MPL-2.0. */
+:root{--club-bg:#201d29;--club-text:#f5f2fb;--club-muted:#b2aabd;--club-border:#61556e;--club-raised:#30283b;--club-accent:#b89aff}
+:root[data-theme=light]{--club-bg:#fffdf8;--club-text:#282134;--club-muted:#60586d;--club-border:#b6a8c4;--club-raised:#eee7f6;--club-accent:#6946aa}
+html,body,#wrapper,#main,#header,#outerSlider,.location{background:var(--club-bg)!important;color:var(--club-text)!important;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif!important}
+#notifications,#notifications .notification,.menu,.menu>*,.location,.headerButton{color:var(--club-text)!important}
+.button{color:var(--club-text)!important;background:var(--club-raised)!important;border-color:var(--club-border)!important;border-radius:7px!important;box-shadow:none!important}
+.button:hover{border-color:var(--club-accent)!important}.button.disabled{opacity:.5}.tooltip,#event,.menu,.menu>ul,#storesContainer,#weaponsContainer,#perksContainer{background:var(--club-bg)!important;color:var(--club-text)!important;border-color:var(--club-border)!important}
+#event .eventTitle{background:var(--club-bg)!important;color:var(--club-text)!important}a,.menu span:hover{color:var(--club-accent)!important}.menu{position:fixed!important}#description{color:var(--club-text)!important}
+@media(max-width:640px){#wrapper{width:1000px;transform:scale(.52);transform-origin:top left;position:relative;left:0;top:10px;margin:0 0 -350px!important}body{min-width:0!important;overflow:auto!important}.menu{font-size:10px!important;max-width:100%;white-space:normal;bottom:0;left:5px;right:5px}#event{left:25px!important;top:90px!important;max-width:calc(100vw - 70px);box-sizing:border-box}#event .button{min-width:80px}#event .eventTitle{font-size:16px!important}}
+#notifyGradient{background:linear-gradient(transparent,var(--club-bg))!important;filter:none!important}[data-legend]::before,.eventTitle{background:var(--club-bg)!important;color:var(--club-text)!important}#stores,#weapons,#village,#population,#perks{border-color:var(--club-border)!important}.eventPanel::before{background:var(--club-bg)!important}:root[data-theme=dark] .logo-icon{filter:invert(1)}
+
+/* Shared club motion; progression and combat timing are untouched. */
+body{transition:background-color .35s,color .35s}.button{transition:background-color .18s,color .18s,border-color .18s,transform .18s}.button:active{transform:scale(.98)}#notifications .notification{animation:club-notify .4s ease-out both}@keyframes club-notify{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
