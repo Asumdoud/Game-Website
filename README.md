@@ -67,17 +67,19 @@ Without `VITE_OPENFRONT_URL`, the separate OpenFront shelf link explicitly opens
 
 For a later production setup, `npm run build:openfront` builds the fork and `npm run start:openfront` starts its server; its Dockerfile and environment example describe its separate hosting requirements. Keep `/openfront-source.tar.gz` available through the fork footer: its build generates this corresponding-source archive. Do not include the hub's private media or secrets in that archive. Nothing is deployed by this merge.
 
-## Cloudflare Pages frontend + portable Node backend (not deployed)
+## Cloudflare Pages frontend + portable Node backend
 
-Cloudflare Pages is the chosen frontend host. The backend provider is undecided. Keep one long-running Node instance with WebSocket upgrades; room state and login sessions are still in memory. No hosting accounts, DNS, deployment, or external configuration have been created by this work.
+Cloudflare Pages hosts the frontend and a Render web service currently hosts the Node backend. Keep one Node instance with WebSocket upgrades; room state and login sessions are still in memory. Render's free service can spin down when idle, which also clears those sessions and rooms.
 
-Pages setup, when deployment is requested:
+Pages setup:
 - Repository root as project root; build command `npm ci --include=dev && npm run build`; output `client/dist`.
 - Keep the repository-root `functions/` directory: `_middleware.js` protects frontend files and proxies login/logout/API/audio/Socket.IO to the backend. `client/public/_routes.json` includes every path. Do not upload only static dist files without the Functions adapter: that would omit private frontend access.
 - Set the Pages Function variable `BACKEND_ORIGIN` to the chosen backend HTTPS origin, without a path. This is a server-side Function variable, not a VITE variable. Leave production `VITE_SERVER_URL` unset so the client uses the Pages origin.
 - Backend build: `npm ci --include=dev`; start: `npm start`. Supply `CLUB_PASSWORD` (at least12characters), exact frontend HTTPS `CLIENT_ORIGIN`, and the host's `PORT`. Include only actual approved preview/custom origins if used.
 
 The proxy keeps club cookies on the Pages origin and forwards streaming audio and Socket.IO requests. An authenticated `/api/access` check protects frontend assets. Missing/invalid backend configuration fails closed with503. Invitations retain their room query through login. This design avoids relying on cross-site cookies between unrelated frontend/backend domains. [Pages Functions](https://developers.cloudflare.com/pages/functions/) uses the Workers runtime; its [WebSockets API](https://developers.cloudflare.com/workers/examples/websockets/) supports upstream upgrades. Local proxy-contract tests and Wrangler compilation pass; **actual hosted HTTPS/WebSocket behavior is not yet verified**.
+
+When a browser navigation reaches an unavailable backend, Pages displays a startup screen and checks readiness for up to two minutes. It reloads the original URL when the access gate responds, preserving invitations; persistent or invalid responses offer a manual retry. API, audio, WebSocket, and login submission errors are not automatically retried.
 
 `npm start` enables production mode and refuses startup without a12-character CLUB_PASSWORD. Cookies are HttpOnly/SameSite and Secure in production, expire after seven days, and revoke on sign-out. Server restarts clear sessions and rooms. Public `/health` returns only `{ok:true}`. Production binds to0.0.0.0; `HOST` can override. Keep the copied private-media directory with the backend checkout; it is intentionally outside the Pages build output. Never put passwords or backend secrets in VITE variables.
 
