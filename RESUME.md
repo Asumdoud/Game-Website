@@ -1,5 +1,11 @@
 # Resume checkpoint — main integration
 
+## Render wake retry investigation — 2026-11-13
+
+PR #4 reached production, but the owner reports the wake screen times out. Live Pages returned Render `502` / `x-render-routing: no-deploy`; a direct request to Render `/health` completed in 22 seconds and Pages subsequently returned the login page. This demonstrates direct wake can work, but does not establish why the browser's request failed. The existing wake code sent only one direct request; opaque no-CORS responses cannot reveal a 502, so the follow-up retries direct health requests sequentially, with bounded timeouts, until readiness or the overall deadline. It remains a hypothesis, not a proven production fix.
+
+The owner approved setting the Cloudflare Pages preview `BACKEND_ORIGIN` to the existing production Render service for preview tests. Preview logins may be rejected by backend origin checks; do not treat preview use as isolated production data. All 81 tests, lint, build and Wrangler compilation passed; actual cold-start behavior and Safari desktop/mobile checks are still unverified because the computer-use focus guard blocked Safari navigation. Next: verify a fresh Cloudflare preview and real cold-start wake in Safari before claiming a fix; do not merge or deploy to production without the owner's direction.
+
 ## Render wake-up follow-up — 2026-11-13
 
 PR #3 was merged and deployed; the owner reported repeated startup loops. Pages returned Render 502 `x-render-routing: no-deploy` and readiness returned 503. A direct request to Render returned 401 after the service started, after which Pages redirected to login. This is evidence that the direct request recovered the service, not proof why the Pages requests failed to wake it.

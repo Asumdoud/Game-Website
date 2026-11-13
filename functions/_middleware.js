@@ -18,8 +18,23 @@ button{font:inherit;border:0;border-radius:8px;padding:13px;background:#b89aff;c
 <noscript><p>JavaScript is needed to check when the server is ready. Please reload this page in a minute.</p></noscript></main>
 <script>
 const message = document.getElementById('message'), title = document.getElementById('title'), retry = document.getElementById('retry')
-let deadline, attempt = 0, wakeController
-function failed(text) { title.textContent = 'The club is still unavailable'; message.textContent = text; retry.hidden = false; wakeController.abort() }
+let deadline, attempt = 0, wakeController, wakeTimer
+function stopWake() { clearTimeout(wakeTimer); wakeController.abort() }
+function failed(text) { title.textContent = 'The club is still unavailable'; message.textContent = text; retry.hidden = false; stopWake() }
+async function wake(currentAttempt) {
+  if (currentAttempt !== attempt || !retry.hidden || Date.now() >= deadline) return
+  const controller = new AbortController()
+  wakeController = controller
+  const timer = setTimeout(() => controller.abort(), Math.min(30000, deadline - Date.now()))
+  try {
+    await fetch(${wakeUrl}, { mode: 'no-cors', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: controller.signal })
+  } catch {
+    if (currentAttempt === attempt && retry.hidden && !controller.signal.aborted)
+      message.textContent = 'Could not contact the server directly. Still checking for it; please try again or contact the club host if it does not start.'
+  } finally { clearTimeout(timer) }
+  if (currentAttempt === attempt && retry.hidden && Date.now() < deadline)
+    wakeTimer = setTimeout(() => wake(currentAttempt), Math.min(10000, deadline - Date.now()))
+}
 async function check() {
   if (Date.now() >= deadline) { failed('The server did not start in time. Please try again or contact the club host.'); return }
   const controller = new AbortController()
@@ -27,7 +42,7 @@ async function check() {
   try {
     const response = await fetch('${startupPath}', { cache: 'no-store', signal: controller.signal })
     const result = await response.json()
-    if (response.ok && result.state === 'ready') { location.reload(); return }
+    if (response.ok && result.state === 'ready') { stopWake(); location.reload(); return }
     if (result.state !== 'waiting') { failed('The server reported an error. Please try again or contact the club host.'); return }
   } catch {
     // Network failures may clear while the backend starts.
@@ -35,18 +50,13 @@ async function check() {
   setTimeout(check, Math.max(0, Math.min(5000, deadline - Date.now())))
 }
 function start() {
-  if (wakeController) wakeController.abort()
-  wakeController = new AbortController()
+  if (wakeController) stopWake()
   const currentAttempt = ++attempt
   retry.hidden = true
   title.textContent = 'Waking up the club'
   message.textContent = "The server is starting. This can take a minute or two; we'll bring you to sign-in when it's ready."
   deadline = Date.now() + 120000
-  fetch(${wakeUrl}, { mode: 'no-cors', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: wakeController.signal })
-    .catch(() => {
-      if (currentAttempt === attempt && retry.hidden)
-        message.textContent = 'Could not contact the server directly. Still checking for it; please try again or contact the club host if it does not start.'
-    })
+  wake(currentAttempt)
   check()
 }
 retry.addEventListener('click', start)
