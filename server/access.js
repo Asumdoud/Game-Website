@@ -69,10 +69,9 @@ export function createAccessGate({
     try {
       writeFileSync(temporary, JSON.stringify([...next]), { mode: 0o600, flag: 'wx' })
       renameSync(temporary, sessionFile)
-    } finally {
-      try { unlinkSync(temporary) } catch (error) {
-        if (error.code !== 'ENOENT') throw error
-      }
+    } catch (error) {
+      try { unlinkSync(temporary) } catch {}
+      throw error
     }
     sessions = next
   }
