@@ -145,7 +145,7 @@ test('startup screen reloads the original page when ready and offers retry after
   })
   const flush = () => new Promise((resolve) => setImmediate(resolve))
   const nextPoll = () => {
-    const timer = timers.find((item) => !item.cancelled)
+    const timer = timers.find((item) => !item.cancelled && item.delay <= 5000)
     assert.ok(timer)
     timer.cancelled = true
     timer.callback()
@@ -181,6 +181,81 @@ test('startup screen reloads the original page when ready and offers retry after
   assert.match(elements.message.textContent, /Could not contact the server directly/)
   assert.equal(elements.retry.hidden, true)
   assert.equal(requests.filter(({ url }) => url === 'https://node.example/health').length, 4)
+})
+
+test('opaque direct wake responses are retried until the Pages access check succeeds', async () => {
+  let wakeCalls = 0, reloads = 0
+  const handler = createPagesHandler(async () =>
+    wakeCalls >= 2 ? new Response(null, { status: 401 }) : new Response('no deploy', { status: 502 }),
+  )
+  const html = await (await handler(context('/', { headers: { Accept: 'text/html' } }))).text()
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1]
+  const elements = Object.fromEntries(['title', 'message', 'retry'].map((id) => [id, {
+    hidden: false, addEventListener() {},
+  }]))
+  const timers = []
+  runInNewContext(script, {
+    document: { getElementById: (id) => elements[id] },
+    location: { reload: () => { reloads++ } },
+    Date,
+    AbortController,
+    fetch: async (url) => {
+      if (url === 'https://node.example/health') {
+        wakeCalls++
+        return new Response()
+      }
+      return handler(context(url))
+    },
+    setTimeout: (callback, delay) => { const timer = { callback, delay }; timers.push(timer); return timer },
+    clearTimeout: (timer) => { if (timer) timer.cancelled = true },
+  })
+  const flush = () => new Promise((resolve) => setImmediate(resolve))
+  const runTimer = (delay) => {
+    const timer = timers.find((item) => !item.cancelled && item.delay === delay)
+    assert.ok(timer)
+    timer.cancelled = true
+    timer.callback()
+  }
+  await flush()
+  assert.equal(wakeCalls, 1)
+  assert.equal(reloads, 0)
+  runTimer(10000)
+  await flush()
+  assert.equal(wakeCalls, 2)
+  runTimer(5000)
+  await flush()
+  assert.equal(reloads, 1)
+  assert.equal(timers.filter((item) => !item.cancelled).length, 0)
+})
+
+test('a pending wake request is aborted without rescheduling when access becomes ready', async () => {
+  const handler = createPagesHandler(async () => new Response('starting', { status: 502 }))
+  const html = await (await handler(context('/', { headers: { Accept: 'text/html' } }))).text()
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1]
+  const elements = Object.fromEntries(['title', 'message', 'retry'].map((id) => [id, {
+    hidden: false, addEventListener() {},
+  }]))
+  const timers = []
+  let wakeCalls = 0, reloads = 0, signal
+  runInNewContext(script, {
+    document: { getElementById: (id) => elements[id] },
+    location: { reload: () => { reloads++ } },
+    Date,
+    AbortController,
+    fetch: (url, options) => {
+      if (url !== 'https://node.example/health') return Promise.resolve(Response.json({ state: 'ready' }))
+      wakeCalls++
+      signal = options.signal
+      return new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(Error('aborted'))))
+    },
+    setTimeout: (callback, delay) => { const timer = { callback, delay }; timers.push(timer); return timer },
+    clearTimeout: (timer) => { if (timer) timer.cancelled = true },
+  })
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.equal(reloads, 1)
+  assert.equal(wakeCalls, 1)
+  assert.equal(signal.aborted, true)
+  assert.equal(timers.filter((timer) => !timer.cancelled).length, 0)
 })
 
 test('a browser wake request can start a backend that does not start from Pages readiness checks', async () => {
