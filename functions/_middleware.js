@@ -19,7 +19,7 @@ button{font:inherit;border:0;border-radius:8px;padding:13px;background:#b89aff;c
 <script>
 const message = document.getElementById('message'), title = document.getElementById('title'), retry = document.getElementById('retry')
 let deadline, attempt = 0, wakeController, wakeTimer
-function stopWake() { clearTimeout(wakeTimer); wakeController.abort() }
+function stopWake() { attempt++; clearTimeout(wakeTimer); wakeController.abort() }
 function failed(text) { title.textContent = 'The club is still unavailable'; message.textContent = text; retry.hidden = false; stopWake() }
 async function wake(currentAttempt) {
   if (currentAttempt !== attempt || !retry.hidden || Date.now() >= deadline) return
