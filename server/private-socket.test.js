@@ -2,9 +2,14 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { createServer } from 'node:net'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { io } from 'socket.io-client'
 const delay = (ms) => new Promise((r) => setTimeout(r, ms))
 test('production socket handshake requires the same friend-access session as HTTP', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'club-socket-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
   const portPicker = createServer()
   await new Promise((r) => portPicker.listen(0, r))
   const port = portPicker.address().port
@@ -15,6 +20,7 @@ test('production socket handshake requires the same friend-access session as HTT
       ...process.env,
       NODE_ENV: 'production',
       CLUB_PASSWORD: 'private-socket-test',
+      CLUB_SESSION_FILE: join(dir, 'sessions'),
       PORT: String(port),
     },
   })
