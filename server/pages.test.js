@@ -125,14 +125,21 @@ test('startup screen reloads the original page when ready and offers retry after
   const elements = Object.fromEntries(['title', 'message', 'retry'].map((id) => [id, {
     textContent: '', hidden: false, addEventListener(_type, callback) { this.click = callback },
   }]))
-  const timers = []
-  let now = 0, reloads = 0, state = 'waiting'
+  const timers = [], requests = []
+  let now = 0, reloads = 0, state = 'waiting', wakeFailure = false
   runInNewContext(script, {
     document: { getElementById: (id) => elements[id] },
     location: { reload: () => { reloads++ } },
     Date: { now: () => now },
     AbortController,
-    fetch: async () => Response.json({ state }, { status: state === 'ready' ? 200 : 503 }),
+    fetch: async (url, options) => {
+      requests.push({ url, options })
+      if (url === 'https://node.example/health') {
+        if (wakeFailure) throw Error('network unavailable')
+        return new Response()
+      }
+      return Response.json({ state }, { status: state === 'ready' ? 200 : 503 })
+    },
     setTimeout: (callback, delay) => { const timer = { callback, delay }; timers.push(timer); return timer },
     clearTimeout: (timer) => { timer.cancelled = true },
   })
@@ -145,6 +152,11 @@ test('startup screen reloads the original page when ready and offers retry after
   }
   await flush()
   assert.match(elements.title.textContent, /Waking up/)
+  assert.equal(requests[0].url, 'https://node.example/health')
+  assert.equal(requests[0].options.mode, 'no-cors')
+  assert.equal(requests[0].options.credentials, 'omit')
+  assert.equal(requests[0].options.cache, 'no-store')
+  assert.equal(requests[0].options.referrerPolicy, 'no-referrer')
   state = 'ready'
   nextPoll()
   await flush()
@@ -163,4 +175,42 @@ test('startup screen reloads the original page when ready and offers retry after
   nextPoll()
   assert.match(elements.message.textContent, /did not start in time/)
   assert.equal(elements.retry.hidden, false)
+  wakeFailure = true
+  elements.retry.click()
+  await flush()
+  assert.match(elements.message.textContent, /Could not contact the server directly/)
+  assert.equal(elements.retry.hidden, true)
+  assert.equal(requests.filter(({ url }) => url === 'https://node.example/health').length, 4)
+})
+
+test('a browser wake request can start a backend that does not start from Pages readiness checks', async () => {
+  let awake = false, reloads = 0
+  const handler = createPagesHandler(async () =>
+    awake ? new Response(null, { status: 401 }) : new Response('no deploy', { status: 502 }),
+  )
+  const response = await handler(context('/?room=abc', { headers: { Accept: 'text/html' } }))
+  const script = (await response.text()).match(/<script>([\s\S]*?)<\/script>/)[1]
+  const elements = Object.fromEntries(['title', 'message', 'retry'].map((id) => [id, {
+    hidden: false, addEventListener() {},
+  }]))
+  runInNewContext(script, {
+    document: { getElementById: (id) => elements[id] },
+    location: { reload: () => { reloads++ } },
+    Date,
+    AbortController,
+    fetch: async (url, options) => {
+      if (url === 'https://node.example/health') {
+        assert.equal(options.credentials, 'omit')
+        awake = true
+        return new Response()
+      }
+      return handler(context(url))
+    },
+    setTimeout: () => 1,
+    clearTimeout: () => {},
+  })
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.equal(reloads, 1)
+  const recovered = await handler(context('/?room=abc'))
+  assert.equal(recovered.headers.get('location'), '/login?next=%2F%3Froom%3Dabc')
 })
