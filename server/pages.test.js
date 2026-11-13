@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { runInNewContext } from 'node:vm'
 import { createPagesHandler } from '../functions/_middleware.js'
 const context = (path = '/', options = {}) => ({
   request: new Request('https://club.pages.dev' + path, options),
@@ -67,4 +68,99 @@ test('Pages forwards login cookies, range audio and Socket.IO upgrade to the con
   )
   assert.equal(requests[2].headers.get('upgrade'), 'websocket')
   assert.match(requests[2].url, /transport=websocket/)
+})
+
+test('Pages displays a bounded startup screen for failed document and login requests without exposing assets', async () => {
+  for (const fetcher of [
+    async () => new Response('starting', { status: 502 }),
+    async () => { throw Error('network failure') },
+  ]) {
+    const handler = createPagesHandler(fetcher)
+    for (const path of ['/?room=abc', '/login?next=%2Fgame']) {
+      const response = await handler(context(path, { headers: { Accept: 'text/html' } }))
+      assert.equal(response.status, 503)
+      assert.match(response.headers.get('content-type'), /text\/html/)
+      assert.equal(response.headers.get('cache-control'), 'no-store')
+      const html = await response.text()
+      assert.match(html, /Waking up the club/)
+      assert.match(html, /120000/)
+      assert.match(html, /location\.reload\(\)/)
+    }
+    const asset = await handler(context('/assets/app.js'))
+    assert.equal(asset.status, 503)
+    assert.doesNotMatch(asset.headers.get('content-type') || '', /text\/html/)
+  }
+  const handler = createPagesHandler(async () => new Response('upstream error', { status: 502 }))
+  const post = await handler(context('/login', { method: 'POST', headers: { Accept: 'text/html' }, body: 'password=test' }))
+  assert.equal(await post.text(), 'upstream error')
+  assert.equal(post.status, 502)
+})
+
+test('startup checks distinguish an available access gate from startup and invalid responses', async () => {
+  for (const [upstream, expectedStatus, expectedState] of [
+    [() => new Response(null, { status: 401 }), 200, 'ready'],
+    [() => new Response('{"authenticated":true}'), 200, 'ready'],
+    [() => new Response('starting', { status: 502 }), 503, 'waiting'],
+    [() => { throw Error('offline') }, 503, 'waiting'],
+    [() => new Response('forbidden', { status: 403 }), 502, 'error'],
+    [() => new Response('not json'), 502, 'error'],
+    [() => new Response('{"authenticated":false}'), 502, 'error'],
+  ]) {
+    const handler = createPagesHandler(async (request) => {
+      assert.equal(request.url, 'https://node.example/api/access')
+      assert.equal(request.headers.get('cookie'), 'club_session=example')
+      return upstream()
+    })
+    const response = await handler(context('/__club/startup-status', { headers: { Cookie: 'club_session=example' } }))
+    assert.equal(response.status, expectedStatus)
+    assert.equal(response.headers.get('cache-control'), 'no-store')
+    assert.deepEqual(await response.json(), { state: expectedState })
+  }
+})
+
+test('startup screen reloads the original page when ready and offers retry after errors or timeout', async () => {
+  const handler = createPagesHandler(async () => new Response('starting', { status: 502 }))
+  const response = await handler(context('/?room=abc', { headers: { Accept: 'text/html' } }))
+  const script = (await response.text()).match(/<script>([\s\S]*?)<\/script>/)[1]
+  const elements = Object.fromEntries(['title', 'message', 'retry'].map((id) => [id, {
+    textContent: '', hidden: false, addEventListener(_type, callback) { this.click = callback },
+  }]))
+  const timers = []
+  let now = 0, reloads = 0, state = 'waiting'
+  runInNewContext(script, {
+    document: { getElementById: (id) => elements[id] },
+    location: { reload: () => { reloads++ } },
+    Date: { now: () => now },
+    AbortController,
+    fetch: async () => Response.json({ state }, { status: state === 'ready' ? 200 : 503 }),
+    setTimeout: (callback, delay) => { const timer = { callback, delay }; timers.push(timer); return timer },
+    clearTimeout: (timer) => { timer.cancelled = true },
+  })
+  const flush = () => new Promise((resolve) => setImmediate(resolve))
+  const nextPoll = () => {
+    const timer = timers.find((item) => !item.cancelled)
+    assert.ok(timer)
+    timer.cancelled = true
+    timer.callback()
+  }
+  await flush()
+  assert.match(elements.title.textContent, /Waking up/)
+  state = 'ready'
+  nextPoll()
+  await flush()
+  assert.equal(reloads, 1)
+
+  state = 'error'
+  elements.retry.click()
+  await flush()
+  assert.match(elements.message.textContent, /reported an error/)
+  assert.equal(elements.retry.hidden, false)
+
+  state = 'waiting'
+  elements.retry.click()
+  await flush()
+  now = 120000
+  nextPoll()
+  assert.match(elements.message.textContent, /did not start in time/)
+  assert.equal(elements.retry.hidden, false)
 })

@@ -1,5 +1,59 @@
 // Cloudflare Pages hosts the frontend. The Node/WebSocket host can be any HTTPS origin.
 // Keep cookies on the Pages origin by forwarding authenticated API/audio/socket requests.
+const startupPath = '/__club/startup-status'
+const startupPage = `<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Starting the club</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#2b2041,#111018 65%);color:#f5f2fb;font:16px system-ui,sans-serif}
+main{box-sizing:border-box;width:min(430px,calc(100% - 32px));padding:35px;border:1px solid #454052;border-radius:16px;background:#201d29;box-shadow:0 25px 90px #0003}
+small{letter-spacing:.15em;color:#b89aff}h1{font-size:32px;letter-spacing:-.05em}p{color:#b2aabd;line-height:1.6}
+button{font:inherit;border:0;border-radius:8px;padding:13px;background:#b89aff;color:#211939;font-weight:700;cursor:pointer}
+</style>
+<main><small>✳ AFTERHOURS GAME CLUB</small><h1 id="title">Waking up the club</h1>
+<p id="message" role="status" aria-live="polite">The server is starting. This can take a minute or two; we'll bring you to sign-in when it's ready.</p>
+<button id="retry" type="button" hidden>Try again</button>
+<noscript><p>JavaScript is needed to check when the server is ready. Please reload this page in a minute.</p></noscript></main>
+<script>
+const message = document.getElementById('message'), title = document.getElementById('title'), retry = document.getElementById('retry')
+let deadline
+function failed(text) { title.textContent = 'The club is still unavailable'; message.textContent = text; retry.hidden = false }
+async function check() {
+  if (Date.now() >= deadline) { failed('The server did not start in time. Please try again or contact the club host.'); return }
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), Math.min(10000, deadline - Date.now()))
+  try {
+    const response = await fetch('${startupPath}', { cache: 'no-store', signal: controller.signal })
+    const result = await response.json()
+    if (response.ok && result.state === 'ready') { location.reload(); return }
+    if (result.state !== 'waiting') { failed('The server reported an error. Please try again or contact the club host.'); return }
+  } catch {
+    // Network failures may clear while the backend starts.
+  } finally { clearTimeout(timer) }
+  setTimeout(check, Math.max(0, Math.min(5000, deadline - Date.now())))
+}
+function start() {
+  retry.hidden = true
+  title.textContent = 'Waking up the club'
+  message.textContent = "The server is starting. This can take a minute or two; we'll bring you to sign-in when it's ready."
+  deadline = Date.now() + 120000
+  check()
+}
+retry.addEventListener('click', start)
+start()
+</script></html>`
+
+function waitingResponse() {
+  return new Response(startupPage, {
+    status: 503,
+    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '5' },
+  })
+}
+
+function startupStatus(state, status) {
+  return Response.json({ state }, { status, headers: { 'Cache-Control': 'no-store' } })
+}
+
 export function createPagesHandler(fetcher = fetch) {
   return async function onRequest(context) {
     const { request, env } = context
@@ -27,28 +81,53 @@ export function createPagesHandler(fetcher = fetch) {
     const headers = new Headers(request.headers)
     headers.delete('host')
     const target = new URL(incoming.pathname + incoming.search, backend)
+    const navigation =
+      request.method === 'GET' && (request.headers.get('Accept') || '').includes('text/html')
     const proxy =
       ['/login', '/logout', '/health'].includes(incoming.pathname) ||
       incoming.pathname.startsWith('/api/') ||
       incoming.pathname.startsWith('/socket.io/')
     try {
+      if (incoming.pathname === startupPath && request.method === 'GET') {
+        const check = await fetcher(
+          new Request(new URL('/api/access', backend), {
+            headers: { Cookie: headers.get('Cookie') || '' },
+            redirect: 'manual',
+            signal: AbortSignal.timeout(8000),
+          }),
+        )
+        if (check.status === 401) return startupStatus('ready', 200)
+        if (check.status >= 500) return startupStatus('waiting', 503)
+        if (!check.ok) return startupStatus('error', 502)
+        try {
+          const status = await check.json()
+          return status.authenticated === true ? startupStatus('ready', 200) : startupStatus('error', 502)
+        } catch {
+          return startupStatus('error', 502)
+        }
+      }
       if (proxy) {
         // Returning the upstream response preserves streaming audio, Set-Cookie, redirects
         // and the Workers Runtime WebSocket upgrade. Never follow a login redirect upstream.
-        return await fetcher(
+        const response = await fetcher(
           new Request(target, {
             method: request.method,
             headers,
             body: ['GET', 'HEAD'].includes(request.method) ? undefined : request.body,
             redirect: 'manual',
             duplex: 'half',
+            signal: incoming.pathname === '/login' && navigation ? AbortSignal.timeout(8000) : undefined,
           }),
         )
+        if (incoming.pathname === '/login' && navigation && response.status >= 500)
+          return waitingResponse()
+        return response
       }
       const check = await fetcher(
         new Request(new URL('/api/access', backend), {
           headers: { Cookie: headers.get('Cookie') || '' },
           redirect: 'manual',
+          signal: AbortSignal.timeout(8000),
         }),
       )
       if (check.status === 401)
@@ -63,7 +142,7 @@ export function createPagesHandler(fetcher = fetch) {
           },
         })
       if (!check.ok)
-        return new Response('The club sign-in service is unavailable.', {
+        return navigation ? waitingResponse() : new Response('The club sign-in service is unavailable.', {
           status: 503,
           headers: { 'Cache-Control': 'no-store' },
         })
@@ -74,6 +153,9 @@ export function createPagesHandler(fetcher = fetch) {
       protectedResponse.headers.set('Cache-Control', 'private, no-store')
       return protectedResponse
     } catch {
+      if (incoming.pathname === startupPath && request.method === 'GET')
+        return startupStatus('waiting', 503)
+      if (navigation && (incoming.pathname === '/login' || !proxy)) return waitingResponse()
       return new Response('The club backend is temporarily unavailable. Please try again.', {
         status: 503,
         headers: { 'Cache-Control': 'no-store' },
