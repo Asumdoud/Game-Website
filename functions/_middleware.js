@@ -1,7 +1,9 @@
 // Cloudflare Pages hosts the frontend. The Node/WebSocket host can be any HTTPS origin.
 // Keep cookies on the Pages origin by forwarding authenticated API/audio/socket requests.
 const startupPath = '/__club/startup-status'
-const startupPage = `<!doctype html>
+function startupPage(backend) {
+  const wakeUrl = JSON.stringify(new URL('/health', backend).href).replaceAll('<', '\\u003c')
+  return `<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Starting the club</title>
 <style>
@@ -16,8 +18,8 @@ button{font:inherit;border:0;border-radius:8px;padding:13px;background:#b89aff;c
 <noscript><p>JavaScript is needed to check when the server is ready. Please reload this page in a minute.</p></noscript></main>
 <script>
 const message = document.getElementById('message'), title = document.getElementById('title'), retry = document.getElementById('retry')
-let deadline
-function failed(text) { title.textContent = 'The club is still unavailable'; message.textContent = text; retry.hidden = false }
+let deadline, attempt = 0, wakeController
+function failed(text) { title.textContent = 'The club is still unavailable'; message.textContent = text; retry.hidden = false; wakeController.abort() }
 async function check() {
   if (Date.now() >= deadline) { failed('The server did not start in time. Please try again or contact the club host.'); return }
   const controller = new AbortController()
@@ -33,18 +35,27 @@ async function check() {
   setTimeout(check, Math.max(0, Math.min(5000, deadline - Date.now())))
 }
 function start() {
+  if (wakeController) wakeController.abort()
+  wakeController = new AbortController()
+  const currentAttempt = ++attempt
   retry.hidden = true
   title.textContent = 'Waking up the club'
   message.textContent = "The server is starting. This can take a minute or two; we'll bring you to sign-in when it's ready."
   deadline = Date.now() + 120000
+  fetch(${wakeUrl}, { mode: 'no-cors', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: wakeController.signal })
+    .catch(() => {
+      if (currentAttempt === attempt && retry.hidden)
+        message.textContent = 'Could not contact the server directly. Still checking for it; please try again or contact the club host if it does not start.'
+    })
   check()
 }
 retry.addEventListener('click', start)
 start()
 </script></html>`
+}
 
-function waitingResponse() {
-  return new Response(startupPage, {
+function waitingResponse(backend) {
+  return new Response(startupPage(backend), {
     status: 503,
     headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '5' },
   })
@@ -120,7 +131,7 @@ export function createPagesHandler(fetcher = fetch) {
           }),
         )
         if (incoming.pathname === '/login' && navigation && response.status >= 500)
-          return waitingResponse()
+          return waitingResponse(backend)
         return response
       }
       const check = await fetcher(
@@ -142,7 +153,7 @@ export function createPagesHandler(fetcher = fetch) {
           },
         })
       if (!check.ok)
-        return navigation ? waitingResponse() : new Response('The club sign-in service is unavailable.', {
+        return navigation ? waitingResponse(backend) : new Response('The club sign-in service is unavailable.', {
           status: 503,
           headers: { 'Cache-Control': 'no-store' },
         })
@@ -155,7 +166,7 @@ export function createPagesHandler(fetcher = fetch) {
     } catch {
       if (incoming.pathname === startupPath && request.method === 'GET')
         return startupStatus('waiting', 503)
-      if (navigation && (incoming.pathname === '/login' || !proxy)) return waitingResponse()
+      if (navigation && (incoming.pathname === '/login' || !proxy)) return waitingResponse(backend)
       return new Response('The club backend is temporarily unavailable. Please try again.', {
         status: 503,
         headers: { 'Cache-Control': 'no-store' },

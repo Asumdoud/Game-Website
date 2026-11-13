@@ -1,5 +1,11 @@
 # Resume checkpoint — main integration
 
+## Render wake-up follow-up — 2026-11-13
+
+PR #3 was merged and deployed; the owner reported repeated startup loops. Pages returned Render 502 `x-render-routing: no-deploy` and readiness returned 503. A direct request to Render returned 401 after the service started, after which Pages redirected to login. This is evidence that the direct request recovered the service, not proof why the Pages requests failed to wake it.
+
+The local follow-up makes the browser issue a credential-free, no-CORS request directly to the configured backend `/health`, concurrently with the existing Pages readiness checks. It reports direct connection failure and retains the timeout/retry and private access gate. The change is **not deployed**; a genuine hosted cold-start and Safari desktop/mobile verification remain outstanding. Computer-use reported the desktop locked or secure; no shortcut or UI workaround was used. Six Pages tests passed, including a simulated backend that wakes only from the browser request; lint, build and Wrangler compilation passed. The full suite had 79 passes and one timed-out Coin Maze integration test; that test passed when rerun alone. Next: verify a real cold start after separately authorized deployment and test Safari desktop/mobile. Do not push or deploy without the owner's request.
+
 ## Backend startup screen — 2026-11-12
 
 The owner reported Cloudflare Pages displaying “The club sign-in service is unavailable.” Cloudflare production `BACKEND_ORIGIN` points to the Render Game-Website service. Render returned 502 `x-render-routing: no-deploy` before a new instance started; once running, `/api/access` returned 401, `/health` 200 and Pages redirected to `/login`. The service uses Render's free plan, which can spin down after idle. An earlier deployment also failed because `CLUB_PASSWORD` was missing or too short; the current deployment is live.
