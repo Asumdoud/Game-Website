@@ -6,6 +6,7 @@ This is an incremental implementation. The full requested collection is tracked 
 
 ## Playable now
 
+
 | Game | Players | Current mode |
 | --- | --- | --- |
 | Tile Fit |1 solo;2–10 in rooms | Endless9×9 block placement, continuous tray, row/column/box clears, combos, oversized pieces, saved solo/private races/shared co-op |
