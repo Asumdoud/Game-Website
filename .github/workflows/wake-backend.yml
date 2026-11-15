@@ -1,0 +1,31 @@
+name: Wake club backend
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: wake-club-backend
+  cancel-in-progress: false
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Wake and verify backend
+        run: |
+          set -eu
+          for attempt in 1 2 3; do
+            if response=$(curl --silent --show-error --fail --max-time 60 \
+              https://game-website-lwa5.onrender.com/health) &&
+              printf '%s' "$response" | jq -e '.ok == true' >/dev/null; then
+              echo "Backend health check succeeded."
+              exit 0
+            fi
+            echo "Health check attempt $attempt failed." >&2
+            sleep 5
+          done
+          echo "Backend did not become healthy." >&2
+          exit 1

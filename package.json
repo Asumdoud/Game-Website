@@ -9,7 +9,7 @@
     "build": "npm run build --workspace client",
     "build:openfront": "npm --prefix openfront run build-prod",
     "start:openfront": "npm --prefix openfront run start:server",
-    "lint": "oxlint client/src server shared functions",
+    "lint": "oxlint client/src server shared functions wake-worker",
     "start": "NODE_ENV=production node server/index.js"
   },
   "type": "commonjs",

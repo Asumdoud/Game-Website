@@ -1,7 +1,8 @@
 // Cloudflare Pages hosts the frontend. The Node/WebSocket host can be any HTTPS origin.
 // Keep cookies on the Pages origin by forwarding authenticated API/audio/socket requests.
 const startupPath = '/__club/startup-status'
-function startupPage(backend) {
+const wakePath = '/__club/wake'
+function startupPage(backend, serverWake) {
   const wakeUrl = JSON.stringify(new URL('/health', backend).href).replaceAll('<', '\\u003c')
   return `<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -35,6 +36,23 @@ async function wake(currentAttempt) {
   if (currentAttempt === attempt && retry.hidden && Date.now() < deadline)
     wakeTimer = setTimeout(() => wake(currentAttempt), Math.min(10000, deadline - Date.now()))
 }
+async function requestServerWake(currentAttempt) {
+  const controller = new AbortController()
+  wakeController = controller
+  const timer = setTimeout(() => controller.abort(), 20000)
+  try {
+    const response = await fetch('${wakePath}', { method: 'POST', cache: 'no-store', signal: controller.signal })
+    const result = await response.json()
+    if (currentAttempt !== attempt || !retry.hidden) return
+    if (result.state === 'limited')
+      message.textContent = 'The server wake limit has been reached. Please contact the club host.'
+    else if (!response.ok || !['ready', 'waiting'].includes(result.state))
+      message.textContent = 'The server wake request failed. Still checking; please contact the club host if it does not start.'
+  } catch {
+    if (currentAttempt === attempt && retry.hidden)
+      message.textContent = 'The server wake request failed. Still checking; please contact the club host if it does not start.'
+  } finally { clearTimeout(timer) }
+}
 async function check() {
   if (Date.now() >= deadline) { failed('The server did not start in time. Please try again or contact the club host.'); return }
   const controller = new AbortController()
@@ -56,7 +74,8 @@ function start() {
   title.textContent = 'Waking up the club'
   message.textContent = "The server is starting. This can take a minute or two; we'll bring you to sign-in when it's ready."
   deadline = Date.now() + 120000
-  wake(currentAttempt)
+  if (${serverWake}) requestServerWake(currentAttempt)
+  else wake(currentAttempt)
   check()
 }
 retry.addEventListener('click', start)
@@ -64,8 +83,8 @@ start()
 </script></html>`
 }
 
-function waitingResponse(backend) {
-  return new Response(startupPage(backend), {
+function waitingResponse(backend, serverWake) {
+  return new Response(startupPage(backend, serverWake), {
     status: 503,
     headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '5' },
   })
@@ -109,6 +128,41 @@ export function createPagesHandler(fetcher = fetch) {
       incoming.pathname.startsWith('/api/') ||
       incoming.pathname.startsWith('/socket.io/')
     try {
+      if (incoming.pathname === wakePath) {
+        if (request.method !== 'POST') return startupStatus('error', 405)
+        if (request.headers.get('Origin') !== incoming.origin) return startupStatus('error', 403)
+        if (!env.WAKE_COORDINATOR) return startupStatus('error', 503)
+        try {
+          const check = await fetcher(new Request(new URL('/api/access', backend), {
+            headers: { Cookie: headers.get('Cookie') || '' },
+            redirect: 'manual',
+            signal: AbortSignal.timeout(8000),
+          }))
+          if (check.status === 401) return startupStatus('ready', 200)
+          if (check.ok) {
+            try {
+              const access = await check.json()
+              return access.authenticated === true ? startupStatus('ready', 200) : startupStatus('error', 502)
+            } catch {
+              return startupStatus('error', 502)
+            }
+          }
+          if (check.status < 500) return startupStatus('error', 502)
+        } catch {
+          // A failed access check can indicate a sleeping backend.
+        }
+        try {
+          const id = env.WAKE_COORDINATOR.idFromName('club')
+          const response = await env.WAKE_COORDINATOR.get(id).fetch('https://wake.internal/', { method: 'POST' })
+          const body = await response.json()
+          if (body.state === 'waiting' && response.ok) return startupStatus('waiting', 200)
+          if (body.state === 'limited' && response.status === 429) return startupStatus('limited', 429)
+          console.error('Wake coordinator returned an error', response.status)
+        } catch (error) {
+          console.error('Wake coordinator request failed', error instanceof Error ? error.name : 'unknown error')
+        }
+        return startupStatus('error', 503)
+      }
       if (incoming.pathname === startupPath && request.method === 'GET') {
         const check = await fetcher(
           new Request(new URL('/api/access', backend), {
@@ -141,7 +195,7 @@ export function createPagesHandler(fetcher = fetch) {
           }),
         )
         if (incoming.pathname === '/login' && navigation && response.status >= 500)
-          return waitingResponse(backend)
+          return waitingResponse(backend, Boolean(env.WAKE_COORDINATOR))
         return response
       }
       const check = await fetcher(
@@ -163,7 +217,7 @@ export function createPagesHandler(fetcher = fetch) {
           },
         })
       if (!check.ok)
-        return navigation ? waitingResponse(backend) : new Response('The club sign-in service is unavailable.', {
+        return navigation ? waitingResponse(backend, Boolean(env.WAKE_COORDINATOR)) : new Response('The club sign-in service is unavailable.', {
           status: 503,
           headers: { 'Cache-Control': 'no-store' },
         })
@@ -176,7 +230,7 @@ export function createPagesHandler(fetcher = fetch) {
     } catch {
       if (incoming.pathname === startupPath && request.method === 'GET')
         return startupStatus('waiting', 503)
-      if (navigation && (incoming.pathname === '/login' || !proxy)) return waitingResponse(backend)
+      if (navigation && (incoming.pathname === '/login' || !proxy)) return waitingResponse(backend, Boolean(env.WAKE_COORDINATOR))
       return new Response('The club backend is temporarily unavailable. Please try again.', {
         status: 503,
         headers: { 'Cache-Control': 'no-store' },

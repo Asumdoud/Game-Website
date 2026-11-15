@@ -1,0 +1,13 @@
+name = "game-club-wake"
+main = "index.js"
+compatibility_date = "2026-11-15"
+workers_dev = false
+preview_urls = false
+
+[[durable_objects.bindings]]
+name = "WAKE_COORDINATOR"
+class_name = "WakeCoordinator"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["WakeCoordinator"]
