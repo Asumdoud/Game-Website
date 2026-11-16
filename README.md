@@ -102,6 +102,8 @@ The fork preserves upstream commit `5bc2925873d94b12484cf7b6e8d2b4f8b4fe237b`, A
 
 The OpenFront Render URL is a separate public service; the hub's friend-access login does not protect it. Arrange separate access controls before using it for a private game.
 
+Private integration is in progress: the hub has a disabled-by-default session-handoff API, but the OpenFront service does not yet consume it or protect its HTTP and WebSocket traffic. Do not configure the handoff or treat the fork as private until that integration is completed and verified.
+
 For other production setups, `npm run build:openfront` builds the fork and `npm run start:openfront` starts its server. The OpenFront Dockerfile and environment example describe its hosting requirements. Keep `/openfront-source.tar.gz` available through the fork footer; the build generates this corresponding-source archive. Do not include the hub's private media or secrets in it.
 
 ## Cloudflare Pages frontend + portable Node backend

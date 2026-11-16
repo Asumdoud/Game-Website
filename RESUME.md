@@ -1,5 +1,15 @@
 # Resume checkpoint — main integration
 
+## Private OpenFront direction — 2026-11-16
+
+The owner wants a small custom setup for roughly ten club members and explicitly chose the existing website login for OpenFront access. A compatible production OpenFront API has not been identified; the replay stub is not one.
+
+Started the hub side of a session handoff: with an explicitly configured bridge secret and enabled club password gate, an authenticated same-origin browser can obtain a 30-second single-use ticket. A secret-authenticated game service can redeem it for a separate session and check that session against the still-active club login. Logout and expiry invalidate tickets and bridge sessions; in-memory state is lost on backend restart. The feature is disabled by default. This is only a foundation: there is no game-side consumer, browser handoff or HTTP/WebSocket enforcement yet; do not set the secret or claim private play works.
+
+The Pages login cookie is host-scoped to the hub; the separate Render OpenFront hostname cannot directly read it. Merely linking to that public hostname, setting CORS, or enabling OpenFront's `GAME_ENV=dev` would not enforce club access. The fork uses separate absolute paths for its assets, game HTTP routes and WebSockets, and expects API-backed discovery and authentication. The game-side trust boundary must prevent direct-origin bypass, fail closed when the hub is unavailable, preserve revocation, invitations and reconnects, and handle already-open sockets after logout. Full OpenFront features remain unfinished and must not be represented as complete.
+
+Verification: all 92 tests passed via `npm test`; `npm run lint`, `npm run build` and `git diff --check` passed. The build retains the existing chunk warning. Next: implement the browser and game-side handoff, protect every HTTP and WebSocket path, and implement the API-free game path; then verify logout, origin denial, private lobbies, WebSocket reconnects and Safari desktop/mobile gameplay. Current local Node is 26.13.1/npm 11.20.0, incompatible with OpenFront's Node 24/npm 12 requirements; Docker was not available. No deployment, external configuration or gameplay verification was performed.
+
 ## OpenFront Render deployment investigation — 2026-11-16
 
 Render's Openfront service deploys `main` from `openfront/` with Docker. Its only deployment (commit `33b6b60`) failed during `build-source`: the build stage omitted archive inputs including `.dockerignore`, `Dockerfile`, server configuration and license files. The local Dockerfile now copies those files, and `.dockerignore` no longer excludes them or tracked replay/split-package scripts from the source archive. A simulated build-stage source archive succeeded and included the previously missing files; Docker is unavailable locally, so the complete image build, runtime, hosted gameplay and source download are unverified. Hub lint, build and 90 tests passed; the build retains the existing chunk warning.

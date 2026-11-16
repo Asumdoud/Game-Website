@@ -81,17 +81,21 @@ export function createAccessGate({
       .map((s) => s.trim())
       .find((s) => s.startsWith('club_session='))
       ?.slice(13)
-  function authorized(req) {
-    if (!required) return true
-    const token = cookie(req),
-      key = token && sessionKey(token),
-      expires = key && sessions.get(key)
+  function sessionHandle(req) {
+    const token = cookie(req)
+    return required && token ? sessionKey(token) : null
+  }
+  function activeSession(key) {
+    const expires = key && sessions.get(key)
     if (!expires) return false
     if (expires <= now()) {
       sessions.delete(key)
       return false
     }
     return true
+  }
+  function authorized(req) {
+    return !required || activeSession(sessionHandle(req))
   }
   function sameOrigin(req) {
     if (!req.headers.origin) return true
@@ -172,5 +176,5 @@ export function createAccessGate({
           : '/login?next=' + encodeURIComponent(req.originalUrl),
       )
   })
-  return { middleware: router, authorized, required }
+  return { middleware: router, authorized, required, sessionHandle, activeSession }
 }
