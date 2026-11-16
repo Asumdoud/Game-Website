@@ -1,6 +1,9 @@
 import express from 'express'
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
+import { readFileSync, writeFileSync, renameSync, unlinkSync } from 'node:fs'
+import { resolve } from 'node:path'
 const hash = (value) => createHash('sha256').update(String(value)).digest()
+const sessionSeconds = 14 * 24 * 60 * 60
 const loginPage = `<!doctype html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Afterhours · Come on in</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#111018;color:#f5f2fb;font:16px system-ui,sans-serif}main{width:min(360px,80vw);padding:35px;border:1px solid #454052;border-radius:16px;background:#201d29}small{letter-spacing:.15em;color:#b89aff}h1{font-size:38px;letter-spacing:-.05em}p{color:#b2aabd;line-height:1.6}label{display:block;font-size:13px}input,button{box-sizing:border-box;width:100%;font:inherit;border-radius:8px;padding:13px;margin-top:12px}input{background:#16141e;color:white;border:1px solid #61556e}button{background:#b89aff;color:#211939;border:0;font-weight:700}a{color:#b89aff}body{background-image:radial-gradient(ellipse at top,#b89aff18,transparent 65%)}main{animation:club-enter .5s cubic-bezier(.22,1,.36,1) both;box-shadow:0 25px 90px #0003}input,button{transition:background-color .2s,transform .2s,box-shadow .2s,border-color .2s}input:focus{outline:0;border-color:#b89aff;box-shadow:0 0 0 4px #b89aff20}button:hover{filter:brightness(1.08)}button:active{transform:scale(.98)}@keyframes club-enter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style><main><small>✳ AFTERHOURS GAME CLUB</small><h1>Just our people.</h1><p>Enter the club password your host shared with you.</p><form method="post" action="/login"><label for="password">Club password</label><input type="password" id="password" name="password" autocomplete="current-password" required autofocus><button>Come on in →</button></form></main></html>`
 export function safeReturn(value) {
   if (
@@ -35,6 +38,8 @@ const page = (next) =>
 export function createAccessGate({
   password = process.env.CLUB_PASSWORD,
   production = process.env.NODE_ENV === 'production',
+  sessionFile = process.env.CLUB_SESSION_FILE || resolve('.club-sessions.json'),
+  now = Date.now,
 } = {}) {
   if (production && (!password || password.length < 12))
     throw Error(
@@ -42,9 +47,34 @@ export function createAccessGate({
     )
   const required = Boolean(password),
     expected = hash(password || ''),
-    sessions = new Map(),
     attempts = new Map(),
     router = express.Router()
+  let sessions = new Map()
+  if (required) {
+    try {
+      const saved = JSON.parse(readFileSync(sessionFile, 'utf8'))
+      if (!Array.isArray(saved) || !saved.every(
+        (entry) => Array.isArray(entry) && entry.length === 2 &&
+          typeof entry[0] === 'string' && /^[a-f0-9]{64}$/.test(entry[0]) &&
+          Number.isSafeInteger(entry[1]),
+      )) throw Error('Invalid session file')
+      sessions = new Map(saved.filter(([, expiry]) => expiry > now()))
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error
+    }
+  }
+  const sessionKey = (token) => createHmac('sha256', password).update(token).digest('hex')
+  function saveSessions(next) {
+    const temporary = `${sessionFile}.${randomBytes(8).toString('hex')}.tmp`
+    try {
+      writeFileSync(temporary, JSON.stringify([...next]), { mode: 0o600, flag: 'wx' })
+      renameSync(temporary, sessionFile)
+    } catch (error) {
+      try { unlinkSync(temporary) } catch {}
+      throw error
+    }
+    sessions = next
+  }
   const cookie = (req) =>
     String(req.headers.cookie || '')
       .split(';')
@@ -54,10 +84,11 @@ export function createAccessGate({
   function authorized(req) {
     if (!required) return true
     const token = cookie(req),
-      expires = token && sessions.get(token)
+      key = token && sessionKey(token),
+      expires = key && sessions.get(key)
     if (!expires) return false
-    if (expires < Date.now()) {
-      sessions.delete(token)
+    if (expires <= now()) {
+      sessions.delete(key)
       return false
     }
     return true
@@ -89,9 +120,9 @@ export function createAccessGate({
   router.post('/login', express.urlencoded({ extended: false, limit: '2kb' }), (req, res) => {
     if (!sameOrigin(req)) return res.status(403).send('Open the club sign-in page to continue.')
     const ip = req.socket.remoteAddress,
-      now = Date.now(),
+      time = now(),
       previous = attempts.get(ip),
-      entry = previous && now - previous.since < 300000 ? previous : { since: now, count: 0 }
+      entry = previous && time - previous.since < 300000 ? previous : { since: time, count: 0 }
     if (entry.count >= 20)
       return res.status(429).send('Too many attempts. Try again in five minutes.')
     entry.count++
@@ -107,18 +138,24 @@ export function createAccessGate({
           ),
         )
     attempts.delete(ip)
-    for (const [token, expiry] of sessions) if (expiry < now) sessions.delete(token)
     const token = randomBytes(32).toString('hex')
-    sessions.set(token, now + 7 * 86400000)
+    const next = new Map([...sessions].filter(([, expiry]) => expiry > time))
+    next.set(sessionKey(token), time + sessionSeconds * 1000)
+    saveSessions(next)
     res.setHeader(
       'Set-Cookie',
-      `club_session=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800${production ? '; Secure' : ''}`,
+      `club_session=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${sessionSeconds}${production ? '; Secure' : ''}`,
     )
     res.redirect(303, safeReturn(req.body?.next))
   })
   router.post('/logout', (req, res) => {
     if (!sameOrigin(req)) return res.status(403).end()
-    sessions.delete(cookie(req))
+    const token = cookie(req)
+    if (token && required) {
+      const next = new Map(sessions)
+      next.delete(sessionKey(token))
+      saveSessions(next)
+    }
     res.setHeader('Set-Cookie', 'club_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0')
     res.redirect(303, '/login')
   })

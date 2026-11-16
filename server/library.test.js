@@ -1,12 +1,17 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 import express from 'express'
 import { createAccessGate } from './access.js'
 import { registerLibrary } from './library.js'
 import { validateChart } from '../shared/rhythm-rules.mjs'
 test('copied club recordings stay behind the access gate and support seeking/charts', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'club-library-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
   const manifest = JSON.parse(
     await readFile(new URL('../private-media/manifest.json', import.meta.url), 'utf8'),
   )
@@ -18,7 +23,7 @@ test('copied club recordings stay behind the access gate and support seeking/cha
     assert.ok(data.length < 50 * 1024 * 1024)
   }
   const app = express(),
-    gate = createAccessGate({ password: 'private-library-test', production: false })
+    gate = createAccessGate({ password: 'private-library-test', production: false, sessionFile: join(dir, 'sessions') })
   app.use(gate.middleware)
   registerLibrary(app, { allowedOrigins: ['http://localhost:5173'] })
   const server = app.listen(0)

@@ -5,3 +5,4 @@ client/dist/
 !.env.example
 output/
 .playwright-cli/
+.club-sessions.json*
