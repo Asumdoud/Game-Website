@@ -1,5 +1,5 @@
 import express from 'express'
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 
 const ticketLifetimeMs = 30_000
 const sessionLifetimeMs = 14 * 24 * 60 * 60 * 1000
@@ -26,6 +26,12 @@ export function createOpenFrontAccess({ access, origins, secret, now = Date.now 
     const supplied = req.get('x-openfront-bridge-secret')
     return typeof supplied === 'string' && timingSafeEqual(digest(supplied), secretHash)
   }
+  function playerId(clubSession) {
+    const bytes = createHmac('sha256', secret).update('openfront-player:' + clubSession).digest().subarray(0, 16)
+    bytes[6] = (bytes[6] & 0x0f) | 0x40
+    bytes[8] = (bytes[8] & 0x3f) | 0x80
+    return bytes.toString('base64url')
+  }
   function noCache(_req, res, next) {
     res.setHeader('Cache-Control', 'no-store')
     next()
@@ -43,7 +49,7 @@ export function createOpenFrontAccess({ access, origins, secret, now = Date.now 
     return res.json({ ticket: value, expiresIn: ticketLifetimeMs / 1000 })
   })
   router.post('/api/openfront/redeem', noCache, json, (req, res) => {
-    if (!bridgeAuthorized(req)) return res.status(401).json({ error: 'Unauthorized bridge.' })
+    if (!bridgeAuthorized(req)) return res.status(403).json({ error: 'Unauthorized bridge.' })
     const value = req.body?.ticket
     if (typeof value !== 'string' || !tokenPattern.test(value))
       return res.status(400).json({ error: 'Invalid ticket.' })
@@ -59,7 +65,7 @@ export function createOpenFrontAccess({ access, origins, secret, now = Date.now 
     return res.json({ session })
   })
   router.post('/api/openfront/authorize', noCache, json, (req, res) => {
-    if (!bridgeAuthorized(req)) return res.status(401).json({ error: 'Unauthorized bridge.' })
+    if (!bridgeAuthorized(req)) return res.status(403).json({ error: 'Unauthorized bridge.' })
     const value = req.body?.session
     if (typeof value !== 'string' || !tokenPattern.test(value))
       return res.status(400).json({ error: 'Invalid session.' })
@@ -68,7 +74,7 @@ export function createOpenFrontAccess({ access, origins, secret, now = Date.now 
       sessions.delete(value)
       return res.status(401).json({ error: 'Expired or invalid session.' })
     }
-    return res.json({ authorized: true })
+    return res.json({ authorized: true, playerId: playerId(entry.clubSession) })
   })
   return router
 }

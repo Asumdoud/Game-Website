@@ -1,5 +1,13 @@
 # Resume checkpoint — main integration
 
+## Private OpenFront gateway — 2026-11-16
+
+The local worktree now has an experimental private-mode gateway, browser ticket handoff, hub session bridge, Ed25519 JWT signing and verification, and Docker supervisor configuration. It is not the complete OpenFront API: account, store, progression, ranked matchmaking and other upstream features remain unavailable and may appear in the UI. The bridge and active games are in memory. Guest lobby re-entry works while the host stays; upstream closes a private lobby when its host leaves. Secrets are not committed. See README for the intended Render and Pages settings and rollout steps. Nothing has been pushed, deployed or changed in cloud configuration.
+
+Verification: the real master and worker were started with the gateway and a temporary hub; automated local checks created a lobby, rendered an invitation page, joined two separate club sessions, rejoined a guest, started a two-player match, reconnected that guest in-game, and closed its socket after logout. Fake-upstream tests cover ticket single use, origin rejection, signing-key stability, bridge misconfiguration and logout; Pages forwarding and launch tests pass. Hub suite 94/94, lint and build passed; OpenFront Node 24/npm 12 build and typecheck passed with upstream CSS and chunk warnings. Safari was opened through computer-use, but it reported a Start Page with an unverified/missing URL and explicitly instructed stopping; no desktop/mobile gameplay was checked. Docker and Podman are unavailable, so the real image build and container startup remain unverified. Hosted operation, Render security boundary, actual browser handoff, complete gameplay and optional features remain unverified. OpenFront's dependency install reported 17 audit findings; none were automatically fixed.
+
+Next: verify the current changed tree and rerun `npx --yes --package=node@24.15.0 --package=npm@12.1.0 -c 'cd openfront && ./node_modules/.bin/tsx --test tests/private-club-smoke.mjs'`, OpenFront build/typecheck, hub `npm test`, `npm run lint`, `npm run build`, and `git diff --check` after any changes. Verify a real Docker image, Safari desktop/mobile handoff and gameplay when the UI/runtime allows it, plus hosted behavior only after explicit rollout authorization. Do not claim a complete replacement API or production readiness. Preserve all other unfinished games below.
+
 ## Private OpenFront direction — 2026-11-16
 
 The owner wants a small custom setup for roughly ten club members and explicitly chose the existing website login for OpenFront access. A compatible production OpenFront API has not been identified; the replay stub is not one.

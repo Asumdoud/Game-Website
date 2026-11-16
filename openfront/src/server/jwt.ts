@@ -50,6 +50,12 @@ export async function verifyClientToken(
     }
     const claims = result.data;
     const persistentId = claims.sub;
+    if (ServerEnv.privateClub()) {
+      if (claims.provider !== "club") {
+        return { type: "error", message: "Invalid club token" };
+      }
+      return { type: "success", persistentId, claims: null };
+    }
     return { type: "success", persistentId, claims };
   } catch (e) {
     const message =

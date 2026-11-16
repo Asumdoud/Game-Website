@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import express from 'express'
 import { createAccessGate } from './access.js'
 import { createOpenFrontAccess } from './openfront-access.js'
+import { registerOpenFrontLaunch } from './openfront-launch.js'
 
 test('club login issues single-use OpenFront tickets and revokes bridge sessions on logout', async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'openfront-access-'))
@@ -18,6 +19,7 @@ test('club login issues single-use OpenFront tickets and revokes bridge sessions
   const app = express()
   app.use(createOpenFrontAccess({ access, origins: [origin], secret, now }))
   app.use(access.middleware)
+  registerOpenFrontLaunch(app, { gameOrigin: 'https://game.example' })
   const server = app.listen(0)
   await new Promise((resolve) => server.once('listening', resolve))
   t.after(() => { server.closeAllConnections(); server.close() })
@@ -26,6 +28,14 @@ test('club login issues single-use OpenFront tickets and revokes bridge sessions
     method: 'POST', body: new URLSearchParams({ password: 'test-only-password' }), redirect: 'manual',
   })
   const cookie = login.headers.get('set-cookie').split(';')[0]
+  const unauthenticatedLaunch = await fetch(base + '/openfront/launch?next=%2Fw0%2Fgame%2Fabc', { redirect: 'manual' })
+  assert.equal(unauthenticatedLaunch.status, 303)
+  const launch = await fetch(base + '/openfront/launch?next=%2Fw0%2Fgame%2Fabc', { headers: { Cookie: cookie } })
+  assert.equal(launch.status, 200)
+  const launchHtml = await launch.text()
+  assert.match(launchHtml, /https:\/\/game\.example/)
+  assert.match(launchHtml, /\/w0\/game\/abc/)
+  assert.match(launchHtml, /url\.hash/)
   const issue = (headers = {}) => fetch(base + '/api/openfront/ticket', {
     method: 'POST', headers: { Origin: origin, ...headers },
   })
@@ -43,14 +53,21 @@ test('club login issues single-use OpenFront tickets and revokes bridge sessions
   const { ticket, expiresIn } = await issued.json()
   assert.match(ticket, /^[a-f0-9]{64}$/)
   assert.equal(expiresIn, 30)
-  assert.equal((await bridge('redeem', { ticket }, 'wrong')).status, 401)
+  assert.equal((await bridge('redeem', { ticket }, 'wrong')).status, 403)
   const redeemed = await bridge('redeem', { ticket })
   assert.equal(redeemed.status, 200)
   const { session } = await redeemed.json()
   assert.match(session, /^[a-f0-9]{64}$/)
   assert.equal((await bridge('redeem', { ticket })).status, 401)
-  assert.equal((await bridge('authorize', { session }, 'wrong')).status, 401)
-  assert.equal((await bridge('authorize', { session })).status, 200)
+  assert.equal((await bridge('authorize', { session }, 'wrong')).status, 403)
+  const authorized = await bridge('authorize', { session })
+  assert.equal(authorized.status, 200)
+  const identity = await authorized.json()
+  assert.equal(identity.authorized, true)
+  assert.match(identity.playerId, /^[A-Za-z0-9_-]{22}$/)
+  const anotherTicket = await (await issue({ Cookie: cookie })).json()
+  const anotherSession = await (await bridge('redeem', anotherTicket)).json()
+  assert.equal((await (await bridge('authorize', anotherSession)).json()).playerId, identity.playerId)
   assert.equal((await bridge('authorize', { session: 'invalid' })).status, 400)
 
   const expired = await (await issue({ Cookie: cookie })).json()

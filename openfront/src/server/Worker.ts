@@ -243,7 +243,7 @@ export function registerListingRoute(opts: {
 
         // Dev has no subscription backend; skip the check so the feature is
         // testable locally (same precedent as Turnstile).
-        if (ServerEnv.env() !== GameEnv.Dev) {
+        if (ServerEnv.env() !== GameEnv.Dev && !ServerEnv.privateClub()) {
           const userMe = await getUserMe(token);
           if (userMe.type === "error") {
             log.warn(
@@ -346,7 +346,7 @@ export async function startWorker() {
     ServerEnv.jwtIssuer() + "/reserved_clan_tags",
     log,
   );
-  void privilegeRefresher.start();
+  if (!ServerEnv.privateClub()) void privilegeRefresher.start();
 
   // Ahead of everything that can reject a request — the worker-prefix check
   // below and the rate limiter further down — so that a 404 or a 429 still
@@ -747,7 +747,7 @@ export async function startWorker() {
           persistentId,
           isReadmit,
         );
-        if (ServerEnv.env() !== GameEnv.Dev) {
+        if (ServerEnv.env() !== GameEnv.Dev && !ServerEnv.privateClub()) {
           const stored = game?.storedIdentity(persistentId) ?? null;
           const steamAuthed = isSteamAuthenticated(claims);
           // SECURITY: the reject/skip/verify split (first joins must
@@ -1065,7 +1065,7 @@ export async function startWorker() {
 
   // The load balancer will handle routing to this server based on path
   const PORT = ServerEnv.workerPortByIndex(workerId);
-  server.listen(PORT, () => {
+  server.listen(PORT, ServerEnv.privateClub() ? "127.0.0.1" : undefined, () => {
     log.info(`running on http://localhost:${PORT}`);
     log.info(`Handling requests with path prefix /w${workerId}/`);
     // Signal to the master process that this worker is ready

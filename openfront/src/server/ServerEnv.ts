@@ -36,6 +36,9 @@ export class ServerEnv {
   static env(): GameEnv {
     return ServerEnv.gameEnv;
   }
+  static privateClub(): boolean {
+    return process.env.PRIVATE_CLUB_MODE === "1";
+  }
   static gameEnvName(): string {
     switch (ServerEnv.gameEnv) {
       case GameEnv.Dev:
@@ -110,6 +113,11 @@ export class ServerEnv {
     return process.env.CDN_BASE ?? "";
   }
   static jwtIssuer(): string {
+    if (ServerEnv.privateClub()) {
+      const origin = process.env.OPENFRONT_PUBLIC_ORIGIN;
+      if (!origin) throw new Error("OPENFRONT_PUBLIC_ORIGIN not set");
+      return `${new URL(origin).origin}/__club/api`;
+    }
     const audience = ServerEnv.jwtAudience();
     return audience === "localhost"
       ? "http://localhost:8787"
@@ -117,7 +125,9 @@ export class ServerEnv {
   }
   static async jwkPublicKey(): Promise<JWK> {
     if (ServerEnv.publicKey) return ServerEnv.publicKey;
-    const jwksUrl = ServerEnv.jwtIssuer() + "/.well-known/jwks.json";
+    const jwksUrl = ServerEnv.privateClub()
+      ? `http://127.0.0.1:${process.env.PORT || "8080"}/__club/api/.well-known/jwks.json`
+      : ServerEnv.jwtIssuer() + "/.well-known/jwks.json";
     console.log(`Fetching JWKS from ${jwksUrl}`);
     // A redirect would forward x-api-key to the new origin; the JWKS
     // endpoint never redirects, so refuse to follow one.
@@ -222,6 +232,7 @@ export class ServerEnv {
   // SUBDOMAIN and GAME_DOMAIN alone. The derivation below is the standalone
   // shape and stays for env files written by hand.
   static publicHost(): string | undefined {
+    if (ServerEnv.privateClub()) return undefined;
     const explicit = process.env.GAME_HOST;
     if (explicit && explicit.length > 0) return explicit;
     const subdomain = ServerEnv.subdomain();

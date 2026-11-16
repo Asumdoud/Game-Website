@@ -29,7 +29,7 @@
 | Reference | Current implementation | Remaining / evidence limits |
 | --- | --- | --- |
 | Cards Against Humanity | Original rules engine: ten-card hands, ordered Pick 2/3/Draw 2, private plays, rotating Czar/Awesome Points, optional target/wagers/Packing Heat/Meritocracy. All 52 live Xyzzy packs, 42 preserved archived packs, and official classic/600-card Family printables; searchable View cards; original club packs optional. Rando bots and solo workshop. | Full latest retail/custom Cardcast catalog, every house variant and cooperative extension remain open; first Czar is host. No claim of official affiliation. |
-| OpenFront | Friend’s full upstream fork preserved from main PR #2 in openfront/, separate dependencies/server; explicit configurable shelf launch. Original20-tile Frontier also preserved. | Fork build/gameplay/private hosting/shared theme/media/rooms and required modes still unverified or unintegrated. Official fallback link does not count as a local implementation. Node24/npm12 required; see README. |
+| OpenFront | Friend’s full upstream fork preserved from main PR #2 in openfront/, separate dependencies/server; experimental private club gateway and configurable shelf launch. Original20-tile Frontier also preserved. | Local real-server tests cover two-player lobby, match start, reconnect and logout; browser gameplay, hosted/container operation, upstream account/API features, shared theme/media and remaining modes are unverified or unimplemented. Official fallback does not count as the fork. Node24/npm12 required; see README. |
 | A Dark Room | Full upstream source integrated locally; shared theme; fire, unlocked forest, save/reload verified in Safari | Full long-run exploration/combat/endgame and mobile playthrough not verified |
 | 2018 Google console adventure | Reference identity confirmed | Not implemented; blue G finds other letters |
 | Gartic Phone | Picture Telephone normal chains, timers, missing-entry blanks, full reveal,3-client browser completion verified | Additional game modes, animation/presentation, higher reference player caps not implemented |
@@ -77,7 +77,7 @@ Every game needs single-player **and** multiplayer. Social games need computer p
 | --- | --- | --- | --- |
 | Songless | Five-song solo implemented; practice via unlimited runs | Continuous live implemented/tested | Shared team implemented/tested |
 | Cards Against Humanity | Rando random bots plus solo prompt/hand/preview/favorites workshop implemented and tested | Original classic rules and live/archived published decks implemented/tested; optional goal and selected house rules | Pending extension; keep separate from original rules |
-| Frontier / OpenFront | Frontier bots/practice pending; separate OpenFront source imported, modes unverified | Frontier tested; separate OpenFront gameplay/integration pending | Pending |
+| Frontier / OpenFront | Frontier bots/practice pending; separate OpenFront private gateway experimental, modes unverified | Frontier tested; OpenFront real-server match start and reconnect tested locally; browser gameplay and hosted integration pending | Pending |
 | Sketch & Guess / skribbl | Computer artist/guessers and practice pending | Normal mode implemented | Pending |
 | Picture Telephone / Gartic | Computer partners and practice pending | Competitive variants pending | Normal collaborative chains implemented; further variants pending |
 | A Dark Room | Full licensed source; long-run validation pending | Pending | Pending |

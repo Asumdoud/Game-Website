@@ -18,6 +18,7 @@ const sourcePaths = [
   "Dockerfile",
   "nginx.conf",
   "supervisord.conf",
+  "supervisord-private.conf",
   "generate-nginx-upstream.sh",
   "LICENSE",
   "LICENSE-ASSETS",
