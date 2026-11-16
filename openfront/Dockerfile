@@ -22,6 +22,8 @@ COPY tsconfig.json tsconfig.base.json ./
 COPY vite.config.ts ./
 COPY index.html ./
 COPY client-api.json ./
+COPY .dockerignore Dockerfile nginx.conf supervisord.conf generate-nginx-upstream.sh ./
+COPY LICENSE LICENSE-ASSETS LICENSING.md CREDITS.md CONTRIBUTING.md OPENFRONT-README.md ./
 COPY resources ./resources
 COPY src ./src
 COPY packages ./packages

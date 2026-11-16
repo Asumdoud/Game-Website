@@ -100,6 +100,8 @@ The fork preserves upstream commit `5bc2925873d94b12484cf7b6e8d2b4f8b4fe237b`, A
 3. **Deploy and check the service.** After Render finishes building and deploying, copy the service's public HTTPS URL. Keep a single instance with one worker for a simple setup: active games are held in memory and end when the service restarts.
 4. **Optionally link the hub to the deployed game.** In the hub's frontend build settings (not the OpenFront service), set `VITE_OPENFRONT_URL` to the Render URL, then rebuild and redeploy the hub.
 
+The OpenFront Render URL is a separate public service; the hub's friend-access login does not protect it. Arrange separate access controls before using it for a private game.
+
 For other production setups, `npm run build:openfront` builds the fork and `npm run start:openfront` starts its server. The OpenFront Dockerfile and environment example describe its hosting requirements. Keep `/openfront-source.tar.gz` available through the fork footer; the build generates this corresponding-source archive. Do not include the hub's private media or secrets in it.
 
 ## Cloudflare Pages frontend + portable Node backend
