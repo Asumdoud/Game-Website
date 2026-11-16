@@ -289,3 +289,121 @@ test('a browser wake request can start a backend that does not start from Pages 
   const recovered = await handler(context('/?room=abc'))
   assert.equal(recovered.headers.get('location'), '/login?next=%2F%3Froom%3Dabc')
 })
+
+test('Pages dispatches a guarded server wake only for an unavailable backend', async () => {
+  let calls = 0, backend = 502
+  const binding = {
+    idFromName: (name) => { assert.equal(name, 'club'); return name },
+    get: () => ({ fetch: async (_url, options) => {
+      assert.equal(options.method, 'POST')
+      calls++
+      return Response.json({ state: 'waiting' })
+    } }),
+  }
+  const handler = createPagesHandler(async () => new Response(null, { status: backend }))
+  const wake = (origin, method = 'POST') => {
+    const c = context('/__club/wake', { method, headers: origin ? { Origin: origin } : {} })
+    c.env.WAKE_COORDINATOR = binding
+    return handler(c)
+  }
+  assert.equal((await wake('https://other.example')).status, 403)
+  assert.equal((await wake(null)).status, 403)
+  assert.equal((await wake('https://club.pages.dev', 'GET')).status, 405)
+  assert.deepEqual(await (await wake('https://club.pages.dev')).json(), { state: 'waiting' })
+  assert.equal(calls, 1)
+  backend = 401
+  assert.deepEqual(await (await wake('https://club.pages.dev')).json(), { state: 'ready' })
+  assert.equal(calls, 1)
+  backend = 403
+  assert.equal((await wake('https://club.pages.dev')).status, 502)
+  assert.equal(calls, 1)
+})
+
+test('Pages reports an unavailable or misconfigured wake coordinator without leaking details', async () => {
+  const handler = createPagesHandler(async () => new Response('offline', { status: 502 }))
+  const c = context('/__club/wake', { method: 'POST', headers: { Origin: 'https://club.pages.dev' } })
+  assert.equal((await handler(c)).status, 503)
+  c.env.WAKE_COORDINATOR = {
+    idFromName: () => 'club',
+    get: () => ({ fetch: async () => new Response('private failure details', { status: 503 }) }),
+  }
+  const response = await handler(c)
+  assert.equal(response.status, 503)
+  assert.deepEqual(await response.json(), { state: 'error' })
+})
+
+test('configured startup page dispatches through Pages and reports limits without a direct browser request', async () => {
+  const handler = createPagesHandler(async () => new Response('starting', { status: 502 }))
+  const c = context('/', { headers: { Accept: 'text/html' } })
+  c.env.WAKE_COORDINATOR = {}
+  const html = await (await handler(c)).text()
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1]
+  const elements = Object.fromEntries(['title', 'message', 'retry'].map((id) => [id, {
+    hidden: false, addEventListener() {},
+  }]))
+  const requests = []
+  runInNewContext(script, {
+    document: { getElementById: (id) => elements[id] },
+    location: { reload() {} },
+    Date,
+    AbortController,
+    fetch: async (url, options) => {
+      requests.push({ url, options })
+      if (url === '/__club/wake') return Response.json({ state: 'limited' }, { status: 429 })
+      return Response.json({ state: 'waiting' }, { status: 503 })
+    },
+    setTimeout: () => 1,
+    clearTimeout: () => {},
+  })
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.equal(requests[0].url, '/__club/wake')
+  assert.equal(requests[0].options.method, 'POST')
+  assert.equal(requests.some(({ url }) => url === 'https://node.example/health'), false)
+  assert.match(elements.message.textContent, /wake limit/)
+})
+
+test('configured startup recovers through the coordinator without browser access to Render', async () => {
+  let awake = false, reloads = 0, dispatches = 0
+  const handler = createPagesHandler(async () =>
+    awake ? new Response(null, { status: 401 }) : new Response('offline', { status: 502 }),
+  )
+  const binding = {
+    idFromName: () => 'club',
+    get: () => ({ fetch: async () => {
+      dispatches++
+      awake = true
+      return Response.json({ state: 'waiting' })
+    } }),
+  }
+  const makeContext = (path, options) => {
+    const c = context(path, options)
+    c.env.WAKE_COORDINATOR = binding
+    return c
+  }
+  const html = await (await handler(makeContext('/?room=abc', { headers: { Accept: 'text/html' } }))).text()
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1]
+  const elements = Object.fromEntries(['title', 'message', 'retry'].map((id) => [id, {
+    hidden: false, addEventListener() {},
+  }]))
+  const timers = []
+  runInNewContext(script, {
+    document: { getElementById: (id) => elements[id] },
+    location: { reload: () => { reloads++ } },
+    Date,
+    AbortController,
+    fetch: (url, options) => handler(makeContext(url, {
+      method: options.method || 'GET',
+      headers: options.method === 'POST' ? { Origin: 'https://club.pages.dev' } : {},
+    })),
+    setTimeout: (callback, delay) => { const timer = { callback, delay }; timers.push(timer); return timer },
+    clearTimeout: (timer) => { if (timer) timer.cancelled = true },
+  })
+  await new Promise((resolve) => setImmediate(resolve))
+  const poll = timers.find((timer) => !timer.cancelled && timer.delay === 5000)
+  if (poll) poll.callback()
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.equal(dispatches, 1)
+  assert.equal(reloads, 1)
+  const recovered = await handler(makeContext('/?room=abc'))
+  assert.equal(recovered.headers.get('location'), '/login?next=%2F%3Froom%3Dabc')
+})
