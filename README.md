@@ -68,6 +68,29 @@ Without `VITE_OPENFRONT_URL`, the separate OpenFront shelf link explicitly opens
 
 For a later production setup, `npm run build:openfront` builds the fork and `npm run start:openfront` starts its server; its Dockerfile and environment example describe its separate hosting requirements. Keep `/openfront-source.tar.gz` available through the fork footer: its build generates this corresponding-source archive. Do not include the hub's private media or secrets in that archive. Nothing is deployed by this merge.
 
+### Deploy this fork on Render
+
+Render can build OpenFront's Docker image directly from this repository. Create a **Web Service** using Docker, set the repository root directory to `openfront`, and use `Dockerfile` as the Dockerfile path. The image's Nginx proxy listens on port80 (the master and game workers listen internally on3000 and3001+), so set the Render service's `PORT` environment variable to `80`; its default port10000 will not reach this image.
+
+The game service is **not a standalone OpenFront network**. This repository contains the game client and game servers, but not the OpenFront API. The servers fetch JWT signing keys, verify joins and register for public discovery through `https://api.<DOMAIN>`. You need an OpenFront API that supports your site and provides its API key; deploying only this Render service will not provide those API functions or make the server discoverable. For a fully independent deployment, operate/configure the matching API as well.
+
+Set these Render environment variables using values issued/configured by that API:
+
+```text
+PORT=80
+GAME_ENV=prod
+DOMAIN=<domain configured with your OpenFront API>
+API_KEY=<API-issued server key>
+TURNSTILE_SITE_KEY=<site key configured for your site>
+NUM_WORKERS=1
+INSTANCE_LETTER=<unique lowercase letter assigned by the API>
+GAME_HOST=<public hostname of this Render service>
+```
+
+`DOMAIN` is the audience and API hostname base: for example, `openfront.io` makes the game server use `https://api.openfront.io`. Do not choose an arbitrary domain unless the API is configured to issue/accept tokens for it. `GAME_HOST` should be the public Render hostname (or the API-registered game hostname); the API must accept the host and instance letter for check-ins. If the page uses a different custom hostname, set `SITE_HOST` to that API-registered page hostname too. Keep this as one Render instance with one worker for a simple deployment; running games are in memory and end when the service restarts.
+
+To link the hub to the hosted fork, set `VITE_OPENFRONT_URL` to the Render service's public HTTPS URL in the hub's frontend build environment, then rebuild/redeploy the hub. This variable belongs to the hub build, not the OpenFront Render service.
+
 ## Cloudflare Pages frontend + portable Node backend
 
 Cloudflare Pages hosts the frontend and a Render web service currently hosts the Node backend. Keep one Node instance with WebSocket upgrades; room state is in memory. Login sessions are stored in a file and require persistent storage to survive backend restarts or spin-downs.
