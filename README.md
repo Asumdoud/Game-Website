@@ -49,47 +49,58 @@ If this Mac's default npm cache is not writable, use `npm ci --include=dev --cac
 
 ## OpenFront fork (separate application)
 
-The merge from `main` preserves the OpenFront fork in `openfront/`, contributed in PR #2, alongside the original Frontier. It retains upstream commit `5bc2925873d94b12484cf7b6e8d2b4f8b4fe237b`, AGPL-3.0 code, CC BY-SA 4.0 open assets, visible copyright/source notices, and World 4000, Europe and North America maps. Restricted `proprietary/` assets are excluded. See [OpenFront licensing](openfront/LICENSING.md) and [upstream setup](openfront/OPENFRONT-README.md).
+The repository includes a separate OpenFront application in `openfront/`, alongside the original Frontier game. It has its own dependencies, server, rooms, and UI. The default hub build does not build or serve it, and nothing is deployed automatically.
 
-OpenFront uses its own dependencies, server, rooms and UI. Its declared engine range is **Node >=24.15.0 <25 and npm >=12.1.0 <13**; the hub's Node26/npm11 installation does not satisfy that separate package. With a matching runtime, install/start from the repository root:
+The fork preserves upstream commit `5bc2925873d94b12484cf7b6e8d2b4f8b4fe237b`, AGPL-3.0 code, CC BY-SA 4.0 open assets, required copyright/source notices, and the World 4000, Europe, and North America maps. Restricted `proprietary/` assets are excluded. See [OpenFront licensing](openfront/LICENSING.md) and [upstream setup](openfront/OPENFRONT-README.md).
 
-```sh
-npm --prefix openfront run inst
-npm run dev:openfront
-```
+### Run OpenFront locally
 
-OpenFront's dev client runs at `http://localhost:9000`. Point the hub at that fork when starting or building the hub:
+1. **Use a compatible Node.js and npm version.** OpenFront requires Node **>=24.15.0 and <25** and npm **>=12.1.0 and <13**. The versions used by the game hub (Node 26 and npm 11) are not compatible with this separate app. Check your versions with `node --version` and `npm --version`.
+2. **Install OpenFront's dependencies.** From the repository root, run:
 
-```sh
-VITE_OPENFRONT_URL=http://localhost:9000 npm run dev:client
-```
+   ```sh
+   npm --prefix openfront run inst
+   ```
 
-Without `VITE_OPENFRONT_URL`, the separate OpenFront shelf link explicitly opens the official site, preserving the previous `main` behavior. That link is **not** counted as a completed local implementation. The vendored fork still needs its own runtime/gameplay validation, private hosting configuration, and shared theme/media/room integration. The default hub build does not build or serve OpenFront.
+   This installs the versions recorded for OpenFront. Use this command rather than `npm install` in the `openfront` directory.
+3. **Start the game.** Still from the repository root, run:
 
-For a later production setup, `npm run build:openfront` builds the fork and `npm run start:openfront` starts its server; its Dockerfile and environment example describe its separate hosting requirements. Keep `/openfront-source.tar.gz` available through the fork footer: its build generates this corresponding-source archive. Do not include the hub's private media or secrets in that archive. Nothing is deployed by this merge.
+   ```sh
+   npm run dev:openfront
+   ```
+
+   When the client is ready, open <http://localhost:9000>. Leave this terminal running while you play; press `Ctrl+C` to stop it.
+4. **Optionally connect the hub to your local game.** If the hub is already running, restart its client with this setting so its OpenFront link opens your local fork:
+
+   ```sh
+   VITE_OPENFRONT_URL=http://localhost:9000 npm run dev:client
+   ```
+
+   Set this on the hub's frontend build as well when building it. Without `VITE_OPENFRONT_URL`, the hub's OpenFront link opens the official site; it does not point to this local copy.
 
 ### Deploy this fork on Render
 
-Render can build OpenFront's Docker image directly from this repository. Create a **Web Service** using Docker, set the repository root directory to `openfront`, and use `Dockerfile` as the Dockerfile path. The image's Nginx proxy listens on port80 (the master and game workers listen internally on3000 and3001+), so set the Render service's `PORT` environment variable to `80`; its default port10000 will not reach this image.
+> **Before you start:** This game service needs a compatible OpenFront API. The API issues/validates tokens and registers game servers for public discovery. This repository does not include that API, so deploying only the game service will not create a standalone, discoverable OpenFront network. Arrange an API that supports your site and obtain its configuration values first.
 
-The game service is **not a standalone OpenFront network**. This repository contains the game client and game servers, but not the OpenFront API. The servers fetch JWT signing keys, verify joins and register for public discovery through `https://api.<DOMAIN>`. You need an OpenFront API that supports your site and provides its API key; deploying only this Render service will not provide those API functions or make the server discoverable. For a fully independent deployment, operate/configure the matching API as well.
+1. **Create a Render Web Service.** Choose this repository as the source, select **Docker** as the runtime, set **Root Directory** to `openfront`, and set **Dockerfile Path** to `Dockerfile`.
+2. **Add the environment variables below** in the service's Render settings. Use values supplied or registered with your OpenFront API. Render's default port is not correct for this image: its Nginx proxy listens on port `80` and forwards traffic to the internal game processes.
 
-Set these Render environment variables using values issued/configured by that API:
+   | Variable | Value and purpose |
+   | --- | --- |
+   | `PORT` | `80` — port used by the image's Nginx proxy. |
+   | `GAME_ENV` | `prod` — run the game server in production mode. |
+   | `DOMAIN` | The domain configured with your API. For example, `openfront.io` makes the server use `https://api.openfront.io`; do not choose a domain the API has not configured. |
+   | `API_KEY` | The server key issued by the API. |
+   | `TURNSTILE_SITE_KEY` | The Turnstile site key configured for your site. |
+   | `NUM_WORKERS` | `1` — recommended for a simple deployment. |
+   | `INSTANCE_LETTER` | The unique lowercase letter assigned to this server by the API. |
+   | `GAME_HOST` | This Render service's public hostname, or the game hostname registered with the API. The API must accept this host and instance letter. |
 
-```text
-PORT=80
-GAME_ENV=prod
-DOMAIN=<domain configured with your OpenFront API>
-API_KEY=<API-issued server key>
-TURNSTILE_SITE_KEY=<site key configured for your site>
-NUM_WORKERS=1
-INSTANCE_LETTER=<unique lowercase letter assigned by the API>
-GAME_HOST=<public hostname of this Render service>
-```
+   If players will visit a custom page hostname different from the game hostname, also set `SITE_HOST` to the page hostname registered with the API.
+3. **Deploy and check the service.** After Render finishes building and deploying, copy the service's public HTTPS URL. Keep a single instance with one worker for a simple setup: active games are held in memory and end when the service restarts.
+4. **Optionally link the hub to the deployed game.** In the hub's frontend build settings (not the OpenFront service), set `VITE_OPENFRONT_URL` to the Render URL, then rebuild and redeploy the hub.
 
-`DOMAIN` is the audience and API hostname base: for example, `openfront.io` makes the game server use `https://api.openfront.io`. Do not choose an arbitrary domain unless the API is configured to issue/accept tokens for it. `GAME_HOST` should be the public Render hostname (or the API-registered game hostname); the API must accept the host and instance letter for check-ins. If the page uses a different custom hostname, set `SITE_HOST` to that API-registered page hostname too. Keep this as one Render instance with one worker for a simple deployment; running games are in memory and end when the service restarts.
-
-To link the hub to the hosted fork, set `VITE_OPENFRONT_URL` to the Render service's public HTTPS URL in the hub's frontend build environment, then rebuild/redeploy the hub. This variable belongs to the hub build, not the OpenFront Render service.
+For other production setups, `npm run build:openfront` builds the fork and `npm run start:openfront` starts its server. The OpenFront Dockerfile and environment example describe its hosting requirements. Keep `/openfront-source.tar.gz` available through the fork footer; the build generates this corresponding-source archive. Do not include the hub's private media or secrets in it.
 
 ## Cloudflare Pages frontend + portable Node backend
 
