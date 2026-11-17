@@ -78,27 +78,31 @@ The fork preserves upstream commit `5bc2925873d94b12484cf7b6e8d2b4f8b4fe237b`, A
 
    Set this on the hub's frontend build as well when building it. Without `VITE_OPENFRONT_URL`, the hub's OpenFront link opens the official site; it does not point to this local copy.
 
-### Deploy this fork on Render
+### Private club OpenFront (experimental)
 
-> **Before you start:** This game service needs a compatible OpenFront API. The API issues/validates tokens and registers game servers for public discovery. This repository does not include that API, so deploying only the game service will not create a standalone, discoverable OpenFront network. Arrange an API that supports your site and obtain its configuration values first.
+The private mode replaces the **authentication needed for a small, single-server game**, not the complete OpenFront API. It uses the existing club password; no third-party API key is needed. The gateway protects HTTP and WebSockets and checks the hub session. Account profiles, purchases, progression, ranked matchmaking and other upstream API features are not implemented and may still appear in the upstream UI. Games and bridge sessions are in memory and end on restart. A guest who disconnects in a lobby can rejoin while the host remains; the upstream host leaving closes that lobby.
 
-1. **Create a Render Web Service.** Choose this repository as the source, select **Docker** as the runtime, set **Root Directory** to `openfront`, and set **Dockerfile Path** to `Dockerfile`.
-2. **Add the environment variables below** in the service's Render settings. Use values supplied or registered with your OpenFront API. Render's default port is not correct for this image: its Nginx proxy listens on port `80` and forwards traffic to the internal game processes.
+**Not yet deployed or verified in a browser or container.** The following is the intended setup, not a claim that the hosted service is ready:
 
-   | Variable | Value and purpose |
+1. Make these changes available to the service's selected deployment branch only when deployment is authorized. The existing OpenFront Render service uses this repository with Docker, root directory `openfront` and Dockerfile `Dockerfile`.
+2. Generate a new secret locally with `openssl rand -hex 32`. Keep it private; do not commit it or share it in chat. Enter the **same** value as `OPENFRONT_BRIDGE_SECRET` in the Render environment settings of both the hub backend and OpenFront service.
+3. In the **hub backend** Render settings, retain the existing `CLUB_PASSWORD`, set `OPENFRONT_PUBLIC_ORIGIN` to the OpenFront service's HTTPS origin (for example `https://openfront-jijw.onrender.com`), and ensure `CLIENT_ORIGIN` includes the exact Pages HTTPS origin used by players. Changing the bridge secret invalidates existing handoffs and changes player identities; restart both services together.
+4. In the **OpenFront** Render settings, set:
+
+   | Variable | Value |
    | --- | --- |
-   | `PORT` | `80` — port used by the image's Nginx proxy. |
-   | `GAME_ENV` | `prod` — run the game server in production mode. |
-   | `DOMAIN` | The domain configured with your API. For example, `openfront.io` makes the server use `https://api.openfront.io`; do not choose a domain the API has not configured. |
-   | `API_KEY` | The server key issued by the API. |
-   | `TURNSTILE_SITE_KEY` | The Turnstile site key configured for your site. |
-   | `NUM_WORKERS` | `1` — recommended for a simple deployment. |
-   | `INSTANCE_LETTER` | The unique lowercase letter assigned to this server by the API. |
-   | `GAME_HOST` | This Render service's public hostname, or the game hostname registered with the API. The API must accept this host and instance letter. |
+   | `PRIVATE_CLUB_MODE` | `1` |
+   | `OPENFRONT_BRIDGE_SECRET` | The same secret configured on the hub backend |
+   | `OPENFRONT_PUBLIC_ORIGIN` | The exact HTTPS origin of this OpenFront service |
+   | `CLUB_BACKEND_ORIGIN` | The hub backend HTTPS origin, e.g. `https://game-website-lwa5.onrender.com` |
+   | `CLUB_SITE_ORIGIN` | The actual Pages HTTPS origin used for club sign-in |
+   | `PORT` | `8080` (replace any old `80` setting for this mode) |
 
-   If players will visit a custom page hostname different from the game hostname, also set `SITE_HOST` to the page hostname registered with the API.
-3. **Deploy and check the service.** After Render finishes building and deploying, copy the service's public HTTPS URL. Keep a single instance with one worker for a simple setup: active games are held in memory and end when the service restarts.
-4. **Optionally link the hub to the deployed game.** In the hub's frontend build settings (not the OpenFront service), set `VITE_OPENFRONT_URL` to the Render URL, then rebuild and redeploy the hub.
+   Origins are scheme and host only, without paths or credentials. The private image supplies its own game environment, one worker and local-only internal listeners; do not apply the upstream `PORT=80`/Nginx configuration to this mode. Keep a single instance. Never set `GAME_ENV=dev` as a substitute for access control.
+5. In **Cloudflare Pages**, set the frontend build variable `VITE_OPENFRONT_URL` to `/openfront/launch` and rebuild the frontend when authorized. Keep `BACKEND_ORIGIN` pointing to the hub backend. Do not link directly to the Render game URL: the launch route performs the login handoff.
+6. After an authorized rollout, check the Render build and logs, then sign in through Pages and test creating and joining a game from two devices, an invitation, reconnect, and logout. Verify an unauthenticated browser cannot access the game and that access fails closed if the hub is unavailable. A failed or sleeping hub prevents game requests and disconnects existing sockets on the next authorization check.
+
+The original upstream deployment mode remains available separately and still requires its compatible API and registered credentials; see [upstream setup](openfront/OPENFRONT-README.md).
 
 For other production setups, `npm run build:openfront` builds the fork and `npm run start:openfront` starts its server. The OpenFront Dockerfile and environment example describe its hosting requirements. Keep `/openfront-source.tar.gz` available through the fork footer; the build generates this corresponding-source archive. Do not include the hub's private media or secrets in it.
 

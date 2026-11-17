@@ -297,7 +297,7 @@ export async function startMaster() {
     );
   });
   const PORT = 3000;
-  server.listen(PORT, () => {
+  server.listen(PORT, ServerEnv.privateClub() ? "127.0.0.1" : undefined, () => {
     log.info(`Master HTTP server listening on port ${PORT}`);
   });
 

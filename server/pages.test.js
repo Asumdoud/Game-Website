@@ -68,6 +68,11 @@ test('Pages forwards login cookies, range audio and Socket.IO upgrade to the con
   )
   assert.equal(requests[2].headers.get('upgrade'), 'websocket')
   assert.match(requests[2].url, /transport=websocket/)
+  await handler(context('/openfront/launch?next=%2Fw0%2Fgame%2Fabc', {
+    headers: { Cookie: 'club_session=test', Accept: 'text/html' },
+  }))
+  assert.equal(requests[3].url, 'https://node.example/openfront/launch?next=%2Fw0%2Fgame%2Fabc')
+  assert.equal(requests[3].headers.get('cookie'), 'club_session=test')
 })
 
 test('Pages displays a bounded startup screen for failed document and login requests without exposing assets', async () => {

@@ -125,6 +125,7 @@ export function createPagesHandler(fetcher = fetch) {
       request.method === 'GET' && (request.headers.get('Accept') || '').includes('text/html')
     const proxy =
       ['/login', '/logout', '/health'].includes(incoming.pathname) ||
+      incoming.pathname === '/openfront/launch' ||
       incoming.pathname.startsWith('/api/') ||
       incoming.pathname.startsWith('/socket.io/')
     try {

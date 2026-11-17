@@ -5,6 +5,8 @@ import { startTraffic, trafficAction, trafficView, trafficLeave } from './games/
 import { startAir, airAction, airView, airLeave } from './games/air.js'
 import { startCoin, coinAction, coinView, coinLeave, coinTick } from './games/coin.js'
 import { createAccessGate } from './access.js'
+import { createOpenFrontAccess } from './openfront-access.js'
+import { registerOpenFrontLaunch } from './openfront-launch.js'
 import { registerLibrary } from './library.js'
 import { fileURLToPath } from 'node:url'
 import { registerMediaRoutes } from './media.js'
@@ -45,14 +47,16 @@ import {
 
 const app = express()
 const access = createAccessGate()
-app.use(access.middleware)
-const http = createServer(app)
 const allowedOrigins = (
   process.env.CLIENT_ORIGIN || 'http://localhost:5173,http://localhost:3001'
 )
   .split(',')
   .map((origin) => origin.trim())
   .filter(Boolean)
+app.use(createOpenFrontAccess({ access, origins: allowedOrigins, secret: process.env.OPENFRONT_BRIDGE_SECRET }))
+app.use(access.middleware)
+registerOpenFrontLaunch(app, { gameOrigin: process.env.OPENFRONT_PUBLIC_ORIGIN })
+const http = createServer(app)
 const io = new Server(http, {
   cors: { origin: allowedOrigins, methods: ['GET', 'POST'] },
   allowRequest: (req, callback) =>

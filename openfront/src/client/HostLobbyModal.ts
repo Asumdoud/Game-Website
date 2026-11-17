@@ -969,6 +969,7 @@ export class HostLobbyModal extends BaseModal {
       // listing flow is testable locally.
       this.canListPublicly =
         ClientEnv.env() === GameEnv.Dev ||
+        ClientEnv.privateClub() ||
         (userMe !== false && userMe.player.canCreatePublicLobbies);
       this.hardBalance =
         userMe === false ? 0 : (userMe.player.currency?.hard ?? 0);

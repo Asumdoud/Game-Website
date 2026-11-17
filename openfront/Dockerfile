@@ -22,6 +22,8 @@ COPY tsconfig.json tsconfig.base.json ./
 COPY vite.config.ts ./
 COPY index.html ./
 COPY client-api.json ./
+COPY .dockerignore Dockerfile nginx.conf supervisord.conf supervisord-private.conf generate-nginx-upstream.sh ./
+COPY LICENSE LICENSE-ASSETS LICENSING.md CREDITS.md CONTRIBUTING.md OPENFRONT-README.md ./
 COPY resources ./resources
 COPY src ./src
 COPY packages ./packages
@@ -69,6 +71,7 @@ RUN sed -i 's/worker_connections [0-9]*/worker_connections 8192/' /etc/nginx/ngi
 # Setup supervisor configuration
 RUN mkdir -p /var/log/supervisor
 COPY supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+COPY supervisord-private.conf /etc/supervisor/supervisord-private.conf
 
 # Copy Nginx configuration
 COPY nginx.conf /etc/nginx/conf.d/default.conf
@@ -95,6 +98,7 @@ COPY src ./src
 # node_modules/@openfront/* are symlinks into packages/; without this copy
 # they dangle and the server dies at boot.
 COPY packages ./packages
+COPY scripts/club-gateway.mjs ./scripts/club-gateway.mjs
 
 
 ARG GIT_COMMIT=unknown
@@ -104,6 +108,12 @@ ENV GIT_COMMIT="$GIT_COMMIT"
 
 RUN <<'EOF' tee /usr/local/bin/start.sh
 #!/bin/sh
+set -eu
+if [ "${PRIVATE_CLUB_MODE:-}" = 1 ]; then
+    export GAME_ENV=prod DOMAIN=private-club NUM_WORKERS=1 INSTANCE_LETTER=a TURNSTILE_SITE_KEY=private-club
+    unset GAME_HOST SITE_HOST SUBDOMAIN GAME_DOMAIN
+    exec /usr/bin/supervisord -c /etc/supervisor/supervisord-private.conf
+fi
 # Generate the create-game nginx upstream from NUM_WORKERS before nginx starts.
 /usr/local/bin/generate-nginx-upstream.sh
 

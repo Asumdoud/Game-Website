@@ -5,6 +5,7 @@ import { ClientEnv } from "./ClientEnv";
 // import cycle; Api.ts re-exports both for its existing importers.
 
 export function getApiBase() {
+  if (ClientEnv.privateClub()) return `${window.location.origin}/__club/api`;
   const domainname = getAudience();
 
   if (domainname === "localhost") {

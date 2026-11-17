@@ -16,6 +16,7 @@ declare global {
       assetManifest?: AssetManifest;
       cdnBase?: string;
       gameEnv?: string;
+      privateClub?: boolean;
       // The fleet map + which entry served this page (docs/MultiServer.md).
       // Absent on a static page.
       cluster?: ClusterConfig;
