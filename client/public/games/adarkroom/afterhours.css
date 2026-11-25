@@ -1,6 +1,6 @@
 /* Afterhours integration theme. Original A Dark Room sources remain under MPL-2.0. */
-:root{--club-bg:#201d29;--club-text:#f5f2fb;--club-muted:#b2aabd;--club-border:#61556e;--club-raised:#30283b;--club-accent:#b89aff}
-:root[data-theme=light]{--club-bg:#fffdf8;--club-text:#282134;--club-muted:#60586d;--club-border:#b6a8c4;--club-raised:#eee7f6;--club-accent:#6946aa}
+:root{--club-bg:#10181c;--club-text:#f3f2e9;--club-muted:#b1bfbe;--club-border:#5b6f75;--club-raised:#243137;--club-accent:#e2ae70;--club-panel:#182328;--club-input:#101b20;--club-accent-ink:#25231e}
+:root[data-theme=light]{--club-bg:#eff2ee;--club-text:#1f2a2d;--club-muted:#57676a;--club-border:#7f918a;--club-raised:#e3eae7;--club-accent:#9f5a32;--club-panel:#fbfcf7;--club-input:#fffefa;--club-accent-ink:#fffaf4}
 html,body,#wrapper,#main,#header,#outerSlider,.location{background:var(--club-bg)!important;color:var(--club-text)!important;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif!important}
 #notifications,#notifications .notification,.menu,.menu>*,.location,.headerButton{color:var(--club-text)!important}
 .button{color:var(--club-text)!important;background:var(--club-raised)!important;border-color:var(--club-border)!important;border-radius:7px!important;box-shadow:none!important}
