@@ -123,6 +123,162 @@ test('startup checks distinguish an available access gate from startup and inval
   }
 })
 
+test('Render rate limiting is reported to both startup and wake without dispatching', async () => {
+  let dispatches = 0
+  const handler = createPagesHandler(async () => new Response('Too Many Requests', {
+    status: 429, headers: { 'Retry-After': '45', 'x-render-routing': 'hibernate-rate-limited' },
+  }))
+  const binding = {
+    idFromName: () => 'club',
+    get: () => ({ fetch: () => { dispatches++; throw Error('unexpected dispatch') } }),
+  }
+  for (const [path, options] of [
+    ['/__club/startup-status', {}],
+    ['/__club/wake', { method: 'POST', headers: { Origin: 'https://club.pages.dev' } }],
+  ]) {
+    const c = context(path, options)
+    c.env.WAKE_COORDINATOR = binding
+    const response = await handler(c)
+    assert.equal(response.status, 429)
+    assert.equal(response.headers.get('retry-after'), '45')
+    assert.deepEqual(await response.json(), { state: 'rate-limited' })
+  }
+  assert.equal(dispatches, 0)
+})
+
+test('startup backs off on Render rate limiting and resumes wake after the limit clears', async () => {
+  let now = 0, rateLimited = true, awake = false, dispatches = 0, reloads = 0
+  const handler = createPagesHandler(async () => rateLimited
+    ? new Response('Too Many Requests', { status: 429, headers: { 'Retry-After': '45' } })
+    : new Response(null, { status: awake ? 401 : 502 }))
+  const binding = {
+    idFromName: () => 'club',
+    get: () => ({ fetch: async () => {
+      dispatches++
+      awake = true
+      return Response.json({ state: 'waiting' })
+    } }),
+  }
+  const makeContext = (path, options = {}) => {
+    const c = context(path, options)
+    c.env.WAKE_COORDINATOR = binding
+    return c
+  }
+  const html = await (await handler(makeContext('/', { headers: { Accept: 'text/html' } }))).text()
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1]
+  const elements = Object.fromEntries(['title', 'message', 'retry'].map((id) => [id, {
+    hidden: false, addEventListener() {},
+  }]))
+  const timers = [], requests = []
+  runInNewContext(script, {
+    document: { getElementById: (id) => elements[id] },
+    location: { reload: () => { reloads++ } },
+    Date: { now: () => now, parse: Date.parse },
+    AbortController,
+    fetch: (url, options) => {
+      requests.push(url)
+      return handler(makeContext(url, {
+        method: options.method || 'GET',
+        headers: options.method === 'POST' ? { Origin: 'https://club.pages.dev' } : {},
+      }))
+    },
+    setTimeout: (callback, delay) => { const timer = { callback, delay }; timers.push(timer); return timer },
+    clearTimeout: (timer) => { if (timer) timer.cancelled = true },
+  })
+  const flush = () => new Promise((resolve) => setImmediate(resolve))
+  const runTimer = (delay) => {
+    const timer = timers.find((item) => !item.cancelled && item.delay === delay)
+    assert.ok(timer)
+    timer.cancelled = true
+    timer.callback()
+  }
+  await flush()
+  assert.match(elements.message.textContent, /rate limiting/)
+  assert.equal(dispatches, 0)
+  assert.equal(requests.length, 2)
+  rateLimited = false
+  now = 45000
+  runTimer(45000)
+  await flush()
+  assert.equal(dispatches, 1)
+  runTimer(5000)
+  await flush()
+  assert.equal(reloads, 1)
+})
+
+test('a rate-limited wake waits even if an in-flight readiness check says waiting', async () => {
+  const handler = createPagesHandler(async () => new Response('starting', { status: 502 }))
+  const c = context('/', { headers: { Accept: 'text/html' } })
+  c.env.WAKE_COORDINATOR = {}
+  const html = await (await handler(c)).text()
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1]
+  const elements = Object.fromEntries(['title', 'message', 'retry'].map((id) => [id, {
+    hidden: false, addEventListener() {},
+  }]))
+  const timers = [], requests = []
+  let now = 0, finishCheck
+  runInNewContext(script, {
+    document: { getElementById: (id) => elements[id] },
+    location: { reload() {} },
+    Date: { now: () => now, parse: Date.parse },
+    AbortController,
+    fetch: (url) => {
+      requests.push(url)
+      if (url === '/__club/wake') return Promise.resolve(Response.json({ state: 'rate-limited' }, { status: 429 }))
+      return new Promise((resolve) => { finishCheck = resolve })
+    },
+    setTimeout: (callback, delay) => { const timer = { callback, delay }; timers.push(timer); return timer },
+    clearTimeout: (timer) => { if (timer) timer.cancelled = true },
+  })
+  const flush = () => new Promise((resolve) => setImmediate(resolve))
+  await flush()
+  finishCheck(Response.json({ state: 'waiting' }, { status: 503 }))
+  await flush()
+  assert.match(elements.message.textContent, /rate limiting/)
+  assert.deepEqual(requests, ['/__club/wake', '/__club/startup-status'])
+  const timer = timers.find((item) => !item.cancelled && item.delay === 60000)
+  assert.ok(timer)
+  now = 60000
+  timer.callback()
+  assert.equal(requests.length, 3)
+})
+
+test('manual retry does not override a Retry-After longer than the startup deadline', async () => {
+  const handler = createPagesHandler(async () => new Response('starting', { status: 502 }))
+  const c = context('/', { headers: { Accept: 'text/html' } })
+  c.env.WAKE_COORDINATOR = {}
+  const html = await (await handler(c)).text()
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1]
+  const elements = Object.fromEntries(['title', 'message', 'retry'].map((id) => [id, {
+    hidden: false, addEventListener(_type, callback) { this.click = callback },
+  }]))
+  const timers = [], requests = []
+  let now = 0
+  runInNewContext(script, {
+    document: { getElementById: (id) => elements[id] },
+    location: { reload() {} },
+    Date: { now: () => now, parse: Date.parse },
+    AbortController,
+    fetch: (url) => {
+      requests.push(url)
+      return Promise.resolve(Response.json({ state: 'rate-limited' }, {
+        status: 429, headers: { 'Retry-After': '180' },
+      }))
+    },
+    setTimeout: (callback, delay) => { const timer = { callback, delay }; timers.push(timer); return timer },
+    clearTimeout: (timer) => { if (timer) timer.cancelled = true },
+  })
+  await new Promise((resolve) => setImmediate(resolve))
+  const timeout = timers.find((timer) => !timer.cancelled && timer.delay === 120000)
+  assert.ok(timeout)
+  now = 120000
+  timeout.callback()
+  assert.equal(elements.retry.hidden, false)
+  elements.retry.click()
+  assert.equal(requests.length, 2)
+  assert.ok(timers.some((timer) => !timer.cancelled && timer.delay === 60000))
+})
+
 test('startup screen reloads the original page when ready and offers retry after errors or timeout', async () => {
   const handler = createPagesHandler(async () => new Response('starting', { status: 502 }))
   const response = await handler(context('/?room=abc', { headers: { Accept: 'text/html' } }))
@@ -146,7 +302,7 @@ test('startup screen reloads the original page when ready and offers retry after
       return Response.json({ state }, { status: state === 'ready' ? 200 : 503 })
     },
     setTimeout: (callback, delay) => { const timer = { callback, delay }; timers.push(timer); return timer },
-    clearTimeout: (timer) => { timer.cancelled = true },
+    clearTimeout: (timer) => { if (timer) timer.cancelled = true },
   })
   const flush = () => new Promise((resolve) => setImmediate(resolve))
   const nextPoll = () => {
