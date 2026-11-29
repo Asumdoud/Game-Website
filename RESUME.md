@@ -1,5 +1,13 @@
 # Resume checkpoint — main integration
 
+## Render wake rate limit — 2026-11-29
+
+The owner reported the startup error. Render MCP shows the Game-Website service not suspended and its `main` deployment `f3e4413` live; no recent service failure or wake workflow run was found. The owner observed `/api/access` returning HTTP 429 with `x-render-routing: hibernate-rate-limited`, while Pages returned 502 from `/__club/wake`. The earlier Pages code treated this upstream response as an error before dispatching. The reason or duration of Render's rate limit has not been established.
+
+The local Pages change reports 429 separately, pauses wake and readiness checks for `Retry-After` or 60 seconds when absent, and resumes after the limit clears, within the existing two-minute deadline. It does not dispatch while rate-limited. This improves recovery but cannot remove a persistent Render limit. `npm test` passed 97 tests before the final additional regression case; 19 focused Pages/wake tests, `npm run lint`, `npm run build`, and `git diff --check` passed afterward. Build retains the Word Hunt chunk warning. The initial lint failed because dependencies were missing; `npm ci --include=dev --no-audit --no-fund` restored them. Hosted Pages/Render DNS and connections were unavailable from this environment; Safari desktop/mobile and a real cold-start after this change were not verified.
+
+No deployment, push, or cloud configuration change was made. Next, investigate the rate-limit duration and cause with Render if it persists; deploy only with authorization, then verify a real cold wake, sign-in, and mobile/desktop behavior. A backend or plan change may be necessary if Render continues to throttle wake requests.
+
 ## Private OpenFront gateway — 2026-11-16
 
 The local worktree now has an experimental private-mode gateway, browser ticket handoff, hub session bridge, Ed25519 JWT signing and verification, and Docker supervisor configuration. It is not the complete OpenFront API: account, store, progression, ranked matchmaking and other upstream features remain unavailable and may appear in the UI. The bridge and active games are in memory. Guest lobby re-entry works while the host stays; upstream closes a private lobby when its host leaves. Secrets are not committed. See README for the intended Render and Pages settings and rollout steps. Nothing has been pushed, deployed or changed in cloud configuration.

@@ -19,9 +19,21 @@ button{font:inherit;border:0;border-radius:8px;padding:13px;background:#b89aff;c
 <noscript><p>JavaScript is needed to check when the server is ready. Please reload this page in a minute.</p></noscript></main>
 <script>
 const message = document.getElementById('message'), title = document.getElementById('title'), retry = document.getElementById('retry')
-let deadline, attempt = 0, wakeController, wakeTimer
+let deadline, attempt = 0, session = 0, wakeController, wakeTimer, checkTimer, pausedUntil = 0, wakePaused = false
 function stopWake() { attempt++; clearTimeout(wakeTimer); wakeController.abort() }
-function failed(text) { title.textContent = 'The club is still unavailable'; message.textContent = text; retry.hidden = false; stopWake() }
+function failed(text) { title.textContent = 'The club is still unavailable'; message.textContent = text; retry.hidden = false; clearTimeout(checkTimer); stopWake() }
+function scheduleCheck(currentSession, delay) {
+  clearTimeout(checkTimer)
+  checkTimer = setTimeout(() => check(currentSession), Math.max(0, Math.min(delay, deadline - Date.now())))
+}
+function rateLimited(response, currentSession) {
+  const value = response.headers.get('Retry-After')
+  const seconds = value && /^\\d+$/.test(value) ? Number(value) * 1000 : Date.parse(value) - Date.now()
+  pausedUntil = Math.max(pausedUntil, Date.now() + (Number.isFinite(seconds) ? Math.max(5000, seconds) : 60000))
+  if (!wakePaused) { wakePaused = true; stopWake() }
+  message.textContent = 'The hosting service is rate limiting startup requests. Waiting before trying again.'
+  scheduleCheck(currentSession, pausedUntil - Date.now())
+}
 async function wake(currentAttempt) {
   if (currentAttempt !== attempt || !retry.hidden || Date.now() >= deadline) return
   const controller = new AbortController()
@@ -36,7 +48,7 @@ async function wake(currentAttempt) {
   if (currentAttempt === attempt && retry.hidden && Date.now() < deadline)
     wakeTimer = setTimeout(() => wake(currentAttempt), Math.min(10000, deadline - Date.now()))
 }
-async function requestServerWake(currentAttempt) {
+async function requestServerWake(currentAttempt, currentSession) {
   const controller = new AbortController()
   wakeController = controller
   const timer = setTimeout(() => controller.abort(), 20000)
@@ -44,7 +56,9 @@ async function requestServerWake(currentAttempt) {
     const response = await fetch('${wakePath}', { method: 'POST', cache: 'no-store', signal: controller.signal })
     const result = await response.json()
     if (currentAttempt !== attempt || !retry.hidden) return
-    if (result.state === 'limited')
+    if (result.state === 'rate-limited')
+      rateLimited(response, currentSession)
+    else if (result.state === 'limited')
       message.textContent = 'The server wake limit has been reached. Please contact the club host.'
     else if (!response.ok || !['ready', 'waiting'].includes(result.state))
       message.textContent = 'The server wake request failed. Still checking; please contact the club host if it does not start.'
@@ -53,30 +67,46 @@ async function requestServerWake(currentAttempt) {
       message.textContent = 'The server wake request failed. Still checking; please contact the club host if it does not start.'
   } finally { clearTimeout(timer) }
 }
-async function check() {
+async function check(currentSession) {
+  if (currentSession !== session || !retry.hidden) return
   if (Date.now() >= deadline) { failed('The server did not start in time. Please try again or contact the club host.'); return }
+  if (Date.now() < pausedUntil) { scheduleCheck(currentSession, pausedUntil - Date.now()); return }
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), Math.min(10000, deadline - Date.now()))
   try {
     const response = await fetch('${startupPath}', { cache: 'no-store', signal: controller.signal })
     const result = await response.json()
-    if (response.ok && result.state === 'ready') { stopWake(); location.reload(); return }
+    if (currentSession !== session || !retry.hidden) return
+    if (response.ok && result.state === 'ready') { clearTimeout(checkTimer); stopWake(); location.reload(); return }
+    if (result.state === 'rate-limited') { rateLimited(response, currentSession); return }
+    if (Date.now() < pausedUntil) { scheduleCheck(currentSession, pausedUntil - Date.now()); return }
     if (result.state !== 'waiting') { failed('The server reported an error. Please try again or contact the club host.'); return }
+    if (wakePaused) {
+      wakePaused = false
+      message.textContent = 'The server is starting. This can take a minute or two; we will bring you to sign-in when it is ready.'
+      if (${serverWake}) requestServerWake(attempt, currentSession)
+      else wake(attempt)
+    }
   } catch {
     // Network failures may clear while the backend starts.
   } finally { clearTimeout(timer) }
-  setTimeout(check, Math.max(0, Math.min(5000, deadline - Date.now())))
+  if (currentSession === session && retry.hidden) scheduleCheck(currentSession, Math.max(5000, pausedUntil - Date.now()))
 }
 function start() {
   if (wakeController) stopWake()
+  clearTimeout(checkTimer)
   const currentAttempt = ++attempt
+  const currentSession = ++session
+  wakePaused = Date.now() < pausedUntil
   retry.hidden = true
   title.textContent = 'Waking up the club'
   message.textContent = "The server is starting. This can take a minute or two; we'll bring you to sign-in when it's ready."
   deadline = Date.now() + 120000
-  if (${serverWake}) requestServerWake(currentAttempt)
+  if (wakePaused)
+    message.textContent = 'The hosting service is rate limiting startup requests. Waiting before trying again.'
+  else if (${serverWake}) requestServerWake(currentAttempt, currentSession)
   else wake(currentAttempt)
-  check()
+  check(currentSession)
 }
 retry.addEventListener('click', start)
 start()
@@ -92,6 +122,13 @@ function waitingResponse(backend, serverWake) {
 
 function startupStatus(state, status) {
   return Response.json({ state }, { status, headers: { 'Cache-Control': 'no-store' } })
+}
+
+function rateLimitedStatus(response) {
+  const headers = { 'Cache-Control': 'no-store' }
+  const retryAfter = response.headers.get('Retry-After')
+  if (retryAfter) headers['Retry-After'] = retryAfter
+  return Response.json({ state: 'rate-limited' }, { status: 429, headers })
 }
 
 export function createPagesHandler(fetcher = fetch) {
@@ -139,6 +176,7 @@ export function createPagesHandler(fetcher = fetch) {
             redirect: 'manual',
             signal: AbortSignal.timeout(8000),
           }))
+          if (check.status === 429) return rateLimitedStatus(check)
           if (check.status === 401) return startupStatus('ready', 200)
           if (check.ok) {
             try {
@@ -172,6 +210,7 @@ export function createPagesHandler(fetcher = fetch) {
             signal: AbortSignal.timeout(8000),
           }),
         )
+        if (check.status === 429) return rateLimitedStatus(check)
         if (check.status === 401) return startupStatus('ready', 200)
         if (check.status >= 500) return startupStatus('waiting', 503)
         if (!check.ok) return startupStatus('error', 502)
