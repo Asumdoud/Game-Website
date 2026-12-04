@@ -229,22 +229,32 @@ function respond(callback, result) {
   if (typeof callback === 'function') callback(result)
 }
 
+function listedRooms(type) {
+  return [...rooms.values()]
+    .filter(
+      (room) =>
+        room.listed &&
+        (!type || room.type === type) &&
+        (room.phase === 'lobby' || room.type === 'songless-multiplayer') &&
+        room.players.some((player) => player.socketId),
+    )
+    .map((room) => ({
+      code: room.code,
+      type: room.type,
+      host: room.players.find((player) => player.id === room.hostId)?.name || 'Host',
+      players: room.players.length,
+      maxPlayers: roomTypes[room.type].max,
+      phase: room.phase,
+      options: room.songOptions,
+      mode: room.songMode,
+    }))
+    .sort((a, b) => b.players - a.players || a.type.localeCompare(b.type))
+}
+
 io.on('connection', (socket) => {
+  socket.on('lobbies:list', (callback) => respond(callback, { rooms: listedRooms() }))
   socket.on('songless:list', (callback) =>
-    respond(callback, {
-      rooms: [...rooms.values()]
-        .filter(
-          (r) =>
-            r.type === 'songless-multiplayer' && r.listed && r.players.some((p) => p.socketId),
-        )
-        .map((r) => ({
-          code: r.code,
-          players: r.players.filter((p) => p.socketId).length,
-          options: r.songOptions,
-          mode: r.songMode,
-        }))
-        .sort((a, b) => b.players - a.players),
-    }),
+    respond(callback, { rooms: listedRooms('songless-multiplayer') }),
   )
   socket.on('create', (data, callback) => {
     if (playerFor(socket).player)
@@ -314,7 +324,7 @@ io.on('connection', (socket) => {
       songOptions,
       songMode:
         data.type === 'songless-multiplayer' ? data.songMode || 'competitive' : undefined,
-      listed: data.type === 'songless-multiplayer' && data.listed === true,
+      listed: data.listed === true,
     }
     const player = {
       id: randomUUID(),
@@ -388,7 +398,16 @@ io.on('connection', (socket) => {
       socket.data.actionCount = 0
     }
     if (++socket.data.actionCount > 80) return fail('Slow down for a moment.')
-    if (room.type === 'tile-fit' && data.type === 'tile-options' && room.phase === 'lobby' && room.hostId === player.id) {
+    if (
+      data.type === 'visibility' &&
+      room.hostId === player.id &&
+      (room.phase === 'lobby' || room.type === 'songless-multiplayer')
+    ) {
+      if (typeof data.listed !== 'boolean') return fail('Choose whether this lobby is public.')
+      if (data.listed && room.type === 'cards' && room.cardOptions.mode === 'practice')
+        return fail('Practice tables are solo and cannot be listed.')
+      room.listed = data.listed
+    } else if (room.type === 'tile-fit' && data.type === 'tile-options' && room.phase === 'lobby' && room.hostId === player.id) {
       if (!['competitive', 'cooperative'].includes(data.mode)) return fail('Choose score race or cooperative mode.')
       room.tileMode = data.mode
     } else if (room.type === 'tile-fit' && room.game && !['lobby', 'start'].includes(data.type)) {
@@ -440,7 +459,10 @@ io.on('connection', (socket) => {
           if (next.mode === 'practice' && room.players.filter((p) => !p.bot).length !== 1)
             throw Error('Practice is solo. Start a separate table for your workshop.')
           room.cardOptions = next
-          if (next.mode === 'practice') setCardBots(room, 0)
+          if (next.mode === 'practice') {
+            setCardBots(room, 0)
+            room.listed = false
+          }
         }
       } catch (error) {
         return fail(error.message)

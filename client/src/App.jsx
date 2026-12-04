@@ -191,6 +191,8 @@ function App() {
   const [connected, setConnected] = useState(false)
   const [selected, setSelected] = useState(null)
   const [troops, setTroops] = useState(1)
+  const [publicRooms, setPublicRooms] = useState([])
+  const [publicRoomsLoaded, setPublicRoomsLoaded] = useState(false)
   const socketRef = useRef(null)
   useGameAudioFocus(room && page === 'room' ? room.type : page)
 
@@ -247,6 +249,26 @@ function App() {
       socketRef.current = null
     }
   }, [])
+  useEffect(() => {
+    if (page !== 'hub') return
+    const connection = socket()
+    let active = true
+    const refresh = () => {
+      connection.timeout(5000).emit('lobbies:list', (timeout, result) => {
+        if (!active) return
+        setPublicRoomsLoaded(true)
+        if (!timeout && !result.error) setPublicRooms(result.rooms)
+      })
+    }
+    connection.on('connect', refresh)
+    if (connection.connected) refresh()
+    const timer = setInterval(refresh, 5000)
+    return () => {
+      active = false
+      clearInterval(timer)
+      connection.off('connect', refresh)
+    }
+  }, [page])
 
   function enter(event, data) {
     setError('')
@@ -655,6 +677,31 @@ function App() {
                   ))}
                 </div>
                 <div className="aside-note">
+                  {(room.phase === 'lobby' || room.type === 'songless-multiplayer') &&
+                    !(room.type === 'cards' && room.cardOptions.mode === 'practice') && (
+                    <button
+                      className={`public-lobby-switch ${room.listed ? 'is-public' : ''}`}
+                      type="button"
+                      role="switch"
+                      aria-checked={room.listed}
+                      disabled={!host || !connected}
+                      onClick={() => action({ type: 'visibility', listed: !room.listed })}
+                    >
+                      <span aria-hidden="true"><i /></span>
+                      <span>
+                        <strong>{room.listed ? 'Public lobby' : 'Private lobby'}</strong>
+                        <small>
+                          {room.listed
+                            ? 'Visible on the home page'
+                            : host
+                              ? 'Show this room on the home page'
+                              : 'Only the host can change visibility'}
+                        </small>
+                      </span>
+                    </button>
+                    )}
+                </div>
+                <div className="aside-note">
                   Good games are better together. Invite up to {roomTypes[room.type].max}{' '}
                   players.
                 </div>
@@ -731,6 +778,53 @@ function App() {
                   </button>
                 </div>
               </label>
+            </section>
+            <section className="public-lobbies" aria-labelledby="public-lobbies-title">
+              <div className="public-lobbies-head">
+                <div>
+                  <div className="eyebrow">OPEN SEATS</div>
+                  <h2 id="public-lobbies-title">Lobbies happening now<span>.</span></h2>
+                </div>
+                <p>Public to signed-in club members</p>
+              </div>
+              {!publicRoomsLoaded ? (
+                <p className="lobby-directory-status" role="status">Looking for open rooms…</p>
+              ) : publicRooms.length ? (
+                <div className="lobby-directory">
+                  {publicRooms.map((publicRoom) => {
+                    const game = roomTypes[publicRoom.type]
+                    return (
+                      <article className="public-room-card" key={publicRoom.code}>
+                        <div className="public-room-icon" aria-hidden="true">{game.icon}</div>
+                        <div className="public-room-copy">
+                          <span>{publicRoom.phase === 'lobby' ? 'WAITING FOR PLAYERS' : 'LIVE GAME'}</span>
+                          <h3>{game.name}</h3>
+                          <p>
+                            Hosted by {publicRoom.host}
+                            {publicRoom.mode ? ` · ${publicRoom.mode === 'cooperative' ? 'Co-op' : 'Competitive'}` : ''}
+                          </p>
+                        </div>
+                        <div className="public-room-seats">
+                          <strong>{publicRoom.players}/{publicRoom.maxPlayers}</strong>
+                          <small>players</small>
+                        </div>
+                        <button
+                          className="primary"
+                          disabled={pending || publicRoom.players >= publicRoom.maxPlayers}
+                          onClick={() => enter('join', { code: publicRoom.code })}
+                        >
+                          {publicRoom.players >= publicRoom.maxPlayers ? 'Room full' : 'Join lobby →'}
+                        </button>
+                      </article>
+                    )
+                  })}
+                </div>
+              ) : (
+                <div className="lobby-directory-empty">
+                  <span aria-hidden="true">◎</span>
+                  <p>No public rooms right now. Create one and turn on Public lobby so friends can join from here.</p>
+                </div>
+              )}
             </section>
             <section className="catalog">
               <div className="catalog-head">

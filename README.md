@@ -45,6 +45,8 @@ npm run dev:client
 
 Open http://localhost:5173. Enter a nickname, create a room, and share its six-character code/invite link. Dev backend defaults to127.0.0.1:3001. Restart it after backend edits; `npm run dev:watch --workspace server` is optional where watchers work. Vite uses polling for reliable refresh in restricted environments.
 
+Every multiplayer waiting room starts private. Its host can switch on **Public lobby** to list it on the signed-in home page; active non-Songless games leave that directory until they return to the waiting room.
+
 If this Mac's default npm cache is not writable, use `npm ci --include=dev --cache /private/tmp/game-website-npm-cache`.
 
 ## OpenFront fork (separate application)
