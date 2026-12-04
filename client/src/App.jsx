@@ -170,6 +170,87 @@ function DailyPuzzleGame({ day, onBack }) {
   )
 }
 
+function RoomChat({ room, action, connected }) {
+  const [text, setText] = useState('')
+  const listRef = useRef(null)
+  useEffect(() => {
+    const list = listRef.current
+    if (list) list.scrollTop = list.scrollHeight
+  }, [room.chat?.length])
+  return (
+    <section className="room-chat" aria-labelledby="room-chat-title">
+      <div className="room-chat-heading">
+        <h3 id="room-chat-title">
+          <span aria-hidden="true">#</span> room-chat
+        </h3>
+        <span className="room-chat-live">
+          <span /> {room.players.filter((player) => player.connected).length} online
+        </span>
+      </div>
+      <div
+        className="room-chat-messages"
+        ref={listRef}
+        aria-live="polite"
+        aria-label="Messages in this lobby"
+      >
+        {room.chat?.length ? (
+          room.chat.map((message) => {
+            const player = room.players.find((member) => member.id === message.playerId)
+            const color = message.color || player?.color || '#64748b'
+            const name = player?.name || message.name
+            return (
+              <div className="room-chat-message" key={message.id}>
+                <div className="room-chat-avatar" style={{ background: color }} aria-hidden="true">
+                  {name[0]?.toUpperCase()}
+                </div>
+                <div className="room-chat-body">
+                  <div className="room-chat-meta">
+                    <strong>{name}</strong>
+                    <time dateTime={new Date(message.at).toISOString()}>
+                      {new Date(message.at).toLocaleTimeString([], {
+                        hour: 'numeric',
+                        minute: '2-digit',
+                      })}
+                    </time>
+                  </div>
+                  <p>{message.text}</p>
+                </div>
+              </div>
+            )
+          })
+        ) : (
+          <div className="room-chat-empty">
+            <span aria-hidden="true">#</span>
+            <strong>Welcome to #room-chat</strong>
+            <p>This is the start of your private lobby conversation.</p>
+          </div>
+        )}
+      </div>
+      <form
+        className="room-chat-form"
+        onSubmit={(event) => {
+          event.preventDefault()
+          if (!text.trim()) return
+          action({ type: 'chat', text })
+          setText('')
+        }}
+      >
+        <input
+          aria-label={`Message room-chat`}
+          maxLength="240"
+          placeholder="Message #room-chat"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          disabled={!connected}
+        />
+        <button disabled={!connected || !text.trim()} aria-label="Send message">
+          ↑
+        </button>
+      </form>
+    </section>
+  )
+}
+
 function App() {
   const [nickname, setNickname] = useState(() => readStorage(localStorage, 'nickname') || '')
   const [code, setCode] = useState(
@@ -676,6 +757,7 @@ function App() {
                     </div>
                   ))}
                 </div>
+                <RoomChat room={room} action={action} connected={connected} />
                 <div className="aside-note">
                   {(room.phase === 'lobby' || room.type === 'songless-multiplayer') &&
                     !(room.type === 'cards' && room.cardOptions.mode === 'practice') && (

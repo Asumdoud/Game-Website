@@ -136,6 +136,7 @@ function snapshot(room, player) {
     songOptions: room.songOptions,
     songMode: room.songMode,
     listed: room.listed,
+    chat: room.chat,
     enabled: room.enabled,
     packs: room.type === 'cards' ? Object.entries(packs).map(([id, pack]) => ({
       id,
@@ -312,6 +313,7 @@ io.on('connection', (socket) => {
       type: data.type,
       phase: 'lobby',
       players: [],
+      chat: [],
       enabled: data.type === 'cards' ? ['pyx-live-2'] : ['core'],
       cardOptions: data.type === 'cards' ? defaultCardOptions() : undefined,
       trafficMode: data.type === 'traffic' ? 'competitive' : undefined,
@@ -398,7 +400,38 @@ io.on('connection', (socket) => {
       socket.data.actionCount = 0
     }
     if (++socket.data.actionCount > 80) return fail('Slow down for a moment.')
-    if (
+    if (data.type === 'chat' || data.type === 'reaction') {
+      const reaction = data.type === 'reaction'
+      const text = reaction
+        ? data.reaction
+        : typeof data.text === 'string'
+          ? data.text.trim().slice(0, 240)
+          : ''
+      const prohibited = /\b(fuck|shit|cunt|nigger|faggot)\b/i
+      if (!text) return fail('Write a message first.')
+      if (reaction && !['👏', '🔥', '🎵', '😅'].includes(text))
+        return fail('Choose a reaction.')
+      if (prohibited.test(text)) return fail('Keep the room chat friendly.')
+      if (
+        room.type === 'songless-multiplayer' &&
+        room.phase === 'playing' &&
+        room.game?.trackId
+      ) {
+        const answer = songCatalog.find((track) => track.id === room.game.trackId)
+        const normalize = (value) => value.toLowerCase().replace(/[^a-z0-9]/g, '')
+        if (answer && normalize(text).includes(normalize(answer.name)))
+          return fail('Save the song title for the reveal.')
+      }
+      room.chat.push({
+        id: randomUUID(),
+        playerId: player.id,
+        name: player.name,
+        color: player.color,
+        text,
+        at: now,
+      })
+      room.chat = room.chat.slice(-80)
+    } else if (
       data.type === 'visibility' &&
       room.hostId === player.id &&
       (room.phase === 'lobby' || room.type === 'songless-multiplayer')
