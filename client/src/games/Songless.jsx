@@ -757,7 +757,6 @@ function SonglessSoloReady({ tracks }) {
 export function SonglessLive({ room, action, connected }) {
   const g = room.game,
     [clock, setClock] = useState(() => ({ now: Date.now(), offset: g.serverNow - Date.now() })),
-    [text, setText] = useState(''),
     [rename, setRename] = useState('')
   const offset = useRef(0)
   useEffect(() => {
@@ -801,45 +800,6 @@ export function SonglessLive({ room, action, connected }) {
             : `${g.solved.length} / ${room.players.length} named this song`}{' '}
           · {room.listed ? 'Listed for the club' : 'Private invite room'}
         </p>
-        <details>
-          <summary>Chat & reactions</summary>
-          <div className="guess-chat" aria-live="polite">
-            {g.messages.map((m, i) => (
-              <p key={i}>
-                <b>{m.name}:</b> {m.text}
-              </p>
-            ))}
-          </div>
-          <form
-            className="inline-form"
-            onSubmit={(e) => {
-              e.preventDefault()
-              action({ type: 'chat', text })
-              setText('')
-            }}
-          >
-            <input
-              aria-label="Music room chat"
-              maxLength="180"
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              disabled={!connected}
-            />
-            <button disabled={!connected || !text.trim()}>Send message</button>
-          </form>
-          <div className="game-controls">
-            {['👏', '🔥', '🎵', '😅'].map((r) => (
-              <button
-                key={r}
-                aria-label={`React ${r}`}
-                disabled={!connected}
-                onClick={() => action({ type: 'reaction', reaction: r })}
-              >
-                {r}
-              </button>
-            ))}
-          </div>
-        </details>
         <details>
           <summary>Change display name</summary>
           <form

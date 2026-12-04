@@ -1,5 +1,17 @@
 # Resume checkpoint — main integration
 
+## Room-only lobby chat — 2026-12-04
+
+Every multiplayer room now has a Discord-style `#room-chat` directly beneath the player list. The shared transcript is server-authoritative, limited to the latest80 messages, and broadcast only to players in that room; another room receives an independent empty transcript. It has avatars, an online count, sender names, timestamps, autoscroll and a compact composer. The disliked Songless chat/reaction UI was removed; Songless now uses the same room chat without exposing song titles during active rounds.
+
+Implementation is local on `asumdoud-public-game-lobbies`; no push, merge or deployment. Verification: final `npm test` passes all98 tests, including a real-socket cross-room isolation assertion; `npm run lint`, `npm run build` and `git diff --check` pass. Safari desktop created a room, showed the chat directly below the crew, and delivered “Hello from Safari QA” with its sender and time. Safari's responsive design shortcut did not engage and screenshot capture was blank despite the live accessibility tree, so390px/mobile visual behavior and physical touch remain unverified. Next: verify the390px room/chat layout and a two-device exchange in Safari when responsive controls are available.
+
+## Public lobby discovery — 2026-12-04
+
+All multiplayer waiting rooms now start private and expose a host-only Public lobby switch. Turning it on lists the room on the signed-in home page with game, host, mode, reserved seats and a direct join action; active non-Songless games disappear from the directory until the host returns them to the lobby. Songless retains its continuous-room listing and late-join behavior, while solo card practice remains unlistable. A non-host cannot change visibility, and the server directory exposes only public joinable summaries, not room/game state.
+
+Implementation is local on `asumdoud-public-game-lobbies`; no push, merge or deployment. Verification: `npm run lint`, `npm run build` and `git diff --check` pass, and the final full `npm test` passes all98 tests. One earlier parallel full run flaked in the existing card integration test while reading a newly-started state; it passed immediately with the lobby test and on the final full rerun. The production build retains the existing Word Hunt chunk-size warning. Safari desktop rendered the new home-page directory, but the local focus-restoration guard blocked navigation controls before a live UI discovery/join could be completed; Safari390px and physical touch remain unverified. Next: verify the public toggle, refresh/join flow and mobile layout in Safari when UI focus is available.
+
 ## Render wake rate limit — 2026-11-29
 
 The owner reported the startup error. Render MCP shows the Game-Website service not suspended and its `main` deployment `f3e4413` live; no recent service failure or wake workflow run was found. The owner observed `/api/access` returning HTTP 429 with `x-render-routing: hibernate-rate-limited`, while Pages returned 502 from `/__club/wake`. The earlier Pages code treated this upstream response as an error before dispatching. The reason or duration of Render's rate limit has not been established.

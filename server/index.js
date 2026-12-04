@@ -136,6 +136,7 @@ function snapshot(room, player) {
     songOptions: room.songOptions,
     songMode: room.songMode,
     listed: room.listed,
+    chat: room.chat,
     enabled: room.enabled,
     packs: room.type === 'cards' ? Object.entries(packs).map(([id, pack]) => ({
       id,
@@ -229,22 +230,32 @@ function respond(callback, result) {
   if (typeof callback === 'function') callback(result)
 }
 
+function listedRooms(type) {
+  return [...rooms.values()]
+    .filter(
+      (room) =>
+        room.listed &&
+        (!type || room.type === type) &&
+        (room.phase === 'lobby' || room.type === 'songless-multiplayer') &&
+        room.players.some((player) => player.socketId),
+    )
+    .map((room) => ({
+      code: room.code,
+      type: room.type,
+      host: room.players.find((player) => player.id === room.hostId)?.name || 'Host',
+      players: room.players.length,
+      maxPlayers: roomTypes[room.type].max,
+      phase: room.phase,
+      options: room.songOptions,
+      mode: room.songMode,
+    }))
+    .sort((a, b) => b.players - a.players || a.type.localeCompare(b.type))
+}
+
 io.on('connection', (socket) => {
+  socket.on('lobbies:list', (callback) => respond(callback, { rooms: listedRooms() }))
   socket.on('songless:list', (callback) =>
-    respond(callback, {
-      rooms: [...rooms.values()]
-        .filter(
-          (r) =>
-            r.type === 'songless-multiplayer' && r.listed && r.players.some((p) => p.socketId),
-        )
-        .map((r) => ({
-          code: r.code,
-          players: r.players.filter((p) => p.socketId).length,
-          options: r.songOptions,
-          mode: r.songMode,
-        }))
-        .sort((a, b) => b.players - a.players),
-    }),
+    respond(callback, { rooms: listedRooms('songless-multiplayer') }),
   )
   socket.on('create', (data, callback) => {
     if (playerFor(socket).player)
@@ -302,6 +313,7 @@ io.on('connection', (socket) => {
       type: data.type,
       phase: 'lobby',
       players: [],
+      chat: [],
       enabled: data.type === 'cards' ? ['pyx-live-2'] : ['core'],
       cardOptions: data.type === 'cards' ? defaultCardOptions() : undefined,
       trafficMode: data.type === 'traffic' ? 'competitive' : undefined,
@@ -314,7 +326,7 @@ io.on('connection', (socket) => {
       songOptions,
       songMode:
         data.type === 'songless-multiplayer' ? data.songMode || 'competitive' : undefined,
-      listed: data.type === 'songless-multiplayer' && data.listed === true,
+      listed: data.listed === true,
     }
     const player = {
       id: randomUUID(),
@@ -388,7 +400,47 @@ io.on('connection', (socket) => {
       socket.data.actionCount = 0
     }
     if (++socket.data.actionCount > 80) return fail('Slow down for a moment.')
-    if (room.type === 'tile-fit' && data.type === 'tile-options' && room.phase === 'lobby' && room.hostId === player.id) {
+    if (data.type === 'chat' || data.type === 'reaction') {
+      const reaction = data.type === 'reaction'
+      const text = reaction
+        ? data.reaction
+        : typeof data.text === 'string'
+          ? data.text.trim().slice(0, 240)
+          : ''
+      const prohibited = /\b(fuck|shit|cunt|nigger|faggot)\b/i
+      if (!text) return fail('Write a message first.')
+      if (reaction && !['👏', '🔥', '🎵', '😅'].includes(text))
+        return fail('Choose a reaction.')
+      if (prohibited.test(text)) return fail('Keep the room chat friendly.')
+      if (
+        room.type === 'songless-multiplayer' &&
+        room.phase === 'playing' &&
+        room.game?.trackId
+      ) {
+        const answer = songCatalog.find((track) => track.id === room.game.trackId)
+        const normalize = (value) => value.toLowerCase().replace(/[^a-z0-9]/g, '')
+        if (answer && normalize(text).includes(normalize(answer.name)))
+          return fail('Save the song title for the reveal.')
+      }
+      room.chat.push({
+        id: randomUUID(),
+        playerId: player.id,
+        name: player.name,
+        color: player.color,
+        text,
+        at: now,
+      })
+      room.chat = room.chat.slice(-80)
+    } else if (
+      data.type === 'visibility' &&
+      room.hostId === player.id &&
+      (room.phase === 'lobby' || room.type === 'songless-multiplayer')
+    ) {
+      if (typeof data.listed !== 'boolean') return fail('Choose whether this lobby is public.')
+      if (data.listed && room.type === 'cards' && room.cardOptions.mode === 'practice')
+        return fail('Practice tables are solo and cannot be listed.')
+      room.listed = data.listed
+    } else if (room.type === 'tile-fit' && data.type === 'tile-options' && room.phase === 'lobby' && room.hostId === player.id) {
       if (!['competitive', 'cooperative'].includes(data.mode)) return fail('Choose score race or cooperative mode.')
       room.tileMode = data.mode
     } else if (room.type === 'tile-fit' && room.game && !['lobby', 'start'].includes(data.type)) {
@@ -440,7 +492,10 @@ io.on('connection', (socket) => {
           if (next.mode === 'practice' && room.players.filter((p) => !p.bot).length !== 1)
             throw Error('Practice is solo. Start a separate table for your workshop.')
           room.cardOptions = next
-          if (next.mode === 'practice') setCardBots(room, 0)
+          if (next.mode === 'practice') {
+            setCardBots(room, 0)
+            room.listed = false
+          }
         }
       } catch (error) {
         return fail(error.message)

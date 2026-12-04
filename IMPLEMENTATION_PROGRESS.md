@@ -5,7 +5,7 @@
 - Preserved original Wild Cards, Frontier, Daily Five.
 - Implemented server-authoritative drawing/guessing normal mode and telephone chains, private player views, timed phases, server scoring, strokes/undo/clear, settings, reconnect/host/leave handling.
 - Implemented standard Snake and Minesweeper; integrated full locally hosted A Dark Room source (MPL2.0), with original attribution and shared theme bridge.
-- Searchable/filterable shelf, invite links, connection/error feedback, shared light/dark theme.
+- Searchable/filterable shelf, host-controlled public waiting-room directory, room-only Discord-style chat beneath the player list, invite links, connection/error feedback, shared light/dark theme.
 - Persistent universal radio: local files, queue, controls/seek/volume/shuffle/repeat, Jellyfin metadata/stream proxy. Exclusive music-game policy hides/pauses radio and restores queue/position paused.
 - Same-server production serving, docs/setup/controls/licenses and friend-agent handoff.
 - “Continue” entry point through workspace and repository AGENTS.md → RESUME.md → this matrix → docs/requirements.md. No reconstruction from chat required.
