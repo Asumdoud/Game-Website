@@ -174,4 +174,211 @@ test('real card tables support private ordered plays, match end, solo bots, prac
   await request(resume, 'join', { code: practice.code, token: practice.token })
   await until(() => resume.state?.phase === 'practice')
   assert.equal(resume.state.game.preview.length, 3)
+
+  await request(a, 'action', { type: 'lobby' })
+  await until(() => [a, b, c].every((s) => s.state?.phase === 'lobby'))
+  await request(a, 'action', {
+    type: 'card-options',
+    options: { mode: 'classic', target: 30, packingHeat: false, meritocracy: false },
+  })
+  await request(a, 'action', { type: 'start' })
+  await until(() => [a, b, c].every((s) => s.state?.phase === 'submit'))
+
+  const submitCards = (socket, roundId = socket.state.game.roundId) =>
+    request(socket, 'action', {
+      type: 'submit',
+      roundId,
+      cardIds: socket.state.game.hand
+        .slice(0, socket.state.game.pick)
+        .map((card) => card.id),
+    })
+  const scoreOf = (socket) =>
+    socket.state.players.find((player) => player.id === socket.state.me).score
+  const matchesTexts = (submission, texts) =>
+    submission.texts.length === texts.length &&
+    submission.texts.every((text, index) => text === texts[index])
+
+  const firstTemporaryRoundId = a.state.game.roundId
+  assert.equal(a.state.game.czarId, a.state.me)
+  assert.equal(a.state.game.temporaryPlaysEnabled, null)
+  assert.ok(
+    (await request(b, 'action', {
+      type: 'temporary-choice',
+      roundId: firstTemporaryRoundId,
+      allow: true,
+    })).error,
+  )
+  assert.match(
+    (await submitCards(b, firstTemporaryRoundId)).error,
+    /Wait for the host to choose temporary play settings/,
+  )
+  assert.equal(
+    (await request(a, 'action', {
+      type: 'temporary-choice',
+      roundId: firstTemporaryRoundId,
+      allow: true,
+    })).error,
+    undefined,
+  )
+  await until(() =>
+    [a, b, c].every((s) => s.state?.game?.temporaryPlaysEnabled === true),
+  )
+  for (const socket of [a, b, c])
+    assert.equal(socket.state.game.temporaryPlaysEnabled, true)
+
+  await submitCards(b, firstTemporaryRoundId)
+  const cFirstPlayTexts = c.state.game.hand
+    .slice(0, c.state.game.pick)
+    .map((card) => card.text)
+  await submitCards(c, firstTemporaryRoundId)
+  await until(() => [a, b, c].every((s) => s.state?.phase === 'judge'))
+  const cSubmission = a.state.game.submissions.find((submission) =>
+    matchesTexts(submission, cFirstPlayTexts),
+  )
+  assert.ok(cSubmission, "C's anonymous play should be available to judge")
+  await request(a, 'action', {
+    type: 'judge',
+    roundId: firstTemporaryRoundId,
+    submissionId: cSubmission.id,
+  })
+  await until(() => [a, b, c].every((s) => s.state?.phase === 'result'))
+  assert.equal(scoreOf(c), 1)
+  assert.equal(c.state.game.roundsPlayed, 1)
+
+  await request(a, 'action', { type: 'next', roundId: firstTemporaryRoundId })
+  await until(() => [a, b, c].every((s) => s.state?.phase === 'submit'))
+  const temporaryWinRoundId = a.state.game.roundId
+  assert.equal(a.state.game.temporaryPlaysEnabled, true)
+  assert.equal(b.state.game.czarId, b.state.me)
+  assert.ok(
+    (
+      await request(a, 'action', {
+        type: 'temporary-choice',
+        roundId: temporaryWinRoundId,
+        allow: false,
+      })
+    ).error,
+  )
+
+  const cScoreBeforeTemporaryWin = scoreOf(c)
+  const temporaryWinWager = c.state.game.temporaryWager
+  assert.ok(cScoreBeforeTemporaryWin >= temporaryWinWager)
+  const cTemporaryWinTexts = Array.from(
+    { length: c.state.game.pick },
+    (_, index) => `temporary win ${index + 1}`,
+  )
+  assert.equal(
+    (
+      await request(c, 'action', {
+        type: 'temporary-submit',
+        roundId: temporaryWinRoundId,
+        texts: cTemporaryWinTexts,
+      })
+    ).error,
+    undefined,
+  )
+  await until(() => scoreOf(c) === cScoreBeforeTemporaryWin - temporaryWinWager)
+  await submitCards(a, temporaryWinRoundId)
+  await until(() => [a, b, c].every((s) => s.state?.phase === 'judge'))
+  for (const socket of [a, b, c]) {
+    assert.ok(socket.state.game.submissions.every((submission) => submission.playerId === undefined))
+    assert.ok(
+      socket.state.game.submissions.some((submission) =>
+        matchesTexts(submission, cTemporaryWinTexts),
+      ),
+    )
+  }
+  const cTemporarySubmission = b.state.game.submissions.find((submission) =>
+    matchesTexts(submission, cTemporaryWinTexts),
+  )
+  assert.ok(cTemporarySubmission)
+  await request(b, 'action', {
+    type: 'judge',
+    roundId: temporaryWinRoundId,
+    submissionId: cTemporarySubmission.id,
+  })
+  await until(() => [a, b, c].every((s) => s.state?.phase === 'result'))
+  assert.equal(c.state.game.winner.playerId, c.state.me)
+  assert.equal(c.state.game.winner.temporaryWager, temporaryWinWager)
+  assert.equal(scoreOf(c), cScoreBeforeTemporaryWin + 1)
+  assert.equal(c.state.game.roundsPlayed, 2)
+
+  await request(a, 'action', { type: 'next', roundId: temporaryWinRoundId })
+  await until(() => [a, b, c].every((s) => s.state?.phase === 'submit'))
+  const ordinaryRoundId = a.state.game.roundId
+  assert.equal(c.state.game.temporaryPlaysEnabled, true)
+  assert.equal(c.state.game.czarId, c.state.me)
+  const bOrdinaryPlayTexts = b.state.game.hand
+    .slice(0, b.state.game.pick)
+    .map((card) => card.text)
+  await submitCards(a, ordinaryRoundId)
+  await submitCards(b, ordinaryRoundId)
+  await until(() => [a, b, c].every((s) => s.state?.phase === 'judge'))
+  const bSubmission = c.state.game.submissions.find((submission) =>
+    matchesTexts(submission, bOrdinaryPlayTexts),
+  )
+  assert.ok(bSubmission, "B's anonymous play should be available to judge")
+  await request(c, 'action', {
+    type: 'judge',
+    roundId: ordinaryRoundId,
+    submissionId: bSubmission.id,
+  })
+  await until(() => [a, b, c].every((s) => s.state?.phase === 'result'))
+  assert.equal(scoreOf(b), 1)
+
+  await request(a, 'action', { type: 'next', roundId: ordinaryRoundId })
+  await until(() => [a, b, c].every((s) => s.state?.phase === 'submit'))
+  const cancelRoundId = a.state.game.roundId
+  assert.equal(a.state.game.czarId, a.state.me)
+  const cScoreBeforeCancel = scoreOf(c)
+  const bScoreBeforeCancel = scoreOf(b)
+  const cancelWager = c.state.game.temporaryWager
+  const bCancelWager = b.state.game.temporaryWager
+  assert.ok(cScoreBeforeCancel >= cancelWager)
+  assert.ok(bScoreBeforeCancel >= bCancelWager)
+  const cCancelTexts = Array.from(
+    { length: c.state.game.pick },
+    (_, index) => `cancel C temp ${index + 1}`,
+  )
+  const bCancelTexts = Array.from(
+    { length: b.state.game.pick },
+    (_, index) => `cancel B temp ${index + 1}`,
+  )
+  assert.equal(
+    (
+      await request(c, 'action', {
+        type: 'temporary-submit',
+        roundId: cancelRoundId,
+        texts: cCancelTexts,
+      })
+    ).error,
+    undefined,
+  )
+  assert.equal(
+    (
+      await request(b, 'action', {
+        type: 'temporary-submit',
+        roundId: cancelRoundId,
+        texts: bCancelTexts,
+      })
+    ).error,
+    undefined,
+  )
+  await until(
+    () =>
+      scoreOf(c) === cScoreBeforeCancel - cancelWager &&
+      scoreOf(b) === bScoreBeforeCancel - bCancelWager &&
+      [a, b, c].every((s) => s.state?.phase === 'judge'),
+  )
+  await request(a, 'action', { type: 'lobby' })
+  await until(() => [a, b, c].every((s) => s.state?.phase === 'lobby'))
+  assert.equal(scoreOf(c), cScoreBeforeCancel)
+  assert.equal(scoreOf(b), bScoreBeforeCancel)
+
+  await request(a, 'action', { type: 'start' })
+  await until(() => [a, b, c].every((s) => s.state?.phase === 'submit'))
+  for (const socket of [a, b, c]) {
+    assert.equal(socket.state.game.temporaryPlaysEnabled, null)
+    assert.equal(socket.state.game.roundsPlayed, 0)
+  }
 })
