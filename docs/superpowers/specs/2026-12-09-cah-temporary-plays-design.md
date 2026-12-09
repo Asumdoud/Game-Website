@@ -1,6 +1,6 @@
 # Cards Against Humanity Temporary Plays
 
-**Status:** Chat design approved; written spec awaiting owner review.
+**Status:** Approved by owner on 2026-12-09.
 
 ## Goal
 
