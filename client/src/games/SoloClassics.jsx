@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { mineBoard, neighbors, uncover, snakeStep } from '../../../shared/solo-rules.mjs'
+import { ClubIcon } from '../club/ClubIcon'
 const initialSnake = () => ({
   body: [
     [9, 10],
@@ -163,6 +164,10 @@ const emptyMines = () => ({
 })
 export function Minesweeper() {
   const [size, setSize] = useState(9),
+    [bestTimes, setBestTimes] = useState(() => ({
+      9: read('mines-best-time-9x9', null),
+      16: read('mines-best-time-16x16', null),
+    })),
     [game, setGame] = useState(() => {
       const g = read('mines-progress', null)
       return g && Array.isArray(g.revealed) && (!g.board || g.board.length === 81)
@@ -208,6 +213,18 @@ export function Minesweeper() {
     const lost = revealed.some((n) => board[n] === -1),
       won = !lost && revealed.length === size * size - count,
       start = game.start || Date.now()
+    const elapsed = lost || won ? Math.floor((Date.now() - start) / 1000) : 0
+    if (won) {
+      const key = `mines-best-time-${size}x${size}`
+      const previous = read(key, null)
+      if (!Number.isFinite(previous) || elapsed < previous) {
+        save(key, elapsed)
+        setBestTimes((times) => ({
+          ...times,
+          [size]: Math.min(Number.isFinite(times[size]) ? times[size] : Infinity, elapsed),
+        }))
+      }
+    }
     setGame({
       ...game,
       board,
@@ -215,7 +232,7 @@ export function Minesweeper() {
       over: lost || won,
       won,
       start,
-      elapsed: lost || won ? Math.floor((Date.now() - start) / 1000) : 0,
+      elapsed,
     })
   }
   return (
@@ -242,7 +259,7 @@ export function Minesweeper() {
         </label>
         <button onClick={() => setGame(emptyMines())}>New game</button>
         <button aria-pressed={flagMode} onClick={() => setFlagMode((v) => !v)}>
-          {flagMode ? '⚑ Flag mode' : 'Reveal mode'}
+          {flagMode ? <><ClubIcon name="flag" size={16} /> Flag mode</> : 'Reveal mode'}
         </button>
       </div>
       <p className="game-stats" aria-live="polite">
@@ -252,7 +269,7 @@ export function Minesweeper() {
           : game.start
             ? Math.max(0, Math.floor((now - game.start) / 1000))
             : 0}
-        s {game.over && (game.won ? '· You cleared the field!' : '· Mine hit. Try again.')}
+        s · Best time {Number.isFinite(bestTimes[size]) ? `${bestTimes[size]}s` : 'N/A'} {game.over && (game.won ? '· You cleared the field!' : '· Mine hit. Try again.')}
       </p>
       <div className="mine-scroll">
         <div
@@ -275,7 +292,7 @@ export function Minesweeper() {
                   flag(i)
                 }}
               >
-                {game.over && mine ? '✹' : game.flags.includes(i) ? '⚑' : open ? value || '' : ''}
+                {game.over && mine ? <ClubIcon name="bomb" size={14} /> : game.flags.includes(i) ? <ClubIcon name="flag" size={14} /> : open ? value || '' : ''}
               </button>
             )
           })}

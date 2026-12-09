@@ -3,6 +3,7 @@ import { usesExclusiveAudio } from '../../../shared/media-rules.mjs'
 import { multiplayer, solo } from '../../../shared/catalog.mjs'
 import MediaPlayer from './MediaPlayer'
 import { ClubContext, useClub } from './club-state'
+import { ClubIcon } from './ClubIcon'
 function savedTheme() {
   try {
     return localStorage.getItem('afterhours-theme') === 'light' ? 'light' : 'dark'
@@ -34,7 +35,7 @@ export function ClubProvider({ children }) {
   return (
     <ClubContext.Provider value={value}>
       {children}
-      <MediaPlayer open={playerOpen} onClose={() => setPlayerOpen(false)} exclusive={exclusive} />
+      <MediaPlayer open={playerOpen} onToggle={() => setPlayerOpen((value) => !value)} exclusive={exclusive} />
     </ClubContext.Provider>
   )
 }
@@ -47,21 +48,27 @@ export function ClubControls() {
         title="Change theme"
         onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
       >
-        {theme === 'dark' ? '☀' : '☾'}
-        <span> {theme === 'dark' ? 'Light' : 'Dark'}</span>
+        <ClubIcon name={theme === 'dark' ? 'sun' : 'moon'} size={16} />
+        <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
       </button>
       {!exclusive && (
         <button
+          aria-label="Open lobby music player"
           aria-expanded={playerOpen}
           aria-controls="club-player"
+          title="Open lobby music player"
           onClick={() => setPlayerOpen(!playerOpen)}
         >
-          ♫<span> Music</span>
+          <ClubIcon name="music" size={16} />
+          <span>Music</span>
         </button>
       )}
       {import.meta.env.PROD && (
         <form method="post" action="/logout">
-          <button aria-label="Sign out of the club">Sign out</button>
+          <button aria-label="Sign out of the club">
+            <ClubIcon name="log-out" size={16} />
+            <span>Sign out</span>
+          </button>
         </form>
       )}
     </div>

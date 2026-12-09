@@ -8,6 +8,8 @@
 .coin-metrics>div+div { border-left:1px solid color-mix(in srgb,var(--coin-muted) 30%,transparent); }
 .coin-metrics strong { font-size:25px; line-height:1.2; font-weight:500; font-variant-numeric:tabular-nums; }
 .coin-metrics small { font-size:11px; letter-spacing:1px; color:var(--coin-muted); }
+.coin-records { display:flex; justify-content:center; gap:8px 18px; flex-wrap:wrap; color:var(--coin-muted); font-size:11px; margin:0 0 16px; }
+.coin-records span { white-space:nowrap; }
 .coin-board { position:relative; width:min(100%,570px); aspect-ratio:1; margin:0 auto 10px; overflow:hidden; isolation:isolate; border:2px solid #d5d5d5; border-radius:18px; background:#0c1120; touch-action:none; user-select:none; box-shadow:4px 4px 0 #a3a3a333; }
 .coin-intro { width:min(100%,570px); aspect-ratio:1; margin:0 auto 20px; display:grid; place-items:center; border:2px solid var(--coin-text); border-radius:18px; background:color-mix(in srgb,var(--coin-muted) 6%,var(--coin-surface)); }
 :root[data-theme=light] .coin-board { border-color:#262626; }

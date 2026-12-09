@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { io } from 'socket.io-client'
 import { multiplayer, solo, roomTypes } from '../../shared/catalog.mjs'
 import { ClubControls } from './club/ClubContext'
+import { ClubIcon } from './club/ClubIcon'
 import { useGameAudioFocus } from './club/club-state'
 import DrawingGame from './games/DrawingGame'
 import RhythmPlus from './games/RhythmPlus'
@@ -11,6 +12,7 @@ import AirSolo, { AirLobby, AirLive } from './games/AirHockey'
 import CoinSolo, { CoinLobby, CoinLive } from './games/CoinMaze'
 import AnimatedNumber from './club/AnimatedNumber'
 import SonglessSolo, { SonglessLive, SonglessRoomSetup } from './games/Songless'
+import BandleSolo, { BandleLive, BandleLobby, BandleRoomSetup } from './games/Bandle'
 import { Snake, Minesweeper } from './games/SoloClassics'
 
 const TileFit = lazy(() => import('./games/TileFit'))
@@ -22,7 +24,7 @@ const serverUrl =
 const openFrontUrl = import.meta.env.VITE_OPENFRONT_URL || 'https://openfront.io'
 const openFrontGame = {
   id: 'openfront', name: 'OpenFront', multi: true, solo: true,
-  category: 'Strategy', icon: '⚑',
+  category: 'Strategy', icon: 'flag',
   description: 'Build a nation, expand across the map, and outplay your rivals. OpenFront runs its own game server.',
 }
 const names = Object.fromEntries(multiplayer.map((game) => [game.id, game.name]))
@@ -121,9 +123,9 @@ function DailyPuzzleGame({ day, onBack }) {
   return (
     <section className="panel puzzle">
       <button className="text-button" onClick={onBack}>
-        ← Back to hub
+        <ClubIcon name="arrow-right" size={16} className="icon-back" /> Back to hub
       </button>
-      <div className="eyebrow">SOLO · DAILY PUZZLE</div>
+      <div className="eyebrow">Solo · Daily puzzle</div>
       <h2>Daily Five</h2>
       <p>Find today’s five-letter word in six tries. A new puzzle arrives at midnight UTC.</p>
       <div className="puzzle-grid" aria-label="Your guesses">
@@ -143,7 +145,7 @@ function DailyPuzzleGame({ day, onBack }) {
       </div>
       {finished ? (
         <p className="notice">
-          {guesses.includes(answer) ? 'Nicely done!' : `Today’s word was ${answer}.`} Come back
+          {guesses.includes(answer) ? 'Nicely done' : `Today’s word was ${answer}.`} Come back
           tomorrow.
         </p>
       ) : (
@@ -155,7 +157,7 @@ function DailyPuzzleGame({ day, onBack }) {
             onChange={(event) =>
               setGuess(event.target.value.toUpperCase().replace(/[^A-Z]/g, ''))
             }
-            placeholder="YOUR GUESS"
+            placeholder="Your guess"
           />
           <button className="primary" disabled={guess.length !== 5}>
             Guess
@@ -181,7 +183,7 @@ function RoomChat({ room, action, connected }) {
     <section className="room-chat" aria-labelledby="room-chat-title">
       <div className="room-chat-heading">
         <h3 id="room-chat-title">
-          <span aria-hidden="true">#</span> room-chat
+          Room chat
         </h3>
         <span className="room-chat-live">
           <span /> {room.players.filter((player) => player.connected).length} online
@@ -220,9 +222,8 @@ function RoomChat({ room, action, connected }) {
           })
         ) : (
           <div className="room-chat-empty">
-            <span aria-hidden="true">#</span>
-            <strong>Welcome to #room-chat</strong>
-            <p>This is the start of your private lobby conversation.</p>
+            <strong>Start the conversation</strong>
+            <p>Messages in this room stay with this lobby.</p>
           </div>
         )}
       </div>
@@ -236,15 +237,15 @@ function RoomChat({ room, action, connected }) {
         }}
       >
         <input
-          aria-label={`Message room-chat`}
+          aria-label="Write a room chat message"
           maxLength="240"
-          placeholder="Message #room-chat"
+          placeholder="Write a message"
           value={text}
           onChange={(event) => setText(event.target.value)}
           disabled={!connected}
         />
         <button disabled={!connected || !text.trim()} aria-label="Send message">
-          ↑
+          <ClubIcon name="send" size={16} />
         </button>
       </form>
     </section>
@@ -435,13 +436,10 @@ function App() {
       </a>
       <header className="topbar">
         <div className="brand">
-          <span className="brand-icon">✳</span> AFTERHOURS{' '}
+          <span className="brand-icon"><ClubIcon name="club-mark" size={20} /></span> AFTERHOURS{' '}
           <span className="brand-sub">/ GAME CLUB</span>
         </div>
         <div className="header-actions">
-          <div className="top-right">
-            <span className="status-dot" /> MADE FOR YOUR PEOPLE
-          </div>
           <ClubControls />
         </div>
       </header>
@@ -450,11 +448,25 @@ function App() {
           <div className="error" role="alert">
             {error}
             <button onClick={() => setError('')} aria-label="Dismiss error">
-              ×
+              <ClubIcon name="close" size={16} />
             </button>
           </div>
         )}
-        {page === 'songless-setup' ? (
+        {page === 'bandle-setup' ? (
+          <BandleRoomSetup
+            nickname={nickname}
+            onNickname={setNickname}
+            pending={pending}
+            onBack={() => setPage('hub')}
+            onCreate={({ audioMode, groupMode, listed, songOptions }) => enter('create', {
+              type: 'bandle-multiplayer',
+              bandleMode: audioMode,
+              songMode: groupMode,
+              songOptions,
+              listed,
+            })}
+          />
+        ) : page === 'songless-setup' ? (
           <SonglessRoomSetup
             nickname={nickname}
             onNickname={setNickname}
@@ -483,10 +495,15 @@ function App() {
                 )
             }
           />
+        ) : page === 'bandle' ? (
+          <section className="bandle-solo-shell">
+            <button className="text-button" onClick={() => setPage('hub')}><ClubIcon name="arrow-right" size={16} className="icon-back" /> Back to hub</button>
+            <BandleSolo />
+          </section>
         ) : ['snake', 'mines', 'adarkroom', 'rhythm-plus', 'songless', 'traffic-solo', 'air-solo', 'coin-solo', 'hunt-solo', 'tile-solo'].includes(page) ? (
           <section className={`panel solo-panel ${page === 'adarkroom' ? 'full-game' : ''}`}>
             <button className="text-button" onClick={() => setPage('hub')}>
-              ← Back to hub
+              <ClubIcon name="arrow-right" size={16} className="icon-back" /> Back to hub
             </button>
             {page === 'tile-solo' ? <Suspense fallback={<p role="status">Loading Tile Fit…</p>}><TileFit /></Suspense> : page === 'hunt-solo' ? <Suspense fallback={<p role="status">Loading Word Hunt…</p>}><WordHunt /></Suspense> : page === 'coin-solo' ? <CoinSolo /> : page === 'air-solo' ? <AirSolo /> : page === 'traffic-solo' ? <TrafficSolo /> : page === 'songless' ? (
               <SonglessSolo />
@@ -529,9 +546,9 @@ function App() {
             <div className="room-heading">
               <div>
                 <button className="text-button" onClick={leave}>
-                  ← Leave room
+                  <ClubIcon name="arrow-right" size={16} className="icon-back" /> Leave room
                 </button>
-                <div className="eyebrow">{room.type === 'cards' && room.cardOptions.mode === 'practice' ? 'SOLO · PRACTICE' : `MULTIPLAYER · ${roomTypes[room.type].category.toUpperCase()}`}</div>
+                <div className="eyebrow">{room.type === 'cards' && room.cardOptions.mode === 'practice' ? 'Solo practice' : `Multiplayer · ${roomTypes[room.type].category}`}</div>
                 <h1>{names[room.type]}</h1>
                 <p>
                   {connected
@@ -540,10 +557,10 @@ function App() {
                 </p>
               </div>
               {!(room.type === 'cards' && room.cardOptions.mode === 'practice') && <div className="room-code">
-                <span>ROOM CODE</span>
+                <span>Room code</span>
                 <strong>{room.code}</strong>
                 <small>Share this code with friends</small>
-                <button onClick={copyInvite}>{copied ? 'Copied!' : 'Copy invite link'}</button>
+                <button onClick={copyInvite}>{copied ? 'Copied' : 'Copy invite link'}</button>
               </div>}
             </div>
             <div className="room-layout">
@@ -554,17 +571,19 @@ function App() {
                   room.phase === 'lobby' ? <AirLobby room={room} action={action} connected={connected} /> : <AirLive room={room} action={action} connected={connected} />
                 ) : room.type === 'traffic' ? (
                   room.phase === 'lobby' ? <TrafficLobby room={room} action={action} connected={connected} /> : <TrafficLive room={room} action={action} connected={connected} />
+                ) : room.type === 'bandle-multiplayer' && room.phase === 'lobby' ? (
+                  <BandleLobby room={room} action={action} connected={connected} />
                 ) : room.phase === 'lobby' && room.type === 'cards' ? (
                   <CardLobby room={room} action={action} connected={connected} />
                 ) : room.phase === 'lobby' ? (
                   <>
                     <div className="section-title">
                       <div>
-                        <div className="eyebrow">THE WAITING ROOM</div>
-                        <h2>Get everyone in.</h2>
+                        <div className="eyebrow">The waiting room</div>
+                        <h2>Get everyone in</h2>
                       </div>
                       <span className="pill">
-                        {room.players.length} / {roomTypes[room.type].max} PLAYERS
+                        {room.players.length} / {roomTypes[room.type].max} players
                       </span>
                     </div>
                     <p>
@@ -622,12 +641,14 @@ function App() {
                       disabled={!host || !connected}
                       onClick={() => action({ type: 'start' })}
                     >
-                      {host ? 'Start game →' : 'Waiting for the host'}
+                      {host ? <>Start game <ClubIcon name="arrow-right" size={16} /></> : 'Waiting for the host'}
                     </button>
                     <p className="hint">{`Requires at least ${roomTypes[room.type].min} players.`}</p>
                   </>
                 ) : room.type === 'songless-multiplayer' ? (
                   <SonglessLive room={room} action={action} connected={connected} />
+                ) : room.type === 'bandle-multiplayer' ? (
+                  <BandleLive room={room} action={action} connected={connected} />
                 ) : ['sketch', 'telephone'].includes(room.type) ? (
                   <DrawingGame
                     key={`${room.code}-${room.game.step ?? room.game.turn}-${room.phase === 'lobby'}`}
@@ -646,14 +667,14 @@ function App() {
                   <>
                     <div className="section-title">
                       <div>
-                        <div className="eyebrow">LIVE STRATEGY</div>
+                        <div className="eyebrow">Live strategy</div>
                         <h2>
                           {room.phase === 'finished'
-                            ? `${playerName(room.game.winner)} wins!`
-                            : 'Claim the frontier.'}
+            ? `${playerName(room.game.winner)} wins`
+            : 'Claim the frontier'}
                         </h2>
                       </div>
-                      <span className="pill">1 SECOND TICKS</span>
+                      <span className="pill">1 second ticks</span>
                     </div>
                     <p>
                       Select one of your territories, choose an adjacent tile, and send troops.
@@ -726,7 +747,7 @@ function App() {
                 )}
               </section>
               <aside className="panel players-panel">
-                <div className="eyebrow">THE CREW</div>
+                <div className="eyebrow">The crew</div>
                 <h2>
                   Players <span>{room.players.length}</span>
                 </h2>
@@ -758,31 +779,31 @@ function App() {
                   ))}
                 </div>
                 <RoomChat room={room} action={action} connected={connected} />
-                <div className="aside-note">
-                  {(room.phase === 'lobby' || room.type === 'songless-multiplayer') &&
-                    !(room.type === 'cards' && room.cardOptions.mode === 'practice') && (
-                    <button
-                      className={`public-lobby-switch ${room.listed ? 'is-public' : ''}`}
-                      type="button"
-                      role="switch"
-                      aria-checked={room.listed}
-                      disabled={!host || !connected}
-                      onClick={() => action({ type: 'visibility', listed: !room.listed })}
-                    >
-                      <span aria-hidden="true"><i /></span>
-                      <span>
-                        <strong>{room.listed ? 'Public lobby' : 'Private lobby'}</strong>
-                        <small>
-                          {room.listed
-                            ? 'Visible on the home page'
-                            : host
-                              ? 'Show this room on the home page'
-                              : 'Only the host can change visibility'}
-                        </small>
-                      </span>
-                    </button>
-                    )}
-                </div>
+                {(room.phase === 'lobby' || room.type === 'songless-multiplayer') &&
+                  !(room.type === 'cards' && room.cardOptions.mode === 'practice') && (
+                    <div className="lobby-visibility-setting">
+                      <button
+                        className={`public-lobby-switch ${room.listed ? 'is-public' : ''}`}
+                        type="button"
+                        role="switch"
+                        aria-checked={room.listed}
+                        disabled={!host || !connected}
+                        onClick={() => action({ type: 'visibility', listed: !room.listed })}
+                      >
+                        <span aria-hidden="true"><i /></span>
+                        <span>
+                          <strong>{room.listed ? 'Public lobby' : 'Private lobby'}</strong>
+                          <small>
+                            {room.listed
+                              ? 'Visible on the home page'
+                              : host
+                                ? 'Show this room on the home page'
+                                : 'Only the host can change visibility'}
+                          </small>
+                        </span>
+                      </button>
+                    </div>
+                  )}
                 <div className="aside-note">
                   Good games are better together. Invite up to {roomTypes[room.type].max}{' '}
                   players.
@@ -794,26 +815,19 @@ function App() {
           <>
             <section className="hero">
               <div>
-                <div className="eyebrow">
-                  <span className="status-dot" /> YOUR PRIVATE GAME NIGHT
-                </div>
+                <div className="eyebrow">Your private game night</div>
                 <h1>
-                  Good times.
+                  Pick a game
                   <br />
-                  <span>Great company.</span>
+                  <span>Bring your people</span>
                 </h1>
                 <p>
-                  A little corner of the internet for big laughs, friendly rivalries, and one
-                  more round.
+                  A private game club for big laughs, friendly rivalries, and one more round.
                 </p>
-                <div className="hero-tags">
-                  <span>✳ &nbsp; PLAY TOGETHER</span>
-                  <span>◷ &nbsp; STAY A WHILE</span>
-                </div>
               </div>
               <div className="hero-art" aria-hidden="true">
                 <div className="art-card art-one">
-                  ✳
+                  <ClubIcon name="club-mark" size={34} />
                   <small>
                     GOOD
                     <br />
@@ -821,23 +835,22 @@ function App() {
                   </small>
                 </div>
                 <div className="art-card art-two">
-                  ☺
+                  <ClubIcon name="smile" size={34} />
                   <small>
                     GAME
                     <br />
                     NIGHT
                   </small>
                 </div>
-                <div className="art-spark">✦</div>
               </div>
             </section>
             <section className="join-bar">
               <div>
-                <div className="eyebrow">FIRST THINGS FIRST</div>
-                <h2>Make yourself at home.</h2>
+                <div className="eyebrow">Join the club</div>
+                <h2>Make yourself at home</h2>
               </div>
               <label>
-                YOUR NICKNAME
+                Your nickname
                 <input
                   id="nickname"
                   maxLength="20"
@@ -847,16 +860,16 @@ function App() {
                 />
               </label>
               <label>
-                HAVE A ROOM CODE?
+                Have a room code?
                 <div className="join-input">
                   <input
                     maxLength="6"
                     value={code}
                     onChange={(event) => setCode(event.target.value.toUpperCase())}
-                    placeholder="ENTER CODE"
+                    placeholder="Room code"
                   />
                   <button disabled={pending} onClick={() => enter('join', { code })}>
-                    {pending ? 'Joining…' : 'Join →'}
+                    {pending ? 'Joining…' : <>Join <ClubIcon name="arrow-right" size={16} /></>}
                   </button>
                 </div>
               </label>
@@ -864,10 +877,10 @@ function App() {
             <section className="public-lobbies" aria-labelledby="public-lobbies-title">
               <div className="public-lobbies-head">
                 <div>
-                  <div className="eyebrow">OPEN SEATS</div>
-                  <h2 id="public-lobbies-title">Lobbies happening now<span>.</span></h2>
+                  <div className="eyebrow">Open seats</div>
+                  <h2 id="public-lobbies-title">Open rooms</h2>
                 </div>
-                <p>Public to signed-in club members</p>
+                <p>Public rooms for signed-in club members</p>
               </div>
               {!publicRoomsLoaded ? (
                 <p className="lobby-directory-status" role="status">Looking for open rooms…</p>
@@ -877,9 +890,9 @@ function App() {
                     const game = roomTypes[publicRoom.type]
                     return (
                       <article className="public-room-card" key={publicRoom.code}>
-                        <div className="public-room-icon" aria-hidden="true">{game.icon}</div>
+                        <div className="public-room-icon" aria-hidden="true"><ClubIcon name={game.id} size={20} /></div>
                         <div className="public-room-copy">
-                          <span>{publicRoom.phase === 'lobby' ? 'WAITING FOR PLAYERS' : 'LIVE GAME'}</span>
+                          <span>{publicRoom.phase === 'lobby' ? 'Waiting for players' : 'Live game'}</span>
                           <h3>{game.name}</h3>
                           <p>
                             Hosted by {publicRoom.host}
@@ -895,7 +908,7 @@ function App() {
                           disabled={pending || publicRoom.players >= publicRoom.maxPlayers}
                           onClick={() => enter('join', { code: publicRoom.code })}
                         >
-                          {publicRoom.players >= publicRoom.maxPlayers ? 'Room full' : 'Join lobby →'}
+                          {publicRoom.players >= publicRoom.maxPlayers ? 'Room full' : <>Join lobby <ClubIcon name="arrow-right" size={16} /></>}
                         </button>
                       </article>
                     )
@@ -903,29 +916,29 @@ function App() {
                 </div>
               ) : (
                 <div className="lobby-directory-empty">
-                  <span aria-hidden="true">◎</span>
-                  <p>No public rooms right now. Create one and turn on Public lobby so friends can join from here.</p>
+                  <ClubIcon name="door-open" size={20} />
+                  <p>No public rooms yet. Create a room and make it public so friends can join.</p>
                 </div>
               )}
             </section>
             <section className="catalog">
               <div className="catalog-head">
                 <div>
-                  <div className="eyebrow">PICK YOUR PLAY</div>
+                  <div className="eyebrow">Pick a game</div>
                   <h2>
-                    The game shelf<span>.</span>
+                    The game shelf
                   </h2>
                 </div>
-                <p>Something for every kind of night.</p>
+                <p>Choose a game for tonight</p>
               </div>
               <div className="shelf-tools">
                 <label>
-                  Find your next game
+                  Search games
                   <input
                     aria-label="Search games"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search games or references…"
+                    placeholder="Search"
                   />
                 </label>
                 <div className="filter-tabs" aria-label="Filter games">
@@ -956,12 +969,10 @@ function App() {
                       className={`game-card ${game.category === 'Drawing' ? 'blue' : game.multi ? 'purple' : 'orange'}`}
                       key={game.id}
                     >
-                      <div className="game-icon" aria-hidden="true">
-                        {game.icon}
-                      </div>
+                      <div className="game-icon" aria-hidden="true"><ClubIcon name={game.id} size={20} /></div>
                       <span className="game-label">
-                        {game.category.toUpperCase()} ·{' '}
-                        {game.id === 'openfront' ? 'SOLO + MULTIPLAYER · SEPARATE APP' : game.multi ? `${game.min}–${game.max} PLAYERS` : 'SOLO'}
+                        {game.category} ·{' '}
+                        {game.id === 'openfront' ? 'Solo + multiplayer · separate app' : game.multi ? `${game.min}–${game.max} players` : 'Solo'}
                       </span>
                       <h3>{game.name}</h3>
                       <p>{game.description}</p>
@@ -975,12 +986,13 @@ function App() {
                       {game.id === 'openfront' ? <>
                         <small className="reference-label">OpenFrontIO fork · AGPL-3.0 · separate from Frontier</small>
                         <a className="game-link" href={openFrontUrl} target="_blank" rel="noopener noreferrer">
-                          {import.meta.env.VITE_OPENFRONT_URL ? 'Play OpenFront fork' : 'Open official OpenFront'} <span>↗</span>
+                          {import.meta.env.VITE_OPENFRONT_URL ? 'Play OpenFront fork' : 'Open official OpenFront'} <ClubIcon name="arrow-up-right" size={16} />
                         </a>
                       </> : <button
                         disabled={pending && game.multi}
                         onClick={() => {
                           if (game.id === 'songless-multiplayer') setPage('songless-setup')
+                          else if (game.id === 'bandle-multiplayer') setPage('bandle-setup')
                           else if (game.multi) enter('create', { type: game.id })
                           else {
                             setError('')
@@ -988,7 +1000,7 @@ function App() {
                           }
                         }}
                       >
-                        {game.multi ? 'Create room' : 'Play game'} <span>↗</span>
+                        {game.multi ? 'Create room' : 'Play game'} <ClubIcon name={game.multi ? 'arrow-up-right' : 'arrow-right'} size={16} />
                       </button>}
                     </article>
                   ))}
@@ -1001,8 +1013,8 @@ function App() {
         )}
       </main>
       <footer>
-        <span>✳ AFTERHOURS GAME CLUB</span>
-        <span>MADE FOR PLAYING, NOT SCROLLING.</span>
+        <span><ClubIcon name="club-mark" size={16} /> Afterhours Game Club</span>
+        <span>Made for playing, not scrolling</span>
       </footer>
     </div>
   )

@@ -1,5 +1,5 @@
 import { randomBytes, randomInt } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import {
   clipLength,
   clipPoints,
@@ -8,20 +8,15 @@ import {
   normalizeSongOptions,
   shuffled,
 } from '../../shared/songless-rules.mjs'
+import { sendBuffer } from '../media-response.js'
+import { defaultMusicLibrary, resolveMusicPath } from './music-library.js'
+import { renderWavExcerpt } from './audio-render.js'
 const key = () => randomBytes(24).toString('hex')
 const rng = () => randomInt(0, 2 ** 32) / 2 ** 32
-const manifest = JSON.parse(
-  readFileSync(new URL('../../private-media/manifest.json', import.meta.url)),
-)
-const metadata = JSON.parse(
-  readFileSync(new URL('../../private-media/songless-metadata.json', import.meta.url)),
-)
-export const songCatalog = manifest.tracks.map(({ id, name, artist }) => ({
-  ...metadata.tracks.find((t) => t.id === id),
-  id,
-  name,
-  artist,
+export const songCatalog = defaultMusicLibrary.map(({ id, name, artist, year, genres, cleanVerified, hit, difficulty }) => ({
+  id, name, artist, year, genres, cleanVerified, hit, difficulty,
 }))
+const sourcesById = new Map(defaultMusicLibrary.map((track) => [track.id, track]))
 export const SONG_MS = 20000,
   REVEAL_MS = 6000,
   COUNTDOWN_MS = 3000
@@ -37,7 +32,13 @@ function pcm(id) {
   }
   throw Error('Missing audio data.')
 }
-const samples = new Map(songCatalog.map((t) => [t.id, pcm(t.id)]))
+const samples = new Map()
+for (const track of songCatalog) {
+  const file = new URL(`../../private-media/songless/${track.id}.wav`, import.meta.url)
+  if (existsSync(file)) {
+    try { samples.set(track.id, pcm(track.id)) } catch {}
+  }
+}
 export function prefixWav(id, seconds) {
   const data = samples.get(id)
   if (!data) throw Error('Recording not found.')
@@ -57,8 +58,19 @@ export function prefixWav(id, seconds) {
   head.writeUInt32LE(size, 40)
   return Buffer.concat([head, data.subarray(0, size)])
 }
+export async function renderSonglessTrack(track, seconds) {
+  const duration = clipLength(seconds)
+  if (!track?.id) throw Error('Recording not found.')
+  if (samples.has(track.id)) return prefixWav(track.id, duration)
+  return renderWavExcerpt(resolveMusicPath(track), duration, 0, 22050)
+}
+export async function renderSonglessWav(id, seconds) {
+  const track = sourcesById.get(id)
+  if (!track) throw Error('Recording not found.')
+  return renderSonglessTrack(track, seconds)
+}
 export function beginSongless(room, now = Date.now(), random = rng) {
-  const options = normalizeSongOptions(room.songOptions, 4),
+  const options = normalizeSongOptions(room.songOptions),
     pool = filterSongs(songCatalog, options)
   if (!pool.length)
     throw Error(
@@ -215,14 +227,14 @@ export function registerSongless(app, rooms, { allowedOrigins = [] } = {}) {
     next()
   })
   app.get('/api/songless/catalog', (_req, res) => res.json({ tracks: songCatalog }))
-  app.get('/api/songless/solo/:id', (req, res) => {
+  app.get('/api/songless/solo/:id', async (req, res) => {
     try {
-      res.type('wav').send(prefixWav(req.params.id, Number(req.query.seconds)))
+      sendBuffer(req, res, await renderSonglessWav(req.params.id, Number(req.query.seconds)), 'audio/wav')
     } catch {
       res.status(400).json({ error: 'Invalid song or clip length.' })
     }
   })
-  app.get('/api/songless/clip/:key', (req, res) => {
+  app.get('/api/songless/clip/:key', async (req, res) => {
     for (const room of rooms.values()) {
       if (room.type !== 'songless-multiplayer' || !room.game) continue
       const g = room.game,
@@ -231,7 +243,11 @@ export function registerSongless(app, rooms, { allowedOrigins = [] } = {}) {
       if (!slot || !g.trackId) continue
       const seconds = room.phase === 'reveal' || s.done ? 30 : s.unlocked
       // Query strings cannot request more than this player's authoritative unlock.
-      return res.type('wav').send(prefixWav(g.trackId, seconds))
+      try {
+        return sendBuffer(req, res, await renderSonglessWav(g.trackId, seconds), 'audio/wav')
+      } catch {
+        return res.status(404).end()
+      }
     }
     res.status(404).end()
   })

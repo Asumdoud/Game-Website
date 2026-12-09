@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { formatTime } from '../../../shared/media-rules.mjs'
+import { ClubIcon } from './ClubIcon'
 const serverUrl =
   import.meta.env.VITE_SERVER_URL ||
   (import.meta.env.PROD ? location.origin : 'http://localhost:3001')
-export default function MediaPlayer({ open, onClose, exclusive }) {
+export default function MediaPlayer({ open, onToggle, exclusive }) {
   const audio = useRef(null),
     fileInput = useRef(null),
     blobUrls = useRef([]),
@@ -23,6 +24,49 @@ export default function MediaPlayer({ open, onClose, exclusive }) {
     [message, setMessage] = useState(''),
     [loading, setLoading] = useState(false)
   const track = tracks[index]
+  useEffect(() => {
+    let active = true
+    async function startLobbyRadio() {
+      try {
+        const response = await fetch(`${serverUrl}/api/library/tracks`, {
+          credentials: 'include',
+          cache: 'no-store',
+        })
+        const body = await response.json()
+        if (!response.ok) throw Error(body.error || 'Could not load lobby music.')
+        if (!active) return
+        const catalog = Array.isArray(body.tracks) ? body.tracks : []
+        setLibrary(catalog)
+        if (!catalog.length) {
+          setMessage('No lobby tracks are available yet.')
+          return
+        }
+        let previousId = null
+        try { previousId = localStorage.getItem('afterhours-last-radio-track') } catch {}
+        const choices = catalog.length > 1 ? catalog.filter((item) => item.id !== previousId) : catalog
+        const first = choices[Math.floor(Math.random() * choices.length)]
+        const remainder = catalog.filter((item) => item.id !== first.id)
+        for (let i = remainder.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1))
+          ;[remainder[i], remainder[j]] = [remainder[j], remainder[i]]
+        }
+        const queue = [first, ...remainder].map((item) => ({
+          ...item,
+          url: `${serverUrl}/api/library/audio/${encodeURIComponent(item.id)}`,
+        }))
+        wantPlay.current = true
+        setTracks(queue)
+        setIndex(0)
+        setSource('queue')
+        setMessage('')
+        try { localStorage.setItem('afterhours-last-radio-track', first.id) } catch {}
+      } catch (error) {
+        if (active) setMessage(error.message || 'Could not load lobby music.')
+      }
+    }
+    startLobbyRadio()
+    return () => { active = false }
+  }, [])
   useLayoutEffect(() => {
     exclusiveRef.current = exclusive
     if (exclusive) {
@@ -38,7 +82,7 @@ export default function MediaPlayer({ open, onClose, exclusive }) {
     const a = audio.current
     if (!a) return
     if (track && wantPlay.current && !exclusiveRef.current)
-      a.play().catch(() => setMessage('Press play to start listening.'))
+      a.play().catch(() => setMessage('Autoplay is blocked. Press Play to start lobby music.'))
   }, [track])
   useEffect(() => () => blobUrls.current.forEach((url) => URL.revokeObjectURL(url)), [])
   async function play() {
@@ -47,8 +91,9 @@ export default function MediaPlayer({ open, onClose, exclusive }) {
     try {
       await audio.current.play()
       if (exclusiveRef.current) audio.current.pause()
+      else setMessage('')
     } catch {
-      setMessage('This track could not play. Check the file or library connection.')
+      setMessage('Autoplay is blocked. Press Play to start lobby music.')
     }
   }
   function choose(i) {
@@ -112,9 +157,9 @@ export default function MediaPlayer({ open, onClose, exclusive }) {
   return (
     <section
       id="club-player"
-      className={`media-player ${!open || exclusive ? 'player-hidden' : ''}`}
+      className={`media-player ${!open ? 'player-collapsed' : ''} ${exclusive ? 'player-hidden' : ''}`}
       aria-label="Universal media player"
-      aria-hidden={!open || exclusive}
+      aria-hidden={exclusive}
     >
       <audio
         ref={audio}
@@ -148,17 +193,17 @@ export default function MediaPlayer({ open, onClose, exclusive }) {
       />
       <div className="player-header">
         <div>
-          <span className="eyebrow">AFTERHOURS RADIO</span>
-          <h2>{track?.name || 'Make it your soundtrack.'}</h2>
-          <p>{track?.artist || 'Your music follows you from game to game.'}</p>
+          <span className="eyebrow">Afterhours radio</span>
+          <h2>{track?.name || 'Lobby music'}</h2>
+          <p>{track?.artist || 'A soundtrack for your time in the club'}</p>
         </div>
-        <button aria-label="Close media player" onClick={onClose}>
-          ×
+        <button aria-label={open ? 'Collapse media player' : 'Expand media player'} title={open ? 'Collapse media player' : 'Expand media player'} onClick={onToggle}>
+          <ClubIcon name={open ? 'chevron-down' : 'music'} size={18} />
         </button>
       </div>
       <div className="transport">
         <button aria-label="Previous track" disabled={!track} onClick={() => advance(-1)}>
-          ⏮
+          <ClubIcon name="skip-back" size={18} />
         </button>
         <button
           className="primary"
@@ -171,10 +216,10 @@ export default function MediaPlayer({ open, onClose, exclusive }) {
             } else play()
           }}
         >
-          {playing ? 'Ⅱ' : '▶'}
+          <ClubIcon name={playing ? 'pause' : 'play'} size={18} />
         </button>
         <button aria-label="Next track" disabled={!track} onClick={() => advance()}>
-          ⏭
+          <ClubIcon name="skip-forward" size={18} />
         </button>
         <label className="seek">
           <span>{formatTime(position)}</span>
@@ -194,11 +239,14 @@ export default function MediaPlayer({ open, onClose, exclusive }) {
           <span>{formatTime(duration)}</span>
         </label>
       </div>
+      <div className="player-expanded" hidden={!open}>
       <div className="player-options">
         <button aria-pressed={shuffle} onClick={() => setShuffle((v) => !v)}>
+          <ClubIcon name="shuffle" size={16} />
           Shuffle
         </button>
         <button aria-pressed={repeat} onClick={() => setRepeat((v) => !v)}>
+          <ClubIcon name="repeat" size={16} />
           Repeat track
         </button>
         <label>
@@ -213,7 +261,7 @@ export default function MediaPlayer({ open, onClose, exclusive }) {
             onChange={(e) => setVolume(Number(e.target.value))}
           />
         </label>
-        <button onClick={() => fileInput.current.click()}>Add audio files</button>
+        <button onClick={() => fileInput.current.click()}><ClubIcon name="plus" size={16} /> Add audio files</button>
         <input
           ref={fileInput}
           type="file"
@@ -259,7 +307,7 @@ export default function MediaPlayer({ open, onClose, exclusive }) {
                   </small>
                 </span>
                 <button aria-label={`Add ${t.name} to queue`} onClick={() => addLibrary(t)}>
-                  ＋
+                  <ClubIcon name="plus" size={16} />
                 </button>
               </div>
             ))}
@@ -276,7 +324,7 @@ export default function MediaPlayer({ open, onClose, exclusive }) {
                   aria-current={i === index ? 'true' : undefined}
                 >
                   <b>
-                    {i === index ? '♫ ' : ''}
+                    {i === index && <ClubIcon name="music" size={14} />}
                     {t.name}
                   </b>
                   <small>{t.artist}</small>
@@ -292,7 +340,7 @@ export default function MediaPlayer({ open, onClose, exclusive }) {
                     setIndex((v) => Math.max(0, v - (i < v || i === tracks.length - 1 ? 1 : 0)))
                   }}
                 >
-                  ×
+                  <ClubIcon name="close" size={16} />
                 </button>
               </div>
             ))
@@ -309,6 +357,7 @@ export default function MediaPlayer({ open, onClose, exclusive }) {
           {message}
         </p>
       )}
+      </div>
     </section>
   )
 }

@@ -4,6 +4,7 @@ import './index.css'
 import './club/motion.css'
 import App from './App.jsx'
 import './club/refresh.css'
+import './club/unslop.css'
 import { ClubProvider } from './club/ClubContext'
 
 createRoot(document.getElementById('root')).render(
