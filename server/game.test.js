@@ -74,6 +74,11 @@ test('rooms enforce rules, hide hands, reconnect, and play both games', async (t
   assert.equal(a.state.phase, 'submit')
   assert.equal(b.state.game.hand.length, 10)
   assert.equal(a.state.players[1].hand, undefined)
+  assert.ok(!(await request(a, 'action', {
+    type: 'temporary-choice',
+    roundId: a.state.game.roundId,
+    allow: false,
+  })).error)
   assert.ok(
     (
       await request(a, 'action', {
