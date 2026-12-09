@@ -171,7 +171,7 @@ export function startCards(
 }
 export function beginCardRound(room, now = Date.now()) {
   const g = room.game
-  for (const s of g.submissions) g.discard.push(...s.cards)
+  for (const s of g.submissions) if (!s.temporary) g.discard.push(...s.cards)
   g.submissions = []
   g.wagers = {}
   g.winnerPot = 0
@@ -233,6 +233,7 @@ export function cardView(room, player) {
           playerId: g.winner.playerId,
           texts: g.winner.cards.map((c) => c.text),
           text: g.winner.cards.map((c) => c.text).join(' / '),
+          ...(revealed && g.winner.temporary ? { temporaryWager: g.winner.temporaryWager } : {}),
         }
       : null,
     champion: g.champion,
@@ -282,7 +283,10 @@ function chooseWinner(room, submissionId) {
     p = s && room.players.find((p) => p.id === s.playerId)
   if (!s || !p) throw Error('That play is no longer available.')
   const pot = Object.values(g.wagers).reduce((sum, n) => sum + n, 0)
-  p.score += 1 + pot
+  p.score += 1 + pot + (s.temporary ? s.temporaryWager : 0)
+  for (const submission of g.submissions) {
+    if (submission.temporary) submission.temporaryWagerResolved = true
+  }
   g.winnerPot = pot
   g.wagers = {}
   g.winner = s
@@ -324,6 +328,24 @@ export function cardAction(room, player, data, now = Date.now()) {
     player.hand = []
     fill(room, player, 10 + (g.prompt.draw || 0))
     g.preview = null
+    return
+  }
+  if (data.type === 'temporary-submit' && room.cardOptions.mode === 'classic' &&
+      room.phase === 'submit' && player.id !== g.czarId && g.temporaryPlaysEnabled === true) {
+    if (g.submissions.some((s) => s.playerId === player.id))
+      throw Error('Your play is already submitted.')
+    if (data.extraCardIds !== undefined || !Array.isArray(data.texts) ||
+        data.texts.length !== g.prompt.pick || data.texts.some((text) =>
+          typeof text !== 'string' || !text.trim() || text.trim().length > 500))
+      throw Error(`Provide exactly ${g.prompt.pick} answers of up to 500 characters.`)
+    const wager = temporaryPlayWager(g.roundsPlayed)
+    if (player.score < wager) throw Error('You do not have enough points for this wager.')
+    player.score -= wager
+    g.submissions.push({
+      id: randomUUID(), playerId: player.id, cards: data.texts.map((text) => ({ text: text.trim() })),
+      temporary: true, temporaryWager: wager, temporaryWagerResolved: false,
+    })
+    readyToJudge(room, now)
     return
   }
   if (data.type === 'submit' && room.phase === 'submit' && player.id !== g.czarId) {
@@ -398,7 +420,7 @@ export function cardLeave(room, player, now = Date.now()) {
   g.discard.push(...player.hand)
   player.hand = []
   const own = g.submissions.filter((s) => s.playerId === player.id)
-  own.forEach((s) => g.discard.push(...s.cards))
+  own.forEach((s) => { if (!s.temporary) g.discard.push(...s.cards) })
   g.submissions = g.submissions.filter((s) => s.playerId !== player.id)
   if (room.cardOptions.mode === 'practice') return
   if (room.phase === 'finished') return

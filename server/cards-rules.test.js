@@ -36,7 +36,7 @@ const physicallyHeld = (r) => [
   ...r.game.drawPile,
   ...r.game.discard,
   ...r.players.flatMap((p) => p.hand),
-  ...r.game.submissions.flatMap((s) => s.cards),
+  ...r.game.submissions.filter((s) => !s.temporary).flatMap((s) => s.cards),
 ]
 test('temporary wager uses resolved rounds and never falls below one', () => {
   assert.deepEqual([0, 1, 6, 7, 10].map(temporaryPlayWager), [1, 1, 1, 2, 3])
@@ -327,4 +327,111 @@ test('point wagers create separate anonymous ordered plays, transfer the pot onc
   assert.equal(q.game.temporaryPlaysEnabled, false)
   assert.equal(p.score, 1)
   assert.equal(Object.keys(q.game.wagers).length, 0)
+})
+
+test('temporary Pick 1/2/3 plays are trimmed, anonymous and do not consume physical cards', () => {
+  for (const pick of [1, 2, 3]) {
+    const r = table()
+    startCards(r, 0, () => 0.5)
+    cardAction(r, r.players[0], { type: 'temporary-choice', roundId: r.game.roundId, allow: true })
+    r.game.promptPile.push(packs.classic.prompts.find((p) => p.pick === pick))
+    beginCardRound(r, 1)
+    const [czar, submitter, other] = r.players
+    submitter.score = 10
+    const hand = [...submitter.hand]
+    cardAction(r, submitter, { type: 'temporary-submit', roundId: r.game.roundId, texts: Array.from({ length: pick }, (_, i) => `  temporary ${i}  `) })
+    const entry = r.game.submissions[0]
+    assert.deepEqual(entry.cards, Array.from({ length: pick }, (_, i) => ({ text: `temporary ${i}` })))
+    assert.equal(entry.temporary, true)
+    assert.equal(entry.temporaryWager, 1)
+    assert.equal(entry.temporaryWagerResolved, false)
+    assert.equal(submitter.score, 9)
+    assert.deepEqual(submitter.hand, hand)
+    cardAction(r, other, play(r, other))
+    assert.equal(r.phase, 'judge')
+    for (const item of cardView(r, czar).submissions) {
+      assert.equal(item.playerId, undefined)
+      assert.equal(item.temporary, undefined)
+      assert.equal(item.temporaryWager, undefined)
+    }
+  }
+})
+
+test('temporary submission validates mode, decision, player, phase, text, score and exclusivity', () => {
+  const r = table(4)
+  startCards(r, 0, () => 0.5)
+  const [host, player, other, last] = r.players
+  const action = (texts = Array.from({ length: r.game.prompt.pick }, () => 'answer')) => ({ type: 'temporary-submit', roundId: r.game.roundId, texts })
+  player.score = 2
+  assert.throws(() => cardAction(r, player, action()))
+  cardAction(r, host, { type: 'temporary-choice', roundId: r.game.roundId, allow: false })
+  assert.throws(() => cardAction(r, player, action()))
+  r.game.temporaryPlaysEnabled = true
+  r.game.promptPile.push(packs.classic.prompts.find((p) => p.pick === 1))
+  beginCardRound(r, 1)
+  assert.throws(() => cardAction(r, host, action()))
+  for (const texts of [null, [], [4], [''], ['   '], ['x'.repeat(501)]]) assert.throws(() => cardAction(r, player, action(texts)))
+  assert.throws(() => cardAction(r, player, { ...action(), extraCardIds: [] }))
+  player.score = 0
+  assert.throws(() => cardAction(r, player, action()))
+  assert.equal(player.score, 0)
+  player.score = 2
+  r.game.promptPile.push(packs.classic.prompts.find((p) => p.pick === 1))
+  beginCardRound(r, 1)
+  cardAction(r, player, action(['x'.repeat(500)]))
+  assert.throws(() => cardAction(r, player, action()))
+  assert.throws(() => cardAction(r, player, play(r, player)))
+  cardAction(r, other, play(r, other))
+  cardAction(r, last, play(r, last))
+  assert.equal(r.phase, 'judge')
+  assert.throws(() => cardAction(r, other, action()))
+  const q = table(1)
+  q.cardOptions.mode = 'practice'
+  startCards(q, 0, () => 0.5)
+  q.players[0].score = 10
+  assert.throws(() => cardAction(q, q.players[0], { type: 'temporary-submit', roundId: q.game.roundId, texts: ['answer'] }))
+  assert.equal(q.players[0].score, 10)
+})
+
+test('temporary stakes settle separately from ordinary pot and never enter reusable decks', () => {
+  const r = table(4)
+  r.cardOptions.target = 0
+  startCards(r, 0, () => 0.5)
+  const [czar, author, bettor, loser] = r.players
+  cardAction(r, czar, { type: 'temporary-choice', roundId: r.game.roundId, allow: true })
+  r.game.roundsPlayed = 10
+  author.score = 3; bettor.score = 1; loser.score = 3
+  const before = physicallyHeld(r).length
+  const texts = Array.from({ length: r.game.prompt.pick }, (_, i) => `unique temporary ${i}`)
+  cardAction(r, author, { type: 'temporary-submit', roundId: r.game.roundId, texts })
+  cardAction(r, bettor, { ...play(r, bettor), extraCardIds: bettor.hand.slice(r.game.prompt.pick, r.game.prompt.pick * 2).map((c) => c.id) })
+  cardAction(r, loser, { type: 'temporary-submit', roundId: r.game.roundId, texts: texts.map((t) => `losing ${t}`) })
+  const winning = r.game.submissions.find((s) => s.playerId === author.id)
+  assert.equal(author.score, 0)
+  assert.deepEqual(r.game.wagers, { [bettor.id]: 1 })
+  cardAction(r, czar, { type: 'judge', roundId: r.game.roundId, submissionId: winning.id })
+  assert.equal(author.score, 5)
+  assert.equal(loser.score, 0)
+  assert.equal(r.game.winnerPot, 1)
+  assert.equal(r.game.roundsPlayed, 11)
+  assert.ok(r.game.submissions.filter((s) => s.temporary).every((s) => s.temporaryWagerResolved))
+  assert.equal(cardView(r, author).winner.temporaryWager, 3)
+  assert.deepEqual(cardView(r, author).winner.texts, texts)
+  cardAction(r, czar, { type: 'next', roundId: r.game.roundId })
+  assert.equal(r.game.roundsPlayed, 11)
+  assert.equal(physicallyHeld(r).length, before)
+  assert.ok(physicallyHeld(r).every((c) => !c.text.includes('unique temporary')))
+  assert.ok(!JSON.stringify([r.game.prompt, r.game.promptPile]).includes('unique temporary'))
+})
+
+test('departing temporary submission never enters the discard pile', () => {
+  const r = table(4)
+  startCards(r, 0, () => 0.5)
+  cardAction(r, r.players[0], { type: 'temporary-choice', roundId: r.game.roundId, allow: true })
+  const player = r.players[1]
+  player.score = 1
+  cardAction(r, player, { type: 'temporary-submit', roundId: r.game.roundId, texts: Array.from({ length: r.game.prompt.pick }, () => 'departing temporary text') })
+  r.players.splice(1, 1)
+  cardLeave(r, player)
+  assert.ok(r.game.discard.every((c) => c.text !== 'departing temporary text'))
 })
