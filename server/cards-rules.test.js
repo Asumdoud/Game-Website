@@ -11,6 +11,7 @@ import {
   setCardBots,
   normalizeCardOptions,
   selectedCardContent,
+  temporaryPlayWager,
 } from './games/cards-game.js'
 const person = (id) => ({ id, name: id, socketId: id, score: 0, hand: [] })
 const table = (count = 3) => ({
@@ -26,12 +27,59 @@ const play = (room, player) => ({
   roundId: room.game.roundId,
   cardIds: player.hand.slice(0, room.game.prompt.pick).map((c) => c.id),
 })
+const startClassic = (room, ...args) => {
+  startCards(room, ...args)
+  const host = room.players.find((p) => p.id === room.hostId)
+  cardAction(room, host, { type: 'temporary-choice', roundId: room.game.roundId, allow: false })
+}
 const physicallyHeld = (r) => [
   ...r.game.drawPile,
   ...r.game.discard,
   ...r.players.flatMap((p) => p.hand),
   ...r.game.submissions.flatMap((s) => s.cards),
 ]
+test('temporary wager uses resolved rounds and never falls below one', () => {
+  assert.deepEqual([0, 1, 6, 7, 10].map(temporaryPlayWager), [1, 1, 1, 2, 3])
+})
+test('classic choice is host-only, required, fixed and resets for a new match', () => {
+  const r = table(), [host, player, other] = r.players
+  startCards(r, 0, () => 0.5)
+  const choice = (allow) => ({ type: 'temporary-choice', roundId: r.game.roundId, allow })
+  assert.equal(cardView(r, player).temporaryPlaysEnabled, null)
+  assert.equal(cardView(r, player).roundsPlayed, 0)
+  assert.equal(cardView(r, player).temporaryWager, 1)
+  assert.throws(() => cardAction(r, player, choice(true)))
+  assert.throws(() => cardAction(r, player, play(r, player)))
+  assert.throws(() => cardAction(r, host, choice('false')))
+  assert.throws(() => cardAction(r, host, { ...choice(false), roundId: 'old' }))
+  cardAction(r, host, choice(false))
+  assert.throws(() => cardAction(r, host, choice(true)))
+  cardAction(r, player, play(r, player))
+  cardAction(r, other, play(r, other))
+  cardAction(r, host, { type: 'judge', roundId: r.game.roundId, submissionId: r.game.submissions[0].id })
+  assert.equal(cardView(r, player).roundsPlayed, 1)
+  cardAction(r, host, { type: 'next', roundId: r.game.roundId })
+  assert.equal(cardView(r, player).temporaryPlaysEnabled, false)
+  startCards(r, 0, () => 0.5)
+  assert.equal(r.game.roundsPlayed, 0)
+  assert.equal(r.game.temporaryPlaysEnabled, null)
+})
+test('current host can decide after host transfer; bots wait for the decision', () => {
+  const r = table(1)
+  setCardBots(r, 2)
+  startCards(r, 0, () => 0.5)
+  assert.equal(cardsTick(r, 750), false)
+  assert.equal(r.game.submissions.length, 0)
+  cardAction(r, r.players[0], { type: 'temporary-choice', roundId: r.game.roundId, allow: true })
+  assert.equal(cardsTick(r, 750), true)
+  const q = table()
+  startCards(q, 0, () => 0.5)
+  q.hostId = q.players[1].id
+  const choice = { type: 'temporary-choice', roundId: q.game.roundId, allow: true }
+  assert.throws(() => cardAction(q, q.players[0], choice))
+  cardAction(q, q.players[1], choice)
+  assert.equal(q.game.temporaryPlaysEnabled, true)
+})
 test('Xyzzy licensed catalog keeps 42 complete pack memberships and deduplicates shared cards', () => {
   const decks = Object.entries(packs).filter(([, pack]) => pack.collection === 'xyzzy-archive')
   assert.equal(decks.length, 42)
@@ -76,7 +124,7 @@ test('classic printable content retains edition/license and valid ordered draw/p
 })
 test('Pick2/3 validate exact private ownership, uniqueness, order, round identity and anonymous judging', () => {
   const r = table()
-  startCards(r, 0, () => 0.5)
+  startClassic(r, 0, () => 0.5)
   r.game.promptPile.push(packs.classic.prompts.find((p) => p.pick === 3))
   beginCardRound(r, 1000)
   const [a, b, c] = r.players,
@@ -126,7 +174,7 @@ test('discard reshuffling conserves physical cards over many small-deck rounds a
   const r = table()
   r.enabled = ['core']
   r.cardOptions.target = 0
-  startCards(r, 0, () => 0.5)
+  startClassic(r, 0, () => 0.5)
   for (let round = 0; round < 30; round++) {
     const g = r.game,
       czar = r.players.find((p) => p.id === g.czarId)
@@ -157,7 +205,7 @@ test('solo computer seats submit privately, rotate into random judging and canno
   const r = table(1)
   assert.throws(() => startCards(r))
   setCardBots(r, 2)
-  startCards(r, 0, () => 0.5)
+  startClassic(r, 0, () => 0.5)
   assert.equal(cardsTick(r, 749), false)
   assert.equal(cardsTick(r, 750), true)
   assert.equal(r.phase, 'judge')
@@ -189,6 +237,7 @@ test('practice previews preserve reading order without consuming cards or score;
   r.cardOptions.mode = 'practice'
   startCards(r, 0, () => 0.5)
   assert.equal(r.phase, 'practice')
+  assert.throws(() => cardAction(r, r.players[0], { type: 'temporary-choice', roundId: r.game.roundId, allow: true }))
   const g = r.game,
     p = r.players[0],
     ids = p.hand.slice(0, g.prompt.pick).map((c) => c.id),
@@ -212,7 +261,7 @@ test('departed judge or winner cannot deadlock a round; winner-led rotation and 
   const r = table(4)
   r.cardOptions.packingHeat = true
   r.cardOptions.meritocracy = true
-  startCards(r, 0, () => 0.5)
+  startClassic(r, 0, () => 0.5)
   r.game.promptPile.push(packs.classic.prompts.find((p) => p.pick === 2))
   beginCardRound(r, 100)
   assert.equal(r.players[1].hand.length, 11)
@@ -235,7 +284,7 @@ test('point wagers create separate anonymous ordered plays, transfer the pot onc
   const r = table(4)
   r.enabled = ['core']
   r.cardOptions.target = 0
-  startCards(r, 0, () => 0.5)
+  startClassic(r, 0, () => 0.5)
   const [a, b, c, d] = r.players,
     g = r.game
   b.score = 1
@@ -263,7 +312,7 @@ test('point wagers create separate anonymous ordered plays, transfer the pot onc
   assert.equal(g.winnerPot, 2)
   const q = table(4)
   q.enabled = ['core']
-  startCards(q, 0, () => 0.5)
+  startClassic(q, 0, () => 0.5)
   q.players[1].score = 1
   const p = q.players[1],
     pick = q.game.prompt.pick
@@ -274,6 +323,8 @@ test('point wagers create separate anonymous ordered plays, transfer the pot onc
   assert.equal(p.score, 0)
   const judge = q.players.shift()
   cardLeave(q, judge, 1000)
+  assert.equal(q.game.roundsPlayed, 0)
+  assert.equal(q.game.temporaryPlaysEnabled, false)
   assert.equal(p.score, 1)
   assert.equal(Object.keys(q.game.wagers).length, 0)
 })

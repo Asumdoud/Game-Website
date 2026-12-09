@@ -8,6 +8,7 @@ const shuffle = (items, random = () => randomInt(2 ** 32) / 2 ** 32) => {
   }
   return values
 }
+export const temporaryPlayWager = (roundsPlayed) => Math.max(1, Math.ceil(roundsPlayed / 3 - 1))
 export const defaultCardOptions = () => ({
   mode: 'classic',
   target: 0,
@@ -157,6 +158,8 @@ export function startCards(
     discard: [],
     promptPile: shuffle(content.prompts, random),
     round: 0,
+    roundsPlayed: 0,
+    temporaryPlaysEnabled: null,
     order: room.players.map((p) => p.id),
     czarIndex: 0,
     submissions: [],
@@ -202,6 +205,9 @@ export function cardView(room, player) {
     revealed = ['result', 'finished'].includes(room.phase)
   return {
     round: g.round,
+    roundsPlayed: g.roundsPlayed,
+    temporaryPlaysEnabled: g.temporaryPlaysEnabled,
+    temporaryWager: temporaryPlayWager(g.roundsPlayed),
     roundId: g.roundId,
     czarId: g.czarId,
     prompt: g.prompt.text,
@@ -280,6 +286,7 @@ function chooseWinner(room, submissionId) {
   g.winnerPot = pot
   g.wagers = {}
   g.winner = s
+  g.roundsPlayed++
   room.phase = 'result'
   if (room.cardOptions.target && p.score >= room.cardOptions.target) {
     g.champion = p.id
@@ -291,6 +298,12 @@ export function cardAction(room, player, data, now = Date.now()) {
   const g = room.game
   if (!g || data.roundId !== g.roundId)
     throw Error('This round has changed. Use the current hand.')
+  if (data.type === 'temporary-choice' && room.cardOptions.mode === 'classic' &&
+      room.phase === 'submit' && player.id === room.hostId &&
+      g.temporaryPlaysEnabled === null && typeof data.allow === 'boolean') {
+    g.temporaryPlaysEnabled = data.allow
+    return
+  }
   if (room.phase === 'practice' && data.type === 'practice-preview') {
     g.preview = orderedCards(player, data, g.prompt.pick).map((c) => c.text)
     return
@@ -314,6 +327,7 @@ export function cardAction(room, player, data, now = Date.now()) {
     return
   }
   if (data.type === 'submit' && room.phase === 'submit' && player.id !== g.czarId) {
+    if (g.temporaryPlaysEnabled === null) throw Error('Wait for the host to choose temporary play settings.')
     if (g.submissions.some((s) => s.playerId === player.id))
       throw Error('Your play is already submitted.')
     const cards = orderedCards(player, data, g.prompt.pick)
@@ -351,6 +365,7 @@ export function cardsTick(room, now = Date.now()) {
   const g = room.game
   if (!g || now < g.botDue || !['submit', 'judge'].includes(room.phase)) return false
   if (room.phase === 'submit') {
+    if (room.cardOptions.mode === 'classic' && g.temporaryPlaysEnabled === null) return false
     let changed = false
     for (const p of room.players.filter(
       (p) => p.bot && p.id !== g.czarId && !g.submissions.some((s) => s.playerId === p.id),

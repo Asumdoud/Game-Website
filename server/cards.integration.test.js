@@ -79,6 +79,8 @@ test('real card tables support private ordered plays, match end, solo bots, prac
   assert.equal(a.state.players[1].hand, undefined)
   assert.equal(a.state.game.drawPile, undefined)
   const oldRound = a.state.game.roundId
+  assert.ok((await request(b, 'action', { type: 'submit', roundId: oldRound, cardIds: b.state.game.hand.slice(0, b.state.game.pick).map((c) => c.id) })).error)
+  assert.ok(!(await request(a, 'action', { type: 'temporary-choice', roundId: oldRound, allow: false })).error)
   for (const s of [b, c])
     await request(s, 'action', {
       type: 'submit',
@@ -117,6 +119,8 @@ test('real card tables support private ordered plays, match end, solo bots, prac
     options: { mode: 'classic', target: 1 },
   })
   await request(solo, 'action', { type: 'start' })
+  await until(() => solo.state?.phase === 'submit')
+  assert.ok(!(await request(solo, 'action', { type: 'temporary-choice', roundId: solo.state.game.roundId, allow: false })).error)
   await until(() => solo.state?.phase === 'judge')
   assert.equal(solo.state.players.filter((p) => p.bot).length, 2)
   await request(solo, 'action', {
