@@ -409,6 +409,17 @@ export function cardsTick(room, now = Date.now()) {
   }
   return false
 }
+export function refundTemporaryWagers(room, departingPlayer = null) {
+  for (const submission of room.game?.submissions || []) {
+    if (!submission.temporary || submission.temporaryWagerResolved) continue
+    const player = departingPlayer
+      ? (submission.playerId === departingPlayer.id ? departingPlayer : null)
+      : room.players.find((p) => p.id === submission.playerId)
+    if (!player) continue
+    player.score += submission.temporaryWager
+    submission.temporaryWagerResolved = true
+  }
+}
 export function cardLeave(room, player, now = Date.now()) {
   const g = room.game,
     previousIndex = g.order.indexOf(player.id)
@@ -419,12 +430,14 @@ export function cardLeave(room, player, now = Date.now()) {
   }
   g.discard.push(...player.hand)
   player.hand = []
+  refundTemporaryWagers(room, player)
   const own = g.submissions.filter((s) => s.playerId === player.id)
   own.forEach((s) => { if (!s.temporary) g.discard.push(...s.cards) })
   g.submissions = g.submissions.filter((s) => s.playerId !== player.id)
   if (room.cardOptions.mode === 'practice') return
   if (room.phase === 'finished') return
   if (room.players.length < 3) {
+    refundTemporaryWagers(room)
     for (const p of room.players) p.score += g.wagers?.[p.id] || 0
     g.wagers = {}
     room.phase = 'lobby'
@@ -432,6 +445,7 @@ export function cardLeave(room, player, now = Date.now()) {
     return
   }
   if (g.czarId === player.id) {
+    refundTemporaryWagers(room)
     for (const p of room.players) p.score += g.wagers?.[p.id] || 0
     g.wagers = {}
     g.czarIndex = previousIndex % room.players.length

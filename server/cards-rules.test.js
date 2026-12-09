@@ -12,6 +12,7 @@ import {
   normalizeCardOptions,
   selectedCardContent,
   temporaryPlayWager,
+  refundTemporaryWagers,
 } from './games/cards-game.js'
 const person = (id) => ({ id, name: id, socketId: id, score: 0, hand: [] })
 const table = (count = 3) => ({
@@ -434,4 +435,95 @@ test('departing temporary submission never enters the discard pile', () => {
   r.players.splice(1, 1)
   cardLeave(r, player)
   assert.ok(r.game.discard.every((c) => c.text !== 'departing temporary text'))
+})
+
+const submitTemporary = (r, p) => {
+  p.score = 3
+  cardAction(r, p, { type: 'temporary-submit', roundId: r.game.roundId, texts: Array.from({ length: r.game.prompt.pick }, () => 'temporary refund') })
+}
+const refundTable = (count = 4) => {
+  const r = table(count)
+  startCards(r, 0, () => 0.5)
+  cardAction(r, r.players[0], { type: 'temporary-choice', roundId: r.game.roundId, allow: true })
+  r.game.roundsPlayed = 10
+  return r
+}
+
+test('departing temporary submitter receives unresolved wager once without polluting discard', () => {
+  const r = refundTable()
+  const player = r.players[1]
+  submitTemporary(r, player)
+  const submission = r.game.submissions[0]
+  r.players.splice(1, 1)
+  cardLeave(r, player)
+  assert.equal(player.score, 3)
+  assert.equal(submission.temporaryWagerResolved, true)
+  assert.ok(r.game.discard.every((c) => c.text !== 'temporary refund'))
+  refundTemporaryWagers(r, player)
+  assert.equal(player.score, 3)
+  assert.equal(r.game.roundsPlayed, 10)
+})
+
+test('czar departure refunds every unresolved remaining temporary wager once', () => {
+  const r = refundTable(5)
+  const [czar, a, b] = r.players
+  submitTemporary(r, a)
+  submitTemporary(r, b)
+  const submissions = [...r.game.submissions]
+  r.players.shift()
+  cardLeave(r, czar)
+  assert.equal(a.score, 3)
+  assert.equal(b.score, 3)
+  assert.ok(submissions.every((s) => s.temporaryWagerResolved))
+  assert.equal(r.game.roundsPlayed, 10)
+  refundTemporaryWagers(r)
+  assert.equal(a.score, 3)
+  assert.equal(b.score, 3)
+})
+
+test('undersized table refunds departing and remaining players before canceling', () => {
+  const r = refundTable(3)
+  const [, a, b] = r.players
+  submitTemporary(r, a)
+  submitTemporary(r, b)
+  const game = r.game
+  r.players.splice(1, 1)
+  cardLeave(r, a)
+  assert.equal(a.score, 3)
+  assert.equal(b.score, 3)
+  assert.equal(game.roundsPlayed, 10)
+  assert.equal(r.game, null)
+  assert.equal(r.phase, 'lobby')
+})
+
+test('refund helper is idempotent and does not refund judged winners or losers', () => {
+  const r = refundTable(4)
+  const [czar, winner, loser, other] = r.players
+  submitTemporary(r, winner)
+  submitTemporary(r, loser)
+  cardAction(r, other, play(r, other))
+  const entry = r.game.submissions.find((s) => s.playerId === winner.id)
+  cardAction(r, czar, { type: 'judge', roundId: r.game.roundId, submissionId: entry.id })
+  assert.equal(winner.score, 4)
+  assert.equal(loser.score, 0)
+  refundTemporaryWagers(r)
+  refundTemporaryWagers(r, winner)
+  refundTemporaryWagers(r, loser)
+  assert.equal(winner.score, 4)
+  assert.equal(loser.score, 0)
+})
+
+test('refund helper marks stakes once and limits departing-player refunds to that player', () => {
+  const r = refundTable(4)
+  const [, a, b] = r.players
+  submitTemporary(r, a)
+  submitTemporary(r, b)
+  refundTemporaryWagers(r, a)
+  refundTemporaryWagers(r, a)
+  assert.equal(a.score, 3)
+  assert.equal(b.score, 0)
+  refundTemporaryWagers(r)
+  refundTemporaryWagers(r)
+  assert.equal(a.score, 3)
+  assert.equal(b.score, 3)
 })
