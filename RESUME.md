@@ -1,5 +1,35 @@
 # Resume checkpoint — main integration
 
+## CAH temporary wagered plays — 2026-12-10
+
+Tasks 1–4 are implemented and committed through `0b8e332`. The Task 5 project-record changes are in `README.md`, `docs/requirements.md`, `IMPLEMENTATION_PROGRESS.md`, and this checkpoint. The existing intentional amendment to `docs/superpowers/plans/2026-12-09-cah-temporary-plays.md` is unchanged and is to be included with these records in the final local documentation commit.
+
+The host makes one fixed match-wide choice in a Classic match before submissions are accepted; a new match resets the choice. Practice remains unchanged. A temporary play replaces the submitter’s normal primary hand play and contains exactly the prompt’s Pick count of trimmed, non-empty answers (maximum 500 characters each). Its stake is `max(1, ceil(roundsPlayed / 3 - 1))`, based only on rounds already resolved with a winner. The stake is deducted on acceptance; a winning play receives the stake back plus the normal round point, a losing stake is forfeited separately from the ordinary wager pot, and unresolved stakes refund if the submitter leaves or the round is canceled. Temporary answer text is limited to current match memory and is not dealt, placed in draw/discard piles, saved, or added to a reusable pack.
+
+**Implementation status:** the source implementation and automated coverage for the feature are complete through Task 4. Final manual Safari interaction verification is still incomplete.
+
+**Commands run from this worktree root and outcomes:**
+
+- `npm run test --workspace server -- cards-rules.test.js card-catalog.test.js cards.integration.test.js game.test.js` — passed, 27 tests, 0 failures.
+- `npm test` — passed, 110 tests, 0 failures. Test fixtures printed wake-coordinator diagnostic messages; the command exited successfully.
+- `node --test client/src/games/CardGame.test.js` — passed, 5 SSR regression tests, 0 failures.
+- `npm run lint` — passed, 0 warnings and 0 errors.
+- `npm run build` — passed; Vite emitted its existing large-chunk advisory for the Word Hunt bundle (>500 kB).
+- `git diff --check` — passed after the checkpoint edit (exit 0; no output).
+- `git --no-optional-locks status --short` — before staging, listed exactly these five modified files:
+
+  ```text
+   M IMPLEMENTATION_PROGRESS.md
+   M README.md
+   M RESUME.md
+   M docs/requirements.md
+   M docs/superpowers/plans/2026-12-09-cah-temporary-plays.md
+  ```
+
+**Safari / untested behavior:** desktop and 390px Safari interaction checks remain pending. The current `cua-driver 0.52.0` status reports its daemon stopped, and the owner has been asked to start `cua-driver serve` in a separate Terminal. In particular, the fixed host decision, temporary submission form, payout/refund interactions, and responsive layout interactions still need Safari proof. The automated SSR/server tests do not establish browser gameplay. No hosted, physical-mobile, or live gameplay behavior is claimed.
+
+**Next action:** after the owner starts the CUA daemon, verify the fixed decision and submission/payout/refund flow in Safari at desktop and 390px CSS widths; document only observed results. Do not substitute another browser or claim physical-device/hosted validation.
+
 ## Room-only lobby chat — 2026-12-04
 
 Every multiplayer room now has a Discord-style `#room-chat` directly beneath the player list. The shared transcript is server-authoritative, limited to the latest80 messages, and broadcast only to players in that room; another room receives an independent empty transcript. It has avatars, an online count, sender names, timestamps, autoscroll and a compact composer. The disliked Songless chat/reaction UI was removed; Songless now uses the same room chat without exposing song titles during active rounds.

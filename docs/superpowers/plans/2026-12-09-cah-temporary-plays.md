@@ -28,6 +28,7 @@
 - `server/cards-rules.test.js` — tests pure wager boundaries and server-authoritative card rules.
 - `server/card-catalog.test.js` — explicitly chooses normal hands for its existing bot-driven classic match.
 - `server/cards.integration.test.js` — exercises the new choice and temporary-play lifecycle through real Socket.IO clients.
+- `server/game.test.js` — keeps its generic CAH Socket.IO flow aligned with the host's required first-round choice.
 - `client/src/games/CardGame.jsx` and `client/src/index.css` — first-round host choice, waiting state, temporary answer form, wager explanation and result payout.
 - `README.md`, `docs/requirements.md`, `IMPLEMENTATION_PROGRESS.md`, and `RESUME.md` — user-facing behavior, durable clarification, honest game matrix and exact continuation/verification checkpoint.
 
@@ -40,6 +41,7 @@
 - Modify: `server/cards-rules.test.js`
 - Modify: `server/card-catalog.test.js`
 - Modify: `server/cards.integration.test.js`
+- Modify: `server/game.test.js`
 
 **Interfaces:**
 - Produce `temporaryPlayWager(roundsPlayed)`, returning `max(1, Math.ceil(roundsPlayed / 3 - 1))`.
@@ -65,17 +67,17 @@ Expected: the new import/action test fails because the helper and match-choice b
 
 - [ ] **Step 3: Implement the helper and match state.** Initialize `roundsPlayed` and `temporaryPlaysEnabled` in `startCards`; calculate the exposed wager from the resolved-round count. In `cardAction`, handle `temporary-choice` only when the round ID matches, the game is classic, `allow` is boolean, the sender is the current host and no decision has been recorded. Reject `submit` while the choice is `null`. Make `cardsTick` defer Rando submissions until a classic match has a decision, so bots cannot bypass the gate.
 
-- [ ] **Step 4: Make existing classic tests opt into normal hands explicitly.** Add a test helper in `cards-rules.test.js` that calls `startCards` and then has `room.players.find((p) => p.id === room.hostId)` send `{ type: 'temporary-choice', roundId: room.game.roundId, allow: false }`. Use it in rules tests that exercise classic submissions. In `card-catalog.test.js`, make its human host choose `allow: false` before the bot-driven rounds. Update the existing Socket.IO flow in `cards.integration.test.js` to make the same explicit host decision before submitting. Leave Practice tests without a choice.
+- [ ] **Step 4: Make existing classic tests opt into normal hands explicitly.** Add a test helper in `cards-rules.test.js` that calls `startCards` and then has `room.players.find((p) => p.id === room.hostId)` send `{ type: 'temporary-choice', roundId: room.game.roundId, allow: false }`. Use it in rules tests that exercise classic submissions. In `card-catalog.test.js`, make its human host choose `allow: false` before the bot-driven rounds. Update the existing Socket.IO flows in `cards.integration.test.js` and `game.test.js` to make the same explicit host decision before submitting. Leave Practice tests without a choice.
 
 - [ ] **Step 5: Re-run the rules, catalog and integration tests.**
 
-Run: `npm run test --workspace server -- cards-rules.test.js card-catalog.test.js cards.integration.test.js`
-Expected: all three files pass; Practice remains unchanged, and the existing classic flows cannot submit until the host chooses.
+Run: `npm run test --workspace server -- cards-rules.test.js card-catalog.test.js cards.integration.test.js game.test.js`
+Expected: all four files pass; Practice remains unchanged, and the existing classic flows cannot submit until the host chooses.
 
 - [ ] **Step 6: Commit the isolated server-rule foundation.**
 
 ```bash
-git add server/games/cards-game.js server/cards-rules.test.js server/card-catalog.test.js server/cards.integration.test.js
+git add server/games/cards-game.js server/cards-rules.test.js server/card-catalog.test.js server/cards.integration.test.js server/game.test.js
 GIT_EDITOR=true git commit -m "feat(cards): require a match-wide temporary play choice"
 ```
 
@@ -90,6 +92,7 @@ GIT_EDITOR=true git commit -m "feat(cards): require a match-wide temporary play 
 - Store a temporary submission with the same `cards` text shape consumed by existing reveal code plus `temporary: true`, `temporaryWager`, and `temporaryWagerResolved: false`. Do not create physical card IDs or modify the player's hand.
 - Add `temporaryWager` to the winner result only after reveal. Keep temporary markers, author and wager out of judging submissions; preserve existing author reveal behavior after judging.
 - Increment `roundsPlayed` exactly once in `chooseWinner`; do not increment it in `beginCardRound` or cancellation paths.
+- Export `refundTemporaryWagers(room, departingPlayer = null)`. With no second argument, refund unresolved temporary submissions belonging to current room players; with a departing player, refund only that player's unresolved stake to the supplied player object. Mark each refunded stake resolved so later cleanup cannot refund it twice.
 
 - [ ] **Step 1: Add failing rule tests for Pick-sized anonymous temporary plays and invalid input.** For Pick 1, 2 and 3 prompts, submit arrays of respectively one, two and three temporary answer texts. Check that the play enters the ordinary judge phase anonymously, that stored text is trimmed, and that it does not remove cards from the player's hand. Add rejection cases for disabled temporary plays, an unset host decision, Practice mode, a Czar submission, a non-submit phase, the wrong number of texts, non-string/empty/whitespace-only text, 501-character text, insufficient score, a second primary play, and `extraCardIds` supplied with a temporary submission. Confirm a 500-character answer is accepted.
 
@@ -134,12 +137,12 @@ Expected: the temporary action is rejected as unavailable and the new validation
 
 - [ ] **Step 4: Settle score without mixing wager types.** In `chooseWinner`, award the usual round point and existing ordinary `winnerPot` as before. If the chosen submission is temporary, add its own wager back to the winner; never include temporary stakes in `game.wagers` or `winnerPot`. Mark every temporary stake in the round resolved so losing stakes remain forfeited. Increment `roundsPlayed` only after a valid winner is selected; assert one increment after judging and no increment when starting the next round. Add a case where a temporary play wins while another player has an ordinary second-play wager, proving the temporary author gets their stake back plus the round point and the ordinary pot remains a separate award. Expose the winning temporary stake in the result view without identifying temporary submissions during judging.
 
-- [ ] **Step 5: Keep temporary text out of the reusable deck.** In `beginCardRound`, discard only non-temporary submitted cards. Apply the same filter to the departing player's submitted cards in `cardLeave`. Update the physical-deck test helper to count only non-temporary submissions. Add assertions that a temporary answer remains on the result view, is absent from the next round's prompt/hand/draw/discard data, and does not change the physical deck count. Verify that the existing ordinary second-play wager still wins its separate pot unchanged.
+- [ ] **Step 5: Keep temporary text out of the reusable deck and refund departures/cancellations.** In `beginCardRound`, discard only non-temporary submitted cards. Apply the same filter in `cardLeave`; refund a departing submitter's unresolved stake before removing their submission, and refund all remaining unresolved stakes when the Czar's departure voids a round or the table drops below three seats. Use the idempotent `refundTemporaryWagers` helper. Update the physical-deck test helper to count only non-temporary submissions. Add assertions that a temporary answer remains on the result view, is absent from the next round's prompt/hand/draw/discard data, and does not change the physical deck count. Verify the ordinary second-play wager remains separate. Test that submitter departure refunds once, canceled rounds do not increment `roundsPlayed`, and judged winning/losing stakes are never refunded.
 
 - [ ] **Step 6: Run the CAH rules and catalog suites.**
 
 Run: `npm run test --workspace server -- cards-rules.test.js card-catalog.test.js`
-Expected: Pick 1/2/3, anonymity, stake/payout/loss, cleanup, physical-deck conservation and ordinary wager assertions all pass.
+Expected: Pick 1/2/3, anonymity, stake/payout/loss, cleanup, departure/cancellation refunds, physical-deck conservation and ordinary wager assertions all pass.
 
 - [ ] **Step 7: Commit the temporary play rules.**
 
@@ -148,31 +151,26 @@ git add server/games/cards-game.js server/cards-rules.test.js
 GIT_EDITOR=true git commit -m "feat(cards): add anonymous temporary wagered plays"
 ```
 
-### Task 3: Refund canceled wagers and verify the Socket.IO lifecycle
+### Task 3: Refund host-canceled wagers and verify the Socket.IO lifecycle
 
 **Files:**
-- Modify: `server/games/cards-game.js`
 - Modify: `server/index.js`
-- Modify: `server/cards-rules.test.js`
 - Modify: `server/cards.integration.test.js`
 
 **Interfaces:**
-- Export `refundTemporaryWagers(room, departingPlayer = null)`. With no second argument, refund all unresolved temporary submissions to their current room players. With a departing player, refund only that player's unresolved temporary submission to the supplied player object. Mark each refunded stake resolved so later cleanup cannot refund it twice.
-- Call `refundTemporaryWagers(room)` before the host's `lobby` action clears `room.game`.
-- When `cardLeave` removes a submitted player, refund that player's unresolved temporary stake. If the Czar's departure voids the round or the room drops below the minimum classic table size, refund every other unresolved temporary stake before restarting/canceling the round.
+- Consume Task 2's `refundTemporaryWagers(room)` helper before the host's `lobby` action clears `room.game`.
+- Keep this on the existing authenticated card-action route; do not add a second or unauthenticated socket route.
 
-- [ ] **Step 1: Add failing tests for refunds and round-count semantics.** Cover submitter departure before judging (refund once), Czar departure that voids the round (refund every unresolved temporary play), and a table dropping below three seats (refund remaining stakes before `game` is cleared). Assert that canceled rounds do not increase `roundsPlayed`, a judged winning temporary play is not refunded again, a losing temporary stake is not refunded after judging, and an ordinary second-play wager still follows its existing refund path.
+- [ ] **Step 1: Add failing real-client coverage for host cancellation.** Use the existing spawned server and Socket.IO `request` helper in `cards.integration.test.js`. Start a three-client classic match, have the host allow temporary plays, ensure the submitter can afford the wager, submit an unresolved temporary play, then have the host return to the lobby. Assert that the submitter's stake is restored and that starting a fresh match resets `temporaryPlaysEnabled` to `null` and `roundsPlayed` to `0`.
 
-- [ ] **Step 2: Run the focused rules file and confirm the refund tests fail.**
+- [ ] **Step 2: Run the focused integration file and confirm the lobby-refund test fails.**
 
-Run: `npm run test --workspace server -- cards-rules.test.js`
-Expected: unresolved temporary stakes remain deducted or are not distinguishable from settled stakes.
+Run: `npm run test --workspace server -- cards.integration.test.js`
+Expected: the socket lifecycle reproduces the unresolved stake remaining deducted after host cancellation.
 
-- [ ] **Step 3: Implement idempotent temporary refund handling.** Implement the exported helper against `temporaryWagerResolved`; use the departing player parameter when the room has already removed that seat. Call it from the applicable `cardLeave` paths before deleting or replacing submissions. Let `chooseWinner` resolve all stakes, and let `beginCardRound` clear the previous result only after the result has been observed.
+- [ ] **Step 3: Refund before host lobby cancellation.** Import `refundTemporaryWagers` in `server/index.js` and call it in the existing host-only `data.type === 'lobby'` branch before setting `room.phase = 'lobby'` and `room.game = null`.
 
-- [ ] **Step 4: Refund before host lobby cancellation.** Import `refundTemporaryWagers` in `server/index.js` and call it in the existing host-only `data.type === 'lobby'` branch before setting `room.phase = 'lobby'` and `room.game = null`. Do not add a second or unauthenticated socket route.
-
-- [ ] **Step 5: Add a real-client integration test.** Use the existing spawned server and Socket.IO `request` helper in `cards.integration.test.js`. With three clients, assert that a non-host cannot choose, ordinary submission is rejected before the choice, and the host's `allow: true` decision appears in every client's state. After advancing rounds, assert the choice remains `true` and a second choice is rejected. Resolve two rounds so a non-Czar earns a point, then submit a temporary Pick-sized play in a later round; assert it is anonymous during judging and that its author receives the stake back plus one point if it wins. In the next round, submit a temporary play and have the host return to the lobby; assert the unresolved stake is restored. Start a new match and assert `temporaryPlaysEnabled === null` and `roundsPlayed === 0`.
+- [ ] **Step 4: Add real-client coverage for the full match lifecycle.** With three clients, assert that a non-host cannot choose, ordinary submission is rejected before the choice, and the host's `allow: true` decision appears in every client's state. After advancing rounds, assert the choice remains `true` and a second choice is rejected. Resolve rounds so a non-Czar earns a point, then submit a temporary Pick-sized play in a later round; assert it is anonymous during judging and its author receives the stake back plus one point if it wins. Cover the host lobby refund and new-match reset described above.
 
 ```js
 const result = await request(playerSocket, 'action', {
@@ -183,12 +181,12 @@ const result = await request(playerSocket, 'action', {
 assert.equal(result.error, undefined)
 ```
 
-- [ ] **Step 6: Run all focused CAH tests.**
+- [ ] **Step 5: Run all focused CAH tests.**
 
 Run: `npm run test --workspace server -- cards-rules.test.js card-catalog.test.js cards.integration.test.js`
 Expected: the socket-level choice, temporary win, lobby refund, match reset, Practice, and pre-existing CAH flows all pass.
 
-- [ ] **Step 7: Commit server lifecycle and integration coverage.**
+- [ ] **Step 6: Commit server lifecycle and integration coverage.**
 
 ```bash
 git add server/games/cards-game.js server/index.js server/cards-rules.test.js server/cards.integration.test.js
@@ -200,6 +198,7 @@ GIT_EDITOR=true git commit -m "test(cards): cover temporary play cancellation an
 **Files:**
 - Modify: `client/src/games/CardGame.jsx`
 - Modify: `client/src/index.css`
+- Add: `client/src/games/CardGame.test.js`
 
 **Interfaces:**
 - Read `game.temporaryPlaysEnabled`, `game.temporaryWager`, `game.roundsPlayed`, `game.pick`, and the existing `submitted` state from `cardView`.
@@ -207,25 +206,30 @@ GIT_EDITOR=true git commit -m "test(cards): cover temporary play cancellation an
 - Send `{ type: 'temporary-submit', roundId, texts }` using the existing `action` callback.
 - Keep temporary submissions inside the same anonymous `card-plays` judge UI; only the revealed winner's result may explain the returned temporary stake.
 
-- [ ] **Step 1: Render the unresolved host choice and waiting state.** While a classic game has `temporaryPlaysEnabled === null`, show only the host two buttons, **Allow temporary plays** and **Use normal hands only**. Show non-host players a waiting notice. Hide all hand and temporary submission controls until the choice has been made. Do not render this choice in Practice.
+- [ ] **Step 1: Add dependency-free SSR regression tests.** Use Node's built-in test runner, the existing Vite SSR loader, and `react-dom/server` to test the host-only unresolved choice, the non-host waiting state, Practice exclusion, and a visible fixed-setting status after either host decision. Add no test dependency.
 
-- [ ] **Step 2: Add a temporary-play selector and Pick-sized text inputs.** When the host allowed temporary plays, offer a mutually exclusive choice between using the normal hand and writing the temporary play. Render exactly `game.pick` labeled inputs; trim input before sending, enforce `maxLength={500}`, and reset temporary text and hand selection when `game.roundId` changes. Do not show the existing second-play wager option while temporary mode is selected.
+Run from the repository root: `node --test client/src/games/CardGame.test.js`
+Expected: the new first-round choice assertion fails because the choice UI is not implemented yet.
 
-- [ ] **Step 3: Show affordability and submit feedback.** Display the authoritative wager and current player score. Disable temporary submission when disconnected, any trimmed answer is empty, the input count differs from Pick, or the player's score is below the wager; explain the insufficient-score state without hiding the form. The server remains authoritative for validation.
+- [ ] **Step 2: Render the unresolved host choice and waiting state, then keep the decision visible.** While a classic game has `temporaryPlaysEnabled === null`, show only the host two buttons, **Allow temporary plays** and **Use normal hands only**. Show non-host players a waiting notice. Hide all hand and temporary submission controls until the choice has been made. Once decided, show every player a non-interactive status that identifies either **Temporary plays enabled for this match** or **Normal hands only for this match** throughout the match; do not render a way to change it. Do not render the decision or status in Practice.
 
-- [ ] **Step 4: Explain the result without leaking judge information.** Keep temporary plays visually indistinguishable from normal submissions during judging. On reveal, distinguish the returned temporary stake from the ordinary wager pot and the normal round point. Preserve the existing text-only React rendering so player-authored content is never treated as HTML.
+- [ ] **Step 3: Add a temporary-play selector and Pick-sized text inputs.** When the host allowed temporary plays, offer a mutually exclusive choice between using the normal hand and writing the temporary play. Render exactly `game.pick` labeled inputs; trim input before sending, enforce `maxLength={500}`, and reset temporary text and hand selection when `game.roundId` changes. Do not show the existing second-play wager option while temporary mode is selected.
 
-- [ ] **Step 5: Add restrained responsive styles and run the client build/lint.** Add only the selectors needed for the decision, form, and wager notice, matching the current CAH card styles and mobile breakpoints.
+- [ ] **Step 4: Show affordability and submit feedback.** Display the authoritative wager and current player score. Disable temporary submission when disconnected, any trimmed answer is empty, the input count differs from Pick, or the player's score is below the wager; explain the insufficient-score state without hiding the form. The server remains authoritative for validation.
 
-Run: `npm run lint && npm run build`
-Expected: lint is clean and the client production build completes without a new warning caused by this feature.
+- [ ] **Step 5: Explain the result without leaking judge information.** Keep temporary plays visually indistinguishable from normal submissions during judging. On reveal, distinguish the returned temporary stake from the ordinary wager pot and the normal round point. Preserve the existing text-only React rendering so player-authored content is never treated as HTML.
 
-- [ ] **Step 6: Verify the real UI in Safari at desktop and 390px CSS width.** Use Safari through the JavaScript computer-use route required by `AGENTS.md`. Start a classic room with a host and two players; verify host-only choice and waiting state, a normal-hands-only decision, the fixed decision on later rounds, the temporary form with the correct Pick count after an earned point, anonymous judging, and the winner payout. Repeat the decision and form layout at 390px using `client/qa/responsive.html`. Record any view or gameplay behavior that could not be verified; do not substitute an Opera or third-party browser.
+- [ ] **Step 6: Add restrained responsive styles, run SSR tests, and run client build/lint.** Add only the selectors needed for the decision, form, and wager notice, matching the current CAH card styles and mobile breakpoints.
 
-- [ ] **Step 7: Commit the UI.**
+Run: `node --test client/src/games/CardGame.test.js && npm run lint && npm run build`
+Expected: the UI render regressions pass, lint is clean, and the client production build completes without a new warning caused by this feature.
+
+- [ ] **Step 7: Verify the real UI in Safari at desktop and 390px CSS width.** Use Safari through the JavaScript computer-use route required by `AGENTS.md`. Start a classic room with a host and two players; verify host-only choice and waiting state, a normal-hands-only decision, the fixed decision on later rounds, the temporary form with the correct Pick count after an earned point, anonymous judging, and the winner payout. Repeat the decision and form layout at 390px using `client/qa/responsive.html`. Record any view or gameplay behavior that could not be verified; do not substitute an Opera or third-party browser.
+
+- [ ] **Step 8: Commit the UI.**
 
 ```bash
-git add client/src/games/CardGame.jsx client/src/index.css
+git add client/src/games/CardGame.jsx client/src/games/CardGame.test.js client/src/index.css
 GIT_EDITOR=true git commit -m "feat(cards): add temporary play controls"
 ```
 
@@ -249,13 +253,14 @@ Run these commands from the repository root:
 
 ```bash
 npm test
+node --test client/src/games/CardGame.test.js
 npm run lint
 npm run build
 git diff --check
 git --no-optional-locks status --short
 ```
 
-Expected: all server tests pass, project lint/build succeed, and `git diff --check` reports no whitespace errors. Review status and stage only the explicit CAH feature/documentation files; preserve all pre-existing untracked `openfront/* 2` files.
+Expected: all server tests and the UI SSR regression tests pass, project lint/build succeed, and `git diff --check` reports no whitespace errors. Review status and stage only the explicit CAH feature/documentation files; preserve all pre-existing untracked `openfront/* 2` files.
 
 - [ ] **Step 5: Commit the documentation and verification checkpoint.**
 
@@ -269,7 +274,7 @@ git commit -m "docs(cards): record temporary play rules and verification"
 - Match choice: covered in Tasks 1, 3 and 4, including host authorization, boolean validation, pre-choice gating, transfer to the current host, fixed decision, Practice exclusion and reset for a new match.
 - Scope: classic-only handling and unchanged Practice are covered in Tasks 1–3; permanent/shared cards, approvals, persistence and removal UI are explicitly excluded.
 - Submission: Pick 1/2/3, one primary play, trimming, 500-character bound, affordability, Practice/submit-phase/Czar/duplicate gating and no combination with the second-play wager are covered in Task 2.
-- Privacy and cleanup: anonymous judging, result reveal, temporary text isolation from hands/deck piles, cancellation refunds and host lobby return are covered in Tasks 2–4.
+- Privacy and cleanup: anonymous judging, result reveal, temporary text isolation from hands/deck piles, departure/canceled-round refunds and host lobby return are covered in Tasks 2–4.
 - Economy: formula boundaries, stake deduction, winning stake return plus round point, forfeited losing stake, separate ordinary pot and resolved-round-only counting are covered in Tasks 1–3.
-- Delivery: Safari desktop/390px checks, the repository test/lint/build/diff commands, README updates, matrix honesty and continuation records are covered in Tasks 4–5.
+- Delivery: Safari desktop/390px checks, the UI SSR regressions, repository test/lint/build/diff commands, README updates, matrix honesty and continuation records are covered in Tasks 4–5.
 - Interface names are consistent throughout: `temporaryPlayWager(roundsPlayed)`, `temporary-choice`, `temporary-submit`, `game.temporaryPlaysEnabled`, `game.roundsPlayed`, `game.temporaryWager`, and `refundTemporaryWagers(room, departingPlayer = null)`.
