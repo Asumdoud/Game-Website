@@ -164,6 +164,9 @@ export function createAccessGate({
     res.redirect(303, '/login')
   })
   router.use((req, res, next) => {
+    // A CORS preflight carries no cookies by design; the protected request still
+    // passes through the normal session check before any private data is served.
+    if (req.method === 'OPTIONS') return next()
     if (authorized(req)) return next()
     res.setHeader('Cache-Control', 'no-store')
     if (req.path.startsWith('/api/'))

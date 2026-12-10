@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { coinPuzzle, createCoinRun, advanceCoin, tickCoin, restoreCoinRun, resumeCoin } from '../../../shared/coin-rules.mjs'
 import { coinSlidePath } from '../../../shared/coin-board.mjs'
 import { routeTime } from '../../../shared/staged-run.mjs'
+import { displayBestTime, readRouteBestTimes, useRouteBestTimes } from './best-times'
 import { useRouteClock } from './route-clock'
 import './coin.css'
 const read = (key) => { try { return JSON.parse(localStorage.getItem(key)) } catch { return null } }
@@ -58,19 +59,22 @@ function CoinBoard({ run, onSlide, disabled }) {
 }
 function CoinRun({ run, onSlide, onReset, connected = true, serverNow, children }) {
   const clock = useRouteClock(serverNow), done = run.finishedAt !== null
+  const records = useRouteBestTimes('coin-maze', run, 'afterhours-coin-best')
+  const currentPuzzleId = run.puzzleIds[Math.min(run.stage, run.puzzleIds.length - 1)]
   return <div className="coin-game"><h1>Coin Maze</h1><p className="coin-subtitle">Collect every coin while staying ahead of the chaser.</p><div className="coin-metrics"><div><strong>{run.stage + 1}/3</strong><small>STAGE</small></div><div><strong aria-label="Elapsed time">{routeTime((run.finishedAt ?? clock) - run.startedAt)}</strong><small>TIME</small></div></div>
+    <p className="coin-records">Stage {Math.min(run.stage + 1, 3)} best · {displayBestTime(records.levels[currentPuzzleId])}<span>Route best · {displayBestTime(records.total)}</span></p>
     {done ? <p className="notice" role="status">All three puzzles cleared in {routeTime(run.finishedAt - run.startedAt)}.</p> : <><CoinBoard key={`${run.seed}-${run.stage}`} run={run} onSlide={onSlide} disabled={!connected} /><button className="coin-reset" disabled={!connected} onClick={onReset}>↶ Reset</button></>}
     <details className="coin-help"><summary>Controls & run details</summary><p>{instructions}</p><p>{run.moves} slides · route {run.seed.slice(0, 8)}. The clock continues through resets, reloads and time away. The next stage begins automatically.</p></details>
-    <ol className="traffic-splits">{run.splits.map((split, i) => <li key={i}>Stage {i + 1}<strong>{routeTime(split.elapsed - (run.splits[i - 1]?.elapsed || 0))}</strong><span>{split.moves} moves</span></li>)}</ol>{children}</div>
+    <ol className="traffic-splits">{run.splits.map((split, i) => <li key={i}>Stage {i + 1}<strong>{routeTime(split.elapsed - (run.splits[i - 1]?.elapsed || 0))}</strong><span>Best · {displayBestTime(records.levels[run.puzzleIds[i]])}</span><span>{split.moves} moves</span></li>)}</ol>{children}</div>
 }
 function updated(state, run) {
-  const elapsed = run.finishedAt === null ? null : run.finishedAt - run.startedAt
-  return { run, best: elapsed !== null && (!Number.isFinite(state.best) || elapsed < state.best) ? elapsed : state.best }
+  return { ...state, run }
 }
 export default function CoinSolo() {
-  const [game, setGame] = useState(() => ({ run: restoreCoinRun(read('afterhours-coin-run-v1')), best: read('afterhours-coin-best') })), [error, setError] = useState('')
-  const { run, best } = game
-  useEffect(() => { if (run) store('afterhours-coin-run-v1', run); if (Number.isFinite(best)) store('afterhours-coin-best', best) }, [run, best])
+  const [game, setGame] = useState(() => ({ run: restoreCoinRun(read('afterhours-coin-run-v1')) })), [error, setError] = useState('')
+  const { run } = game
+  const routeBest = readRouteBestTimes('coin-maze', 'afterhours-coin-best').total
+  useEffect(() => { if (run) store('afterhours-coin-run-v1', run) }, [run])
   useEffect(() => {
     const timer = setInterval(() => {
       if (document.hidden) return
@@ -89,9 +93,8 @@ export default function CoinSolo() {
     try { const next = advanceCoin(run, data); setGame(updated(game, next)); setError('') } catch (e) { setError(e.message) }
   }
   return <>
-    {!run ? <div className="coin-game"><h1>Coin Maze</h1><p className="coin-subtitle">Collect every coin while staying ahead of the chaser.</p><div className="coin-metrics"><div><strong>1/3</strong><small>STAGE</small></div><div><strong>0:00.00</strong><small>TIME</small></div></div><div className="coin-intro"><button className="coin-reset" onClick={start}>Play</button></div><p className="hint">{instructions} Three timed stages. Progress saves on this device.</p></div> : <CoinRun run={run} onSlide={(direction) => action({ type: 'coin-move', direction })} onReset={() => action({ type: 'coin-reset' })}><button onClick={start}>{run.finishedAt !== null ? 'Play another route →' : 'Abandon run & start a new route'}</button></CoinRun>}
+    {!run ? <div className="coin-game"><h1>Coin Maze</h1><p className="coin-subtitle">Collect every coin while staying ahead of the chaser.</p><div className="coin-metrics"><div><strong>1/3</strong><small>STAGE</small></div><div><strong>0:00.00</strong><small>TIME</small></div></div><p className="coin-records">Best route · {displayBestTime(routeBest)}</p><div className="coin-intro"><button className="coin-reset" onClick={start}>Play</button></div><p className="hint">{instructions} Three timed stages. Progress saves on this device.</p></div> : <CoinRun run={run} onSlide={(direction) => action({ type: 'coin-move', direction })} onReset={() => action({ type: 'coin-reset' })}><button onClick={start}>{run.finishedAt !== null ? 'Play another route →' : 'Abandon run & start a new route'}</button></CoinRun>}
     <p className="hint">Solo pursuit pauses while this tab is hidden or closed; elapsed time continues. Live rooms keep chasing even when you disconnect.</p>
-    {Number.isFinite(best) && <p className="hint">Device best · {routeTime(best)}. Routes vary in difficulty.</p>}
     {error && <p role="alert" className="notice">{error}</p>}
   </>
 }

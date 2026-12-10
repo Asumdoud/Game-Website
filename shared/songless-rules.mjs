@@ -13,7 +13,9 @@ export const DEFAULT_SONG_OPTIONS = {
   yearFrom: 1970,
   yearTo: 2026,
   cleanOnly: false,
-  hitsOnly: true,
+  hitsOnly: false,
+  includeUnknownYear: true,
+  includeUnknownGenres: true,
 }
 export function clipLength(value) {
   if (!Number.isFinite(value) || value < 0.1 || value > 30)
@@ -48,7 +50,9 @@ export function normalizeSongOptions(value = {}, maxArtists = 60) {
     o.yearTo > 2100 ||
     o.yearFrom > o.yearTo ||
     typeof o.cleanOnly !== 'boolean' ||
-    typeof o.hitsOnly !== 'boolean'
+    typeof o.hitsOnly !== 'boolean' ||
+    typeof o.includeUnknownYear !== 'boolean' ||
+    typeof o.includeUnknownGenres !== 'boolean'
   )
     throw Error('Invalid song options.')
   return {
@@ -58,16 +62,21 @@ export function normalizeSongOptions(value = {}, maxArtists = 60) {
     yearTo: o.yearTo,
     cleanOnly: o.cleanOnly,
     hitsOnly: o.hitsOnly,
+    includeUnknownYear: o.includeUnknownYear,
+    includeUnknownGenres: o.includeUnknownGenres,
   }
 }
 export function filterSongs(tracks, options = {}) {
   const o = normalizeSongOptions(options)
   return tracks.filter(
     (t) =>
-      (!o.genres.length || t.genres.some((g) => o.genres.includes(g))) &&
+      (!o.genres.length || (t.genres.length
+        ? t.genres.some((g) => o.genres.includes(g))
+        : o.includeUnknownGenres)) &&
       (!o.artists.length || o.artists.includes(t.artist)) &&
-      t.year >= o.yearFrom &&
-      t.year <= o.yearTo &&
+      (t.year == null
+        ? o.includeUnknownYear
+        : t.year >= o.yearFrom && t.year <= o.yearTo) &&
       (!o.cleanOnly || t.cleanVerified === true) &&
       (!o.hitsOnly || t.hit === true),
   )

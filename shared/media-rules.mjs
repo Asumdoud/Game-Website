@@ -3,6 +3,7 @@ export const exclusiveAudioGames = new Set([
   'songless',
   'songless-multiplayer',
   'bandle',
+  'bandle-multiplayer',
   'layered',
   'rhythm-plus',
 ])

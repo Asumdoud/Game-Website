@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import { publicRouteRun } from '../../shared/staged-run.mjs'
-export function stagedRoom({ createRun, advanceRun, modeKey, moveType, tickRun }) {
+export function stagedRoom({ createRun, advanceRun, modeKey, moveType, tickRun, createRunOptions }) {
   function start(room, now = Date.now()) {
     if (room.players.length < 2) throw Error('Invite at least one friend to start a race or team route.')
     const seed = randomUUID()
-    room.game = { matchId: randomUUID(), mode: room[modeKey] || 'competitive', seed, team: createRun(seed, now), runs: Object.fromEntries(room.players.map((p) => [p.id, createRun(seed, now)])) }
+    const options = createRunOptions?.(room)
+    const makeRun = () => options === undefined ? createRun(seed, now) : createRun(seed, now, options)
+    room.game = { matchId: randomUUID(), mode: room[modeKey] || 'competitive', seed, team: makeRun(), runs: Object.fromEntries(room.players.map((p) => [p.id, makeRun()])) }
     room.players.forEach((p) => { p.score = 0 }); room.phase = 'playing'
   }
   function finish(room) {

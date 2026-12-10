@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { airPuzzle, legalAirDirections, createAirRun, advanceAir, restoreAirRun } from '../../../shared/air-rules.mjs'
 import { routeTime } from '../../../shared/staged-run.mjs'
+import { displayBestTime, readRouteBestTimes } from './best-times'
 import TimedRouteView from './TimedRoute'
 import './air.css'
 const read = (key) => { try { return JSON.parse(localStorage.getItem(key)) } catch { return null } }
@@ -49,21 +50,20 @@ function AirBoard({ run, onSlide, disabled }) {
   </>
 }
 function AirRun({ run, onSlide, onReset, connected = true, serverNow, children }) {
-  return <TimedRouteView run={run} onReset={onReset} connected={connected} serverNow={serverNow} instructions={instructions} title="Find your flow." finishedTitle="Smooth all the way." eyebrow="THREE KEYS · ONE WAY OUT" board={run.finishedAt === null ? <AirBoard key={`${run.seed}-${run.stage}`} run={run} onSlide={onSlide} disabled={!connected} /> : null}>{children}</TimedRouteView>
+  return <TimedRouteView gameId="air-hockey" legacyKey="afterhours-air-best" run={run} onReset={onReset} connected={connected} serverNow={serverNow} instructions={instructions} title="Find your flow." finishedTitle="Smooth all the way." eyebrow="THREE KEYS · ONE WAY OUT" board={run.finishedAt === null ? <AirBoard key={`${run.seed}-${run.stage}`} run={run} onSlide={onSlide} disabled={!connected} /> : null}>{children}</TimedRouteView>
 }
 export default function AirSolo() {
-  const [run, setRun] = useState(() => restoreAirRun(read('afterhours-air-run-v1'))), [best, setBest] = useState(() => read('afterhours-air-best')), [error, setError] = useState('')
+  const [run, setRun] = useState(() => restoreAirRun(read('afterhours-air-run-v1'))), [error, setError] = useState('')
+  const routeBest = readRouteBestTimes('air-hockey', 'afterhours-air-best').total
   useEffect(() => { if (run) store('afterhours-air-run-v1', run) }, [run])
   function start() { setError(''); setRun(createAirRun(crypto.randomUUID())) }
   function action(data) {
     try {
       const next = advanceAir(run, data); setRun(next); setError('')
-      if (next.finishedAt !== null && (!Number.isFinite(best) || next.finishedAt - next.startedAt < best)) { const time = next.finishedAt - next.startedAt; setBest(time); store('afterhours-air-best', time) }
     } catch (e) { setError(e.message) }
   }
   return <>
-    {!run ? <><div className="eyebrow">SOLO · THREE STAGE RUN</div><h1>Air Hockey</h1><p>{instructions} Complete three increasingly tricky mazes against the clock. Progress saves on this device.</p><button className="primary" onClick={start}>Play three stages →</button></> : <AirRun run={run} onSlide={(direction) => action({ type: 'air-move', direction })} onReset={() => action({ type: 'air-reset' })}><button onClick={start}>{run.finishedAt !== null ? 'Play another route →' : 'Abandon run & start a new route'}</button></AirRun>}
-    {Number.isFinite(best) && <p className="hint">Device best · {routeTime(best)}. Different routes vary in difficulty.</p>}
+    {!run ? <><div className="eyebrow">SOLO · THREE STAGE RUN</div><h1>Air Hockey</h1><p>{instructions} Complete three increasingly tricky mazes against the clock. Progress saves on this device.</p><p className="hint">Best route · {displayBestTime(routeBest)}</p><button className="primary" onClick={start}>Play three stages →</button></> : <AirRun run={run} onSlide={(direction) => action({ type: 'air-move', direction })} onReset={() => action({ type: 'air-reset' })}><button onClick={start}>{run.finishedAt !== null ? 'Play another route →' : 'Abandon run & start a new route'}</button></AirRun>}
     {error && <p role="alert" className="notice">{error}</p>}
   </>
 }

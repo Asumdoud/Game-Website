@@ -8,6 +8,22 @@ import { createAccessGate } from './access.js'
 import { createOpenFrontAccess } from './openfront-access.js'
 import { registerOpenFrontLaunch } from './openfront-launch.js'
 import { registerLibrary } from './library.js'
+import {
+  bandleCatalog,
+  bandleLeave,
+  bandleRoomAction,
+  bandleRoomView,
+  bandleTick,
+  clearBandle,
+  registerBandle,
+  startBandle,
+} from './games/bandle.js'
+import {
+  filterBandleTracks,
+  normalizeBandleGroupMode,
+  normalizeBandleFilters,
+  normalizeBandleMode,
+} from '../shared/bandle-rules.mjs'
 import { fileURLToPath } from 'node:url'
 import { registerMediaRoutes } from './media.js'
 import { createServer } from 'node:http'
@@ -89,8 +105,9 @@ app.get('/api/cards/packs/:id', (req, res) => {
   res.setHeader('Content-Disposition', `attachment; filename="${req.params.id}-card-data.json"`)
   res.json(pack)
 })
-registerLibrary(app, { allowedOrigins })
+registerLibrary(app, { allowedOrigins, archiveDirectory: process.env.GAME_ARCHIVE_ROOT || '' })
 registerSongless(app, rooms, { allowedOrigins })
+registerBandle(app, rooms, { allowedOrigins, archiveDirectory: process.env.GAME_ARCHIVE_ROOT || '' })
 registerMediaRoutes(app, { allowedOrigins })
 app.use(express.static(fileURLToPath(new URL('../client/dist', import.meta.url))))
 
@@ -128,6 +145,7 @@ function snapshot(room, player) {
     })),
     settings: room.settings,
     trafficMode: room.trafficMode,
+    trafficBoardSize: room.trafficBoardSize,
     airMode: room.airMode,
     coinMode: room.coinMode,
     huntMode: room.huntMode,
@@ -135,6 +153,8 @@ function snapshot(room, player) {
     cardOptions: room.cardOptions,
     songOptions: room.songOptions,
     songMode: room.songMode,
+    bandleMode: room.bandleMode,
+    bandleOptions: room.bandleOptions,
     listed: room.listed,
     chat: room.chat,
     enabled: room.enabled,
@@ -161,6 +181,7 @@ function snapshot(room, player) {
   if (room.type === 'strategy' && room.game) state.game = room.game
   if (isDrawing(room.type) && room.game) state.game = drawingView(room, player)
   if (room.type === 'songless-multiplayer' && room.game) state.game = songlessView(room, player)
+  if (room.type === 'bandle-multiplayer' && room.game) state.game = bandleRoomView(room, player)
   return state
 }
 
@@ -174,6 +195,7 @@ function removePlayer(room, player) {
   clearTimeout(player.timer)
   const index = room.players.indexOf(player)
   if (index < 0) return
+  if (room.type === 'bandle-multiplayer' && room.game) bandleLeave(room, player)
   room.players.splice(index, 1)
   if (room.type === 'songless-multiplayer' && room.game) delete room.game.slots[player.id]
   if (!room.players.some((p) => !p.bot)) {
@@ -266,6 +288,9 @@ io.on('connection', (socket) => {
         error: 'Choose a game and enter a nickname.',
       })
     let songOptions
+    let bandleMode
+    let bandleGroupMode
+    let bandleOptions
     if (data.type === 'songless-multiplayer') {
       if (
         data.songMode !== undefined &&
@@ -273,7 +298,7 @@ io.on('connection', (socket) => {
       )
         return respond(callback, { error: 'Choose competitive or cooperative play.' })
       try {
-        songOptions = normalizeSongOptions(data.songOptions, 4)
+        songOptions = normalizeSongOptions(data.songOptions)
         if (!filterSongs(songCatalog, songOptions).length)
           throw Error(
             'No matching songs. Broaden the filters; clean recordings are not verified yet.',
@@ -308,6 +333,19 @@ io.on('connection', (socket) => {
         }
       }
     }
+    if (data.type === 'bandle-multiplayer') {
+      if (!bandleCatalog.length)
+        return respond(callback, { error: 'No Bandle-ready songs are staged on this server.' })
+      try {
+        bandleMode = normalizeBandleMode(data.bandleMode || 'layered')
+        bandleGroupMode = normalizeBandleGroupMode(data.songMode || 'competitive')
+        bandleOptions = normalizeBandleFilters(data.songOptions)
+        if (!filterBandleTracks(bandleCatalog, bandleOptions).length)
+          throw Error('No Bandle-ready songs match these filters.')
+      } catch (error) {
+        return respond(callback, { error: error.message })
+      }
+    }
     const room = {
       code: code(),
       type: data.type,
@@ -317,6 +355,7 @@ io.on('connection', (socket) => {
       enabled: data.type === 'cards' ? ['pyx-live-2'] : ['core'],
       cardOptions: data.type === 'cards' ? defaultCardOptions() : undefined,
       trafficMode: data.type === 'traffic' ? 'competitive' : undefined,
+      trafficBoardSize: data.type === 'traffic' ? 6 : undefined,
       airMode: data.type === 'air-hockey' ? 'competitive' : undefined,
       coinMode: data.type === 'coin-maze' ? 'competitive' : undefined,
       huntMode: data.type === 'word-hunt' ? 'competitive' : undefined,
@@ -325,7 +364,10 @@ io.on('connection', (socket) => {
       settings: { rounds: 3, seconds: 60, target: 7 },
       songOptions,
       songMode:
-        data.type === 'songless-multiplayer' ? data.songMode || 'competitive' : undefined,
+        data.type === 'songless-multiplayer' ? data.songMode || 'competitive' : bandleGroupMode,
+      bandleMode,
+      bandleOptions,
+      bandleTeamScore: 0,
       listed: data.listed === true,
     }
     const player = {
@@ -422,6 +464,12 @@ io.on('connection', (socket) => {
         if (answer && normalize(text).includes(normalize(answer.name)))
           return fail('Save the song title for the reveal.')
       }
+      if (room.type === 'bandle-multiplayer' && room.phase === 'playing' && room.game?.trackId) {
+        const answer = bandleCatalog.find((track) => track.id === room.game.trackId)
+        const normalize = (value) => value.toLowerCase().replace(/[^a-z0-9]/g, '')
+        if (answer && [answer.name, answer.artist].some((value) => normalize(text).includes(normalize(value))))
+          return fail('Save the song and artist for the reveal.')
+      }
       room.chat.push({
         id: randomUUID(),
         playerId: player.id,
@@ -463,8 +511,14 @@ io.on('connection', (socket) => {
     } else if (room.type === 'air-hockey' && room.game && !['lobby', 'start'].includes(data.type)) {
       try { airAction(room, player, data, now) } catch (error) { return fail(error.message) }
     } else if (room.type === 'traffic' && data.type === 'traffic-options' && room.phase === 'lobby' && room.hostId === player.id) {
-      if (!['competitive', 'cooperative'].includes(data.mode)) return fail('Choose race or cooperative mode.')
-      room.trafficMode = data.mode
+      if (data.mode !== undefined) {
+        if (!['competitive', 'cooperative'].includes(data.mode)) return fail('Choose race or cooperative mode.')
+        room.trafficMode = data.mode
+      }
+      if (data.boardSize !== undefined) {
+        if (![6, 7, 8].includes(data.boardSize)) return fail('Choose a 6×6, 7×7, or 8×8 board.')
+        room.trafficBoardSize = data.boardSize
+      }
     } else if (room.type === 'traffic' && room.game && !['lobby', 'start'].includes(data.type)) {
       try { trafficAction(room, player, data, now) } catch (error) { return fail(error.message) }
     } else if (room.type === 'songless-multiplayer') {
@@ -478,6 +532,35 @@ io.on('connection', (socket) => {
         } else songlessAction(room, player, data, now)
       } catch (error) {
         return fail(error.message)
+      }
+    } else if (room.type === 'bandle-multiplayer') {
+      if (data.type === 'bandle-settings' && room.phase === 'lobby' && room.hostId === player.id) {
+        try {
+          if (data.bandleMode !== undefined) room.bandleMode = normalizeBandleMode(data.bandleMode)
+          if (data.groupMode !== undefined) room.songMode = normalizeBandleGroupMode(data.groupMode)
+          if (data.bandleMode === undefined && data.groupMode === undefined)
+            throw Error('Choose an audio or group mode.')
+        } catch (error) {
+          return fail(error.message)
+        }
+      } else if (data.type === 'start' && room.phase === 'lobby' && room.hostId === player.id) {
+        if (room.players.length < roomTypes[room.type].min)
+          return fail(`At least ${roomTypes[room.type].min} players are needed.`)
+        if (room.players.some((member) => !member.socketId))
+          return fail('Wait for players to reconnect or leave before starting.')
+        room.players.forEach((member) => { member.score = 0 })
+        room.bandleTeamScore = 0
+        try { startBandle(room, { now }) } catch (error) { return fail(error.message) }
+      } else if (data.type === 'lobby' && room.hostId === player.id && room.phase !== 'lobby') {
+        clearBandle(room)
+        room.phase = 'lobby'
+      } else {
+        if (bandleTick(room, now)) {
+          respond(callback, { ok: true })
+          broadcast(room)
+          return
+        }
+        try { bandleRoomAction(room, player, data, now) } catch (error) { return fail(error.message) }
       }
     } else if (
       room.type === 'cards' &&
@@ -646,6 +729,7 @@ const tick = setInterval(() => {
     if (room.type === 'coin-maze' && coinTick(room, now)) broadcast(room)
     if (room.type === 'cards' && room.game && cardsTick(room, now)) broadcast(room)
     if (room.type === 'songless-multiplayer' && songlessTick(room, now)) broadcast(room)
+    if (room.type === 'bandle-multiplayer' && bandleTick(room, now)) broadcast(room)
     if (isDrawing(room.type) && room.game && drawingTick(room, now)) broadcast(room)
     if (!strategyDue || room.type !== 'strategy' || room.phase !== 'playing') continue
     for (const territory of room.game.territories) {
