@@ -1,12 +1,32 @@
 # Resume checkpoint — main integration
 
+## Final CAH verification update — 2026-12-10 (after Task 5 fix round 2)
+
+This update is later than the earlier `npm test` result of 110/110 recorded below; that remains a valid earlier run, but the standard default-parallel suite is not consistently green on this final HEAD (`98aae250`). After the one-line RESUME correction, two fresh `npm test` runs each ended 109/110:
+
+- First run failed at `server/songless.integration.test.js:108`: `c.state.game.eligible` was false after waiting for the replacement client to enter round 2. `node --test server/songless.integration.test.js` then passed 1/1.
+- The next full run failed at `server/cards.integration.test.js:77`: it attempted to read `hand` from `undefined` after waiting only for the third client's `submit` state.
+
+These are two separate observed test failures. Cross-client state timing is a possible cause, not a proven cause. No source or test files were changed in this verification follow-up.
+
+Other verification on this final HEAD:
+
+- `npm run test --workspace server -- cards-rules.test.js card-catalog.test.js cards.integration.test.js game.test.js` — passed 27/27.
+- `npm run test --workspace server -- --test-concurrency=1` — passed 110/110. Serial execution is green; the default-parallel `npm test` outcome remains inconsistent.
+- `node --test client/src/games/CardGame.test.js` — passed 5/5.
+- `npm run lint` — passed with 0 warnings and 0 errors.
+- `npm run build` — passed with the existing Word Hunt >500 kB chunk advisory.
+- `git diff --check 0b8e332 HEAD` and working-tree `git diff --check` — passed. `git --no-optional-locks status --short` was empty after that verification.
+
+Safari desktop/390px interaction checks remain the required UI gate. `cua-driver status` reports its daemon stopped; the owner has already been asked to start `cua-driver serve` in a separate Terminal. Task 4 is not considered complete until Safari interaction proof is recorded. No deployment, hosted, or physical-mobile gameplay claim is made.
+
 ## CAH temporary wagered plays — 2026-12-10
 
-Tasks 1–4 are implemented and committed through `0b8e332`. The Task 5 project-record changes are in `README.md`, `docs/requirements.md`, `IMPLEMENTATION_PROGRESS.md`, and this checkpoint. The existing intentional amendment to `docs/superpowers/plans/2026-12-09-cah-temporary-plays.md` was included with these four project records in commit `2ad4a717`; the later `c7ef907` commit only made the README/RESUME wording fixes.
+Tasks 1–3 implementation and the Task 4 UI changes are committed through `0b8e332`; Task 4 remains open pending the required Safari desktop/390px interaction checks. The Task 5 project-record changes are in `README.md`, `docs/requirements.md`, `IMPLEMENTATION_PROGRESS.md`, and this checkpoint. The existing intentional amendment to `docs/superpowers/plans/2026-12-09-cah-temporary-plays.md` was included with these four project records in commit `2ad4a717`; the later `c7ef907` commit only made the README/RESUME wording fixes.
 
 The host makes one fixed match-wide choice in a Classic match before submissions are accepted; a new match resets the choice. Practice remains unchanged. A temporary play replaces the submitter’s normal primary hand play and contains exactly the prompt’s Pick count of trimmed, non-empty answers (maximum 500 characters each). Its stake is `max(1, ceil(roundsPlayed / 3 - 1))`, based only on rounds already resolved with a winner. The stake is deducted on acceptance; a winning play receives the stake back plus the normal round point, a losing stake is forfeited separately from the ordinary wager pot, and unresolved stakes refund if the submitter leaves or the round or match is canceled before judging, including when the host returns the match to the lobby. Temporary answer text is limited to current match memory, remains visible through the result view, and is discarded when the next round begins; it is not dealt, placed in draw/discard piles, saved, or added to a reusable pack.
 
-**Implementation status:** the source implementation and automated coverage for the feature are complete through Task 4. Final manual Safari interaction verification is still incomplete.
+**Implementation status:** server behavior and UI SSR coverage are present, but Task 4 is not complete until the required Safari desktop/390px interaction checks pass.
 
 **Commands run from this worktree root and outcomes:**
 
