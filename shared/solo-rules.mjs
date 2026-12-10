@@ -34,11 +34,41 @@ export function uncover(board, revealed, flags, start, size) {
   }
   return [...open]
 }
+function fillSnakeFoods(body, foods, count, size, random) {
+  const next = foods.slice(0, count),
+    occupied = new Set([...body, ...next].map(([x, y]) => `${x},${y}`)),
+    empty = []
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++)
+      if (!occupied.has(`${x},${y}`)) empty.push([x, y])
+  while (next.length < count && empty.length) {
+    const index = Math.min(empty.length - 1, Math.floor(random() * empty.length))
+    next.push(empty.splice(index, 1)[0])
+  }
+  return next
+}
+export function createSnakeState(foodCount = 3, size = 20, random = Math.random) {
+  const body = [
+    [9, 10],
+    [8, 10],
+    [7, 10],
+  ],
+    count = Math.max(1, Math.floor(foodCount))
+  return {
+    body,
+    foods: fillSnakeFoods(body, [], count, size, random),
+    foodCount: count,
+    score: 0,
+    over: false,
+  }
+}
 export function snakeStep(state, direction, size = 20, random = Math.random) {
   if (state.over) return state
-  const [x, y] = state.body[0],
+  const foods = state.foods,
+    [x, y] = state.body[0],
     head = [x + direction[0], y + direction[1]],
-    eat = head[0] === state.food[0] && head[1] === state.food[1]
+    foodIndex = foods.findIndex(([foodX, foodY]) => head[0] === foodX && head[1] === foodY),
+    eat = foodIndex !== -1
   const body = eat ? state.body : state.body.slice(0, -1)
   if (
     head.some((n) => n < 0 || n >= size) ||
@@ -46,16 +76,17 @@ export function snakeStep(state, direction, size = 20, random = Math.random) {
   )
     return { ...state, over: true }
   const next = [head, ...body],
-    empty = []
-  if (eat)
-    for (let row = 0; row < size; row++)
-      for (let col = 0; col < size; col++)
-        if (!next.some((p) => p[0] === col && p[1] === row)) empty.push([col, row])
+    foodCount = state.foodCount ?? Math.max(1, foods.length),
+    remainingFoods = eat ? foods.filter((_, index) => index !== foodIndex) : foods,
+    nextFoods = eat ? fillSnakeFoods(next, remainingFoods, foodCount, size, random) : foods,
+    won = next.length === size * size
   return {
+    ...state,
     body: next,
-    food: eat ? empty[Math.floor(random() * empty.length)] || [-1, -1] : state.food,
+    foods: nextFoods,
+    foodCount,
     score: state.score + Number(eat),
-    over: !empty.length && eat,
-    won: !empty.length && eat,
+    over: won,
+    won,
   }
 }

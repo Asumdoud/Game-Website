@@ -8,6 +8,7 @@ const shuffle = (items, random = () => randomInt(2 ** 32) / 2 ** 32) => {
   }
   return values
 }
+export const temporaryPlayWager = (roundsPlayed) => Math.max(1, Math.ceil(roundsPlayed / 3 - 1))
 export const defaultCardOptions = () => ({
   mode: 'classic',
   target: 0,
@@ -157,6 +158,8 @@ export function startCards(
     discard: [],
     promptPile: shuffle(content.prompts, random),
     round: 0,
+    roundsPlayed: 0,
+    temporaryPlaysEnabled: null,
     order: room.players.map((p) => p.id),
     czarIndex: 0,
     submissions: [],
@@ -168,7 +171,7 @@ export function startCards(
 }
 export function beginCardRound(room, now = Date.now()) {
   const g = room.game
-  for (const s of g.submissions) g.discard.push(...s.cards)
+  for (const s of g.submissions) if (!s.temporary) g.discard.push(...s.cards)
   g.submissions = []
   g.wagers = {}
   g.winnerPot = 0
@@ -202,6 +205,9 @@ export function cardView(room, player) {
     revealed = ['result', 'finished'].includes(room.phase)
   return {
     round: g.round,
+    roundsPlayed: g.roundsPlayed,
+    temporaryPlaysEnabled: g.temporaryPlaysEnabled,
+    temporaryWager: temporaryPlayWager(g.roundsPlayed),
     roundId: g.roundId,
     czarId: g.czarId,
     prompt: g.prompt.text,
@@ -227,6 +233,7 @@ export function cardView(room, player) {
           playerId: g.winner.playerId,
           texts: g.winner.cards.map((c) => c.text),
           text: g.winner.cards.map((c) => c.text).join(' / '),
+          ...(revealed && g.winner.temporary ? { temporaryWager: g.winner.temporaryWager } : {}),
         }
       : null,
     champion: g.champion,
@@ -276,10 +283,14 @@ function chooseWinner(room, submissionId) {
     p = s && room.players.find((p) => p.id === s.playerId)
   if (!s || !p) throw Error('That play is no longer available.')
   const pot = Object.values(g.wagers).reduce((sum, n) => sum + n, 0)
-  p.score += 1 + pot
+  p.score += 1 + pot + (s.temporary ? s.temporaryWager : 0)
+  for (const submission of g.submissions) {
+    if (submission.temporary) submission.temporaryWagerResolved = true
+  }
   g.winnerPot = pot
   g.wagers = {}
   g.winner = s
+  g.roundsPlayed++
   room.phase = 'result'
   if (room.cardOptions.target && p.score >= room.cardOptions.target) {
     g.champion = p.id
@@ -291,6 +302,12 @@ export function cardAction(room, player, data, now = Date.now()) {
   const g = room.game
   if (!g || data.roundId !== g.roundId)
     throw Error('This round has changed. Use the current hand.')
+  if (data.type === 'temporary-choice' && room.cardOptions.mode === 'classic' &&
+      room.phase === 'submit' && player.id === room.hostId &&
+      g.temporaryPlaysEnabled === null && typeof data.allow === 'boolean') {
+    g.temporaryPlaysEnabled = data.allow
+    return
+  }
   if (room.phase === 'practice' && data.type === 'practice-preview') {
     g.preview = orderedCards(player, data, g.prompt.pick).map((c) => c.text)
     return
@@ -313,7 +330,26 @@ export function cardAction(room, player, data, now = Date.now()) {
     g.preview = null
     return
   }
+  if (data.type === 'temporary-submit' && room.cardOptions.mode === 'classic' &&
+      room.phase === 'submit' && player.id !== g.czarId && g.temporaryPlaysEnabled === true) {
+    if (g.submissions.some((s) => s.playerId === player.id))
+      throw Error('Your play is already submitted.')
+    if (data.extraCardIds !== undefined || !Array.isArray(data.texts) ||
+        data.texts.length !== g.prompt.pick || data.texts.some((text) =>
+          typeof text !== 'string' || !text.trim() || text.trim().length > 500))
+      throw Error(`Provide exactly ${g.prompt.pick} answers of up to 500 characters.`)
+    const wager = temporaryPlayWager(g.roundsPlayed)
+    if (player.score < wager) throw Error('You do not have enough points for this wager.')
+    player.score -= wager
+    g.submissions.push({
+      id: randomUUID(), playerId: player.id, cards: data.texts.map((text) => ({ text: text.trim() })),
+      temporary: true, temporaryWager: wager, temporaryWagerResolved: false,
+    })
+    readyToJudge(room, now)
+    return
+  }
   if (data.type === 'submit' && room.phase === 'submit' && player.id !== g.czarId) {
+    if (g.temporaryPlaysEnabled === null) throw Error('Wait for the host to choose temporary play settings.')
     if (g.submissions.some((s) => s.playerId === player.id))
       throw Error('Your play is already submitted.')
     const cards = orderedCards(player, data, g.prompt.pick)
@@ -351,6 +387,7 @@ export function cardsTick(room, now = Date.now()) {
   const g = room.game
   if (!g || now < g.botDue || !['submit', 'judge'].includes(room.phase)) return false
   if (room.phase === 'submit') {
+    if (room.cardOptions.mode === 'classic' && g.temporaryPlaysEnabled === null) return false
     let changed = false
     for (const p of room.players.filter(
       (p) => p.bot && p.id !== g.czarId && !g.submissions.some((s) => s.playerId === p.id),
@@ -372,6 +409,17 @@ export function cardsTick(room, now = Date.now()) {
   }
   return false
 }
+export function refundTemporaryWagers(room, departingPlayer = null) {
+  for (const submission of room.game?.submissions || []) {
+    if (!submission.temporary || submission.temporaryWagerResolved) continue
+    const player = departingPlayer
+      ? (submission.playerId === departingPlayer.id ? departingPlayer : null)
+      : room.players.find((p) => p.id === submission.playerId)
+    if (!player) continue
+    player.score += submission.temporaryWager
+    submission.temporaryWagerResolved = true
+  }
+}
 export function cardLeave(room, player, now = Date.now()) {
   const g = room.game,
     previousIndex = g.order.indexOf(player.id)
@@ -382,12 +430,14 @@ export function cardLeave(room, player, now = Date.now()) {
   }
   g.discard.push(...player.hand)
   player.hand = []
+  refundTemporaryWagers(room, player)
   const own = g.submissions.filter((s) => s.playerId === player.id)
-  own.forEach((s) => g.discard.push(...s.cards))
+  own.forEach((s) => { if (!s.temporary) g.discard.push(...s.cards) })
   g.submissions = g.submissions.filter((s) => s.playerId !== player.id)
   if (room.cardOptions.mode === 'practice') return
   if (room.phase === 'finished') return
   if (room.players.length < 3) {
+    refundTemporaryWagers(room)
     for (const p of room.players) p.score += g.wagers?.[p.id] || 0
     g.wagers = {}
     room.phase = 'lobby'
@@ -395,6 +445,7 @@ export function cardLeave(room, player, now = Date.now()) {
     return
   }
   if (g.czarId === player.id) {
+    refundTemporaryWagers(room)
     for (const p of room.players) p.score += g.wagers?.[p.id] || 0
     g.wagers = {}
     g.czarIndex = previousIndex % room.players.length

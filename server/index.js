@@ -37,6 +37,7 @@ import {
   cardView,
   cardLeave,
   cardsTick,
+  refundTemporaryWagers,
   setCardBots,
   normalizeCardOptions,
   defaultCardOptions,
@@ -700,6 +701,7 @@ io.on('connection', (socket) => {
       } else to.troops -= data.troops
       checkStrategyWinner(room)
     } else if (data.type === 'lobby' && room.hostId === player.id && room.phase !== 'lobby') {
+      refundTemporaryWagers(room)
       room.phase = 'lobby'
       room.game = null
     } else return fail('That action is not available.')

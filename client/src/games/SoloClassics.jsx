@@ -1,16 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { mineBoard, neighbors, uncover, snakeStep } from '../../../shared/solo-rules.mjs'
+import { createSnakeState, mineBoard, neighbors, uncover, snakeStep } from '../../../shared/solo-rules.mjs'
 import { ClubIcon } from '../club/ClubIcon'
-const initialSnake = () => ({
-  body: [
-    [9, 10],
-    [8, 10],
-    [7, 10],
-  ],
-  food: [14, 10],
-  score: 0,
-  over: false,
-})
 function read(key, fallback) {
   try {
     return JSON.parse(localStorage.getItem(key)) ?? fallback
@@ -26,7 +16,7 @@ function save(key, data) {
   }
 }
 export function Snake() {
-  const [game, setGame] = useState(initialSnake),
+  const [game, setGame] = useState(createSnakeState),
     [running, setRunning] = useState(false),
     [best, setBest] = useState(() => read('snake-best', 0)),
     direction = useRef([1, 0]),
@@ -36,10 +26,10 @@ export function Snake() {
     if (next[0] !== -direction.current[0] || next[1] !== -direction.current[1])
       queued.current = next
   }
-  function reset() {
+  function reset(foodCount = game.foodCount) {
     setBest((v) => Math.max(v, game.score))
     setRunning(false)
-    setGame(initialSnake())
+    setGame(createSnakeState(foodCount))
     direction.current = [1, 0]
     queued.current = null
     board.current?.focus()
@@ -79,8 +69,9 @@ export function Snake() {
     <>
       <h2>Snake</h2>
       <p>
-        Arrow keys / WASD, or the direction pad. Eat the coral squares, avoid walls and your tail.
-        Space pauses. Best score stays on this device.
+        Arrow keys / WASD, or the direction pad. Eat the coral apples to grow; each eaten apple is
+        replaced on a free tile. Choose 1, 3, or 5 apples; changing the count starts a new game.
+        Avoid walls and your tail. Space pauses. Best score stays on this device.
       </p>
       <div className="game-stats">
         Score <b>{game.score}</b> Best <b>{Math.max(best, game.score)}</b>
@@ -109,10 +100,13 @@ export function Snake() {
             style={{ left: `${x * 5}%`, top: `${y * 5}%` }}
           />
         ))}
-        <span
-          className="snake-food"
-          style={{ left: `${game.food[0] * 5}%`, top: `${game.food[1] * 5}%` }}
-        />
+        {game.foods.map(([x, y]) => (
+          <span
+            key={`${x},${y}`}
+            className="snake-food"
+            style={{ left: `${x * 5}%`, top: `${y * 5}%` }}
+          />
+        ))}
         {(!running || game.over) && (
           <div className="board-overlay">
             {game.over
@@ -136,7 +130,19 @@ export function Snake() {
         >
           {running ? 'Pause' : 'Play'}
         </button>
-        <button onClick={reset}>New game</button>
+        <button onClick={() => reset()}>New game</button>
+        <label>
+          Apples
+          <select
+            aria-label="Number of apples"
+            value={game.foodCount}
+            onChange={(e) => reset(Number(e.target.value))}
+          >
+            <option value={1}>1</option>
+            <option value={3}>3</option>
+            <option value={5}>5</option>
+          </select>
+        </label>
       </div>
       <div className="direction-pad">
         {[

@@ -66,6 +66,7 @@ test('live, archived and printable decks deduplicate repeated wording while pres
 test('all live packs support a two-round self-play match, rotating Czar, Draw1 hands and finite scoring', () => {
   const r = { phase: 'lobby', hostId: 'human', players: [{ id: 'human', name: 'Me', socketId: 'human', score: 0 }], enabled: live, cardOptions: { mode: 'classic', target: 0, packingHeat: false, meritocracy: false } }
   setCardBots(r, 2); startCards(r, 1000, () => .7)
+  cardAction(r, r.players[0], { type: 'temporary-choice', roundId: r.game.roundId, allow: false })
   let now = 1000
   for (let n = 0; n < 2; n++) {
     const human = r.players[0]
