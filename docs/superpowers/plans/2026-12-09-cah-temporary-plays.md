@@ -224,7 +224,7 @@ Expected: the new first-round choice assertion fails because the choice UI is no
 Run: `node --test client/src/games/CardGame.test.js && npm run lint && npm run build`
 Expected: the UI render regressions pass, lint is clean, and the client production build completes without a new warning caused by this feature.
 
-- [ ] **Step 7: Verify the real UI in Safari at desktop and 390px CSS width.** Use Safari through the JavaScript computer-use route required by `AGENTS.md`. Start a classic room with a host and two players; verify host-only choice and waiting state, a normal-hands-only decision, the fixed decision on later rounds, the temporary form with the correct Pick count after an earned point, anonymous judging, and the winner payout. Repeat the decision and form layout at 390px using `client/qa/responsive.html`. Record any view or gameplay behavior that could not be verified; do not substitute an Opera or third-party browser.
+- [ ] **Step 7: Verify the real UI in Safari at 390px CSS width.** Local Safari desktop checks are waived project-wide by the owner and are not a completion gate. Use Safari through the JavaScript computer-use route required by `AGENTS.md`. Start a classic room with a host and two players; verify host-only choice and waiting state, a normal-hands-only decision, the fixed decision on later rounds, the temporary form with the correct Pick count after an earned point, anonymous judging, and the winner payout. Verify the responsive layout at 390px using `client/qa/responsive.html`. Record any view or gameplay behavior that could not be verified; do not substitute an Opera or third-party browser.
 
 - [ ] **Step 8: Commit the UI.**
 
@@ -245,7 +245,7 @@ GIT_EDITOR=true git commit -m "feat(cards): add temporary play controls"
 
 - [ ] **Step 2: Record the clarification and matrix status.** Add a dated CAH clarification in `docs/requirements.md` pointing to the approved spec. Update the CAH row in `IMPLEMENTATION_PROGRESS.md` with the implemented choice, wager, payout/refund and ephemeral-text behavior, while leaving the broader catalog and game-mode gaps open.
 
-- [ ] **Step 3: Write an exact continuation checkpoint in `RESUME.md`.** Add a dated section stating the files changed, the precise behavior, whether implementation is complete, the exact commands run and their outcomes, Safari desktop/390px findings, any untested cases, and the next action. Do not claim hosted, physical-mobile or gameplay behavior that was not observed.
+- [ ] **Step 3: Write an exact continuation checkpoint in `RESUME.md`.** Add a dated section stating the files changed, the precise behavior, whether implementation is complete, the exact commands run and their outcomes, 390px Safari findings, the owner-waived local desktop check, any untested cases, and the next action. Do not claim hosted, physical-mobile or gameplay behavior that was not observed.
 
 - [ ] **Step 4: Run the full verification set.**
 
@@ -276,5 +276,5 @@ git commit -m "docs(cards): record temporary play rules and verification"
 - Submission: Pick 1/2/3, one primary play, trimming, 500-character bound, affordability, Practice/submit-phase/Czar/duplicate gating and no combination with the second-play wager are covered in Task 2.
 - Privacy and cleanup: anonymous judging, result reveal, temporary text isolation from hands/deck piles, departure/canceled-round refunds and host lobby return are covered in Tasks 2–4.
 - Economy: formula boundaries, stake deduction, winning stake return plus round point, forfeited losing stake, separate ordinary pot and resolved-round-only counting are covered in Tasks 1–3.
-- Delivery: Safari desktop/390px checks, the UI SSR regressions, repository test/lint/build/diff commands, README updates, matrix honesty and continuation records are covered in Tasks 4–5.
+- Delivery: The UI SSR regressions, 390px Safari check, repository test/lint/build/diff commands, README updates, matrix honesty and continuation records are covered in Tasks 4–5. Local Safari desktop checks are waived project-wide by the owner.
 - Interface names are consistent throughout: `temporaryPlayWager(roundsPlayed)`, `temporary-choice`, `temporary-submit`, `game.temporaryPlaysEnabled`, `game.roundsPlayed`, `game.temporaryWager`, and `refundTemporaryWagers(room, departingPlayer = null)`.

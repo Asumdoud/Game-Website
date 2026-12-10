@@ -1,5 +1,9 @@
 # Resume checkpoint — main integration
 
+## Project-wide browser QA decision — 2026-12-10
+
+The owner waived all local Safari desktop checks project-wide; they are not required completion gates. Keep Safari mobile/390px CSS checks where applicable. This does not waive physical-device or hosted verification. Preserve historical Safari desktop evidence as recorded. This supersedes older forward-looking local desktop Safari checklists below. For browser checks that remain, use Safari through JavaScript computer-use, not Opera.
+
 ## Final CAH verification update — 2026-12-10 (after Task 5 fix round 2)
 
 This update is later than the earlier `npm test` result of 110/110 recorded below; that remains a valid earlier run, but the standard default-parallel suite is not consistently green on this final HEAD (`98aae250`). After the one-line RESUME correction, two fresh `npm test` runs each ended 109/110:
@@ -18,15 +22,15 @@ Other verification on this final HEAD:
 - `npm run build` — passed with the existing Word Hunt >500 kB chunk advisory.
 - `git diff --check 0b8e332 HEAD` and working-tree `git diff --check` — passed. `git --no-optional-locks status --short` was empty after that verification.
 
-Safari desktop/390px interaction checks remain the required UI gate. `cua-driver status` reports its daemon stopped; the owner has already been asked to start `cua-driver serve` in a separate Terminal. Task 4 is not considered complete until Safari interaction proof is recorded. No deployment, hosted, or physical-mobile gameplay claim is made.
+The owner has waived local Safari desktop checks project-wide. The 390px Safari interaction check remains the UI gate for this feature. `cua-driver status` reports its daemon stopped; the owner has already been asked to start `cua-driver serve` in a separate Terminal. Task 4 remains open only for the 390px Safari interaction proof. No deployment, hosted, or physical-mobile gameplay claim is made.
 
 ## CAH temporary wagered plays — 2026-12-10
 
-Tasks 1–3 implementation and the Task 4 UI changes are committed through `0b8e332`; Task 4 remains open pending the required Safari desktop/390px interaction checks. The Task 5 project-record changes are in `README.md`, `docs/requirements.md`, `IMPLEMENTATION_PROGRESS.md`, and this checkpoint. The existing intentional amendment to `docs/superpowers/plans/2026-12-09-cah-temporary-plays.md` was included with these four project records in commit `2ad4a717`; the later `c7ef907` commit only made the README/RESUME wording fixes.
+Tasks 1–3 implementation and the Task 4 UI changes are committed through `0b8e332`; Task 4 remains open pending the 390px Safari interaction check only. The owner waived local Safari desktop checks project-wide. The Task 5 project-record changes are in `README.md`, `docs/requirements.md`, `IMPLEMENTATION_PROGRESS.md`, and this checkpoint. The existing intentional amendment to `docs/superpowers/plans/2026-12-09-cah-temporary-plays.md` was included with these four project records in commit `2ad4a717`; the later `c7ef907` commit only made the README/RESUME wording fixes.
 
 The host makes one fixed match-wide choice in a Classic match before submissions are accepted; a new match resets the choice. Practice remains unchanged. A temporary play replaces the submitter’s normal primary hand play and contains exactly the prompt’s Pick count of trimmed, non-empty answers (maximum 500 characters each). Its stake is `max(1, ceil(roundsPlayed / 3 - 1))`, based only on rounds already resolved with a winner. The stake is deducted on acceptance; a winning play receives the stake back plus the normal round point, a losing stake is forfeited separately from the ordinary wager pot, and unresolved stakes refund if the submitter leaves or the round or match is canceled before judging, including when the host returns the match to the lobby. Temporary answer text is limited to current match memory, remains visible through the result view, and is discarded when the next round begins; it is not dealt, placed in draw/discard piles, saved, or added to a reusable pack.
 
-**Implementation status:** server behavior and UI SSR coverage are present, but Task 4 is not complete until the required Safari desktop/390px interaction checks pass.
+**Implementation status:** server behavior and UI SSR coverage are present, but Task 4 is not complete until the remaining 390px Safari interaction check passes; local Safari desktop checks are waived project-wide.
 
 **Commands run from this worktree root and outcomes:**
 
@@ -46,9 +50,9 @@ The host makes one fixed match-wide choice in a Classic match before submissions
    M docs/superpowers/plans/2026-12-09-cah-temporary-plays.md
   ```
 
-**Safari / untested behavior:** desktop and 390px Safari interaction checks remain pending. The current `cua-driver 0.52.0` status reports its daemon stopped, and the owner has been asked to start `cua-driver serve` in a separate Terminal. In particular, the fixed host decision, temporary submission form, payout/refund interactions, and responsive layout interactions still need Safari proof. The automated SSR/server tests do not establish browser gameplay. No hosted, physical-mobile, or live gameplay behavior is claimed.
+**Safari / untested behavior:** local Safari desktop checks are waived project-wide. The 390px Safari interaction check remains pending. The current `cua-driver 0.52.0` status reports its daemon stopped, and the owner has been asked to start `cua-driver serve` in a separate Terminal. In particular, the fixed host decision, temporary submission form, payout/refund interactions, and responsive layout interactions still need 390px Safari proof. The automated SSR/server tests do not establish browser gameplay. No hosted, physical-mobile, or live gameplay behavior is claimed.
 
-**Next action:** after the owner starts the CUA daemon, verify the fixed decision and submission/payout/refund flow in Safari at desktop and 390px CSS widths; document only observed results. Do not substitute another browser or claim physical-device/hosted validation.
+**Next action:** after the CUA daemon is available, verify the fixed decision and submission/payout/refund flow in Safari at 390px CSS width; desktop Safari local verification is not required. Document only observed results. Do not substitute another browser or claim physical-device/hosted validation.
 
 ## Room-only lobby chat — 2026-12-04
 
