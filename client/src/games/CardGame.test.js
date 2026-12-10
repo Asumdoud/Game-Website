@@ -90,14 +90,35 @@ test('shows non-hosts a waiting notice without play controls before the host dec
   )
 })
 
-test('does not render the temporary-play decision or waiting state in Practice', () => {
-  const html = render(makeRoom({ mode: 'practice' }))
+test('shows either match-wide decision as a fixed status throughout every game phase', () => {
+  for (const [enabled, status] of [
+    [true, 'Temporary plays enabled for this match'],
+    [false, 'Normal hands only for this match'],
+  ]) {
+    for (const phase of ['submit', 'judge', 'result', 'finished']) {
+      const room = makeRoom()
+      room.game.temporaryPlaysEnabled = enabled
+      room.phase = phase
+      const html = render(room)
 
-  assert.doesNotMatch(
-    html,
-    /Allow temporary plays|Use normal hands only|Waiting for the host to decide/,
-  )
-  assert.match(html, /Preview combination/)
+      assert.match(html, new RegExp(`role="status"[^>]*>${status}<`), `${status} in ${phase}`)
+      assert.doesNotMatch(html, /Allow temporary plays|Use normal hands only/)
+    }
+  }
+})
+
+test('does not render the temporary-play decision or fixed status in Practice', () => {
+  for (const temporaryPlaysEnabled of [null, true, false]) {
+    const room = makeRoom({ mode: 'practice' })
+    room.game.temporaryPlaysEnabled = temporaryPlaysEnabled
+    const html = render(room)
+
+    assert.doesNotMatch(
+      html,
+      /Allow temporary plays|Use normal hands only|Waiting for the host to decide|Temporary plays enabled for this match|Normal hands only for this match/,
+    )
+    assert.match(html, /Preview combination/)
+  }
 })
 
 test('separates the temporary stake return from the round point and ordinary wager pot', () => {

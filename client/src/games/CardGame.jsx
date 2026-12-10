@@ -355,6 +355,13 @@ export default function CardGame({ room, action, connected }) {
           )}
         </section>
       )}
+      {!practice && typeof g.temporaryPlaysEnabled === 'boolean' && (
+        <p className="notice" role="status">
+          {g.temporaryPlaysEnabled
+            ? 'Temporary plays enabled for this match'
+            : 'Normal hands only for this match'}
+        </p>
+      )}
       {(practice ||
         (room.phase === 'submit' && !judge && !g.submitted && !temporaryChoicePending)) && (
         <>
