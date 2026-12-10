@@ -210,15 +210,39 @@ export default function CardGame({ room, action, connected }) {
     [ids, setIds] = useState([]),
     [favorites, setFavorites] = useState(readFavorites),
     [message, setMessage] = useState(''),
-    [wager, setWager] = useState(false)
+    [wager, setWager] = useState(false),
+    [temporaryMode, setTemporaryMode] = useState(false),
+    [temporaryTexts, setTemporaryTexts] = useState(() => Array(g.pick).fill('')),
+    [previousRound, setPreviousRound] = useState(() => ({ roundId: g.roundId, pick: g.pick }))
   const selected = ids.filter((id) => g.hand.some((c) => c.id === id)),
     texts = selected.map((id) => g.hand.find((c) => c.id === id).text),
     practice = g.mode === 'practice',
     judge = g.czarId === room.me,
     needed = g.pick * (wager && !practice ? 2 : 1),
-    ownScore = room.players.find((p) => p.id === room.me)?.score || 0
+    ownScore = room.players.find((p) => p.id === room.me)?.score || 0,
+    temporaryChoicePending =
+      !practice && room.phase === 'submit' && g.temporaryPlaysEnabled === null,
+    temporaryPlaySelected =
+      !practice && g.temporaryPlaysEnabled === true && temporaryMode,
+    trimmedTemporaryTexts = temporaryTexts.map((text) => text.trim()),
+    temporaryInsufficient = ownScore < g.temporaryWager,
+    temporarySubmissionDisabled =
+      !connected || temporaryTexts.length !== g.pick ||
+      trimmedTemporaryTexts.some((text) => !text) ||
+      temporaryInsufficient
   const name = (id) => room.players.find((p) => p.id === id)?.name || 'Departed player'
   const send = (data) => action({ ...data, roundId: g.roundId })
+  if (previousRound.roundId !== g.roundId || previousRound.pick !== g.pick) {
+    setPreviousRound({ roundId: g.roundId, pick: g.pick })
+    setIds([])
+    setWager(false)
+    setTemporaryTexts(Array(g.pick).fill(''))
+  }
+  function selectPlayMode(useTemporaryPlay) {
+    setTemporaryMode(useTemporaryPlay)
+    setIds([])
+    if (useTemporaryPlay) setWager(false)
+  }
   function toggle(id) {
     setMessage('')
     setIds(
@@ -302,110 +326,231 @@ export default function CardGame({ room, action, connected }) {
           This prompt gives you {g.draw} extra cards before choosing {g.pick}.
         </p>
       )}
-      {(practice || (room.phase === 'submit' && !judge && !g.submitted)) && (
-        <>
-          <h3>
-            {g.pick === 1 ? 'Choose your answer' : `Choose ${g.pick} cards in reading order`}
-          </h3>
-          <p className="hint">
-            Tap cards to select them. Selection numbers show how they will be read.
-          </p>
-          {!practice && ownScore > 0 && (
-            <label className="card-wager">
-              <input
-                type="checkbox"
-                checked={wager}
-                onChange={(e) => {
-                  setWager(e.target.checked)
-                  setIds([])
-                }}
-              />
-              Bet one point to submit a second play. The winner receives wagered points; your
-              own stake returns if you win.
-            </label>
-          )}
-          {wager && (
-            <p className="notice">
-              Choose {needed} cards: the first {g.pick} form play one; the next {g.pick} form
-              play two. One point is staked when you submit.
+      {temporaryChoicePending && (
+        <section className="temporary-choice" aria-label="Temporary-play decision">
+          {room.me === room.hostId ? (
+            <>
+              <h3>Choose the play rules for this match</h3>
+              <p className="hint">This decision stays in place for the rest of the match.</p>
+              <div className="game-controls">
+                <button
+                  className="primary"
+                  disabled={!connected}
+                  onClick={() => send({ type: 'temporary-choice', allow: true })}
+                >
+                  Allow temporary plays
+                </button>
+                <button
+                  disabled={!connected}
+                  onClick={() => send({ type: 'temporary-choice', allow: false })}
+                >
+                  Use normal hands only
+                </button>
+              </div>
+            </>
+          ) : (
+            <p className="notice temporary-choice-wait" role="status">
+              Waiting for the host to decide whether temporary plays are on.
             </p>
           )}
-          <div className="card-hand">
-            {g.hand.map((card) => (
-              <button
-                key={card.id}
-                className={'card-choice ' + (selected.includes(card.id) ? 'selected' : '')}
-                disabled={
-                  !connected || (!selected.includes(card.id) && selected.length >= needed)
-                }
-                aria-pressed={selected.includes(card.id)}
-                onClick={() => toggle(card.id)}
-              >
-                <span>{card.text}</span>
-                <small>
-                  {selected.includes(card.id) ? `ANSWER ${selected.indexOf(card.id) + 1}` : '✳'}
-                </small>
-              </button>
-            ))}
-          </div>
-          {selected.length > 0 && (
-            <div className="card-order">
-              <h3>Your reading order</h3>
-              <ol>
-                {selected.map((id, i) => (
-                  <li key={id}>
-                    <span>{texts[i]}</span>
-                    <button
-                      aria-label={`Move answer ${i + 1} earlier`}
-                      disabled={!i}
-                      onClick={() => move(i, -1)}
-                    >
-                      ↑
-                    </button>
-                    <button
-                      aria-label={`Move answer ${i + 1} later`}
-                      disabled={i === selected.length - 1}
-                      onClick={() => move(i, 1)}
-                    >
-                      ↓
-                    </button>
-                  </li>
-                ))}
-              </ol>
-              <FilledPrompt prompt={g.prompt} texts={texts.slice(0, g.pick)} />
-              {wager && texts.length > g.pick && (
-                <>
-                  <div className="eyebrow">SECOND PLAY</div>
-                  <FilledPrompt prompt={g.prompt} texts={texts.slice(g.pick)} />
-                </>
-              )}
-            </div>
+        </section>
+      )}
+      {(practice ||
+        (room.phase === 'submit' && !judge && !g.submitted && !temporaryChoicePending)) && (
+        <>
+          {g.temporaryPlaysEnabled === true && !practice && (
+            <fieldset className="temporary-mode-selector">
+              <legend>Choose your play</legend>
+              <label>
+                <input
+                  type="radio"
+                  name={`card-play-mode-${g.roundId}`}
+                  value="hand"
+                  checked={!temporaryMode}
+                  onChange={() => selectPlayMode(false)}
+                />
+                Use cards from my hand
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name={`card-play-mode-${g.roundId}`}
+                  value="temporary"
+                  checked={temporaryMode}
+                  onChange={() => selectPlayMode(true)}
+                />
+                Write a temporary play
+              </label>
+            </fieldset>
           )}
-          <div className="game-controls">
-            <button
-              className="primary"
-              disabled={!connected || selected.length !== needed}
-              onClick={() =>
-                send({
-                  type: practice ? 'practice-preview' : 'submit',
-                  cardIds: selected.slice(0, g.pick),
-                  ...(wager && !practice ? { extraCardIds: selected.slice(g.pick) } : {}),
-                })
-              }
-            >
-              {practice
-                ? 'Preview combination'
-                : wager
-                  ? 'Submit two plays · bet 1 point'
-                  : `Submit ${g.pick === 1 ? 'answer' : `${g.pick} answers`}`}
-            </button>
-            <button disabled={!selected.length} onClick={() => setIds([])}>
-              Clear selection
-            </button>
-          </div>
+          <h3>
+            {temporaryPlaySelected
+              ? `Write ${g.pick === 1 ? 'your answer' : `${g.pick} answers`}`
+              : g.pick === 1
+                ? 'Choose your answer'
+                : `Choose ${g.pick} cards in reading order`}
+          </h3>
+          {temporaryPlaySelected ? (
+            <div className="temporary-play-form">
+              <div className="notice temporary-play-wager" role="status">
+                <p>
+                  <strong>
+                    Temporary stake: {g.temporaryWager} point{g.temporaryWager === 1 ? '' : 's'}.
+                  </strong>{' '}
+                  Your current score: {ownScore}.
+                </p>
+                <p className="hint">
+                  Stake is set after {g.roundsPlayed ?? 0} completed round
+                  {(g.roundsPlayed ?? 0) === 1 ? '' : 's'}.
+                </p>
+                {temporaryInsufficient && (
+                  <p className="temporary-play-feedback">
+                    Insufficient score: earn {g.temporaryWager - ownScore} more point
+                    {g.temporaryWager - ownScore === 1 ? '' : 's'} to submit this play.
+                  </p>
+                )}
+                {!connected && (
+                  <p className="temporary-play-feedback">Reconnect to submit this play.</p>
+                )}
+              </div>
+              {Array.from({ length: g.pick }, (_, i) => (
+                <label className="temporary-answer" key={i}>
+                  Answer {i + 1}
+                  <input
+                    type="text"
+                    autoComplete="off"
+                    maxLength={500}
+                    value={temporaryTexts[i] ?? ''}
+                    onChange={(e) => {
+                      const value = e.target.value
+                      setTemporaryTexts((previous) => {
+                        const next = Array.from({ length: g.pick }, (_, index) => previous[index] ?? '')
+                        next[i] = value
+                        return next
+                      })
+                    }}
+                  />
+                </label>
+              ))}
+              <div className="game-controls">
+                <button
+                  className="primary"
+                  disabled={temporarySubmissionDisabled}
+                  onClick={() => send({ type: 'temporary-submit', texts: trimmedTemporaryTexts })}
+                >
+                  Submit temporary play
+                </button>
+                <button
+                  disabled={!temporaryTexts.some((text) => text.length > 0)}
+                  onClick={() => setTemporaryTexts(Array(g.pick).fill(''))}
+                >
+                  Clear answers
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <p className="hint">
+                Tap cards to select them. Selection numbers show how they will be read.
+              </p>
+              {!practice && ownScore > 0 && (
+                <label className="card-wager">
+                  <input
+                    type="checkbox"
+                    checked={wager}
+                    onChange={(e) => {
+                      setWager(e.target.checked)
+                      setIds([])
+                    }}
+                  />
+                  Bet one point to submit a second play. The winner receives wagered points; your
+                  own stake returns if you win.
+                </label>
+              )}
+              {wager && (
+                <p className="notice">
+                  Choose {needed} cards: the first {g.pick} form play one; the next {g.pick} form
+                  play two. One point is staked when you submit.
+                </p>
+              )}
+              <div className="card-hand">
+                {g.hand.map((card) => (
+                  <button
+                    key={card.id}
+                    className={'card-choice ' + (selected.includes(card.id) ? 'selected' : '')}
+                    disabled={
+                      !connected || (!selected.includes(card.id) && selected.length >= needed)
+                    }
+                    aria-pressed={selected.includes(card.id)}
+                    onClick={() => toggle(card.id)}
+                  >
+                    <span>{card.text}</span>
+                    <small>
+                      {selected.includes(card.id) ? `ANSWER ${selected.indexOf(card.id) + 1}` : '✳'}
+                    </small>
+                  </button>
+                ))}
+              </div>
+              {selected.length > 0 && (
+                <div className="card-order">
+                  <h3>Your reading order</h3>
+                  <ol>
+                    {selected.map((id, i) => (
+                      <li key={id}>
+                        <span>{texts[i]}</span>
+                        <button
+                          aria-label={`Move answer ${i + 1} earlier`}
+                          disabled={!i}
+                          onClick={() => move(i, -1)}
+                        >
+                          ↑
+                        </button>
+                        <button
+                          aria-label={`Move answer ${i + 1} later`}
+                          disabled={i === selected.length - 1}
+                          onClick={() => move(i, 1)}
+                        >
+                          ↓
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
+                  <FilledPrompt prompt={g.prompt} texts={texts.slice(0, g.pick)} />
+                  {wager && texts.length > g.pick && (
+                    <>
+                      <div className="eyebrow">SECOND PLAY</div>
+                      <FilledPrompt prompt={g.prompt} texts={texts.slice(g.pick)} />
+                    </>
+                  )}
+                </div>
+              )}
+              <div className="game-controls">
+                <button
+                  className="primary"
+                  disabled={!connected || selected.length !== needed}
+                  onClick={() =>
+                    send({
+                      type: practice ? 'practice-preview' : 'submit',
+                      cardIds: selected.slice(0, g.pick),
+                      ...(wager && !practice ? { extraCardIds: selected.slice(g.pick) } : {}),
+                    })
+                  }
+                >
+                  {practice
+                    ? 'Preview combination'
+                    : wager
+                      ? 'Submit two plays · bet 1 point'
+                      : `Submit ${g.pick === 1 ? 'answer' : `${g.pick} answers`}`}
+                </button>
+                <button disabled={!selected.length} onClick={() => setIds([])}>
+                  Clear selection
+                </button>
+              </div>
+            </>
+          )}
         </>
       )}
-      {room.phase === 'submit' && (judge || g.submitted) && (
+      {room.phase === 'submit' && !temporaryChoicePending && (judge || g.submitted) && (
         <p className="notice">
           {judge
             ? 'You’re judging this round. Everyone else is choosing their play.'
@@ -438,9 +583,12 @@ export default function CardGame({ room, action, connected }) {
           <div className="eyebrow">{name(g.winner.playerId)} · WINNING PLAY</div>
           <FilledPrompt prompt={g.prompt} texts={g.winner.texts} />
           <p>
-            One round point awarded
+            One normal round point awarded
             {g.winnerPot > 0
-              ? ` plus ${g.winnerPot} wagered point${g.winnerPot === 1 ? '' : 's'} (including any returned stake)`
+              ? ` plus ${g.winnerPot} point${g.winnerPot === 1 ? '' : 's'} from the ordinary wager pot`
+              : ''}
+            {g.winner.temporaryWager > 0
+              ? ` · ${g.winner.temporaryWager} point${g.winner.temporaryWager === 1 ? '' : 's'} returned from the temporary stake`
               : ''}
             {room.cardOptions.target ? ` · first to ${room.cardOptions.target} wins` : ''}.
           </p>
