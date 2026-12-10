@@ -1,5 +1,20 @@
 # Resume checkpoint — main integration
 
+## Google Snake fruit behavior — 2026-12-10
+
+The solo Snake game now starts with **3 apples** and offers 1/3/5 fruit-count choices; changing the count starts a new game. Each eaten apple is removed, adds one point and one body segment, and is immediately replaced on a free cell, avoiding the snake and all remaining apples. Refill is capped by available cells, and filling the board still wins. Food is rendered as coordinate-keyed elements with a short pop-in animation instead of transitioning the old apple across the board. This change is limited to the classic fruit loop; board sizes, speeds and special modes remain open.
+
+Research: the user-provided [Google Snake Fandom all-pages index](https://google-snake.fandom.com/wiki/Special:AllPages) was blocked by Cloudflare during direct access. Its indexed [Multi Mode summary](https://google-snake.fandom.com/wiki/Multi_Mode) reports 1/3/5 fruits and a default of 1. The user-provided [NeuraPlus guide](https://neuraplus-ai.github.io/blog/google-snake-game-tricks.html) explicitly describes its reference list as third-party and subject to change. The requested implementation uses the 1/3/5 count setting but defaults to 3 per the owner's choice.
+
+**Verification:**
+- `node --test server/solo-rules.test.js` — passed 7/7, including initial count, consumption/refill, collision, tail movement and near-full-board victory. The new multi-fruit tests first failed against the prior one-food rules, then passed after implementation.
+- `npm test` — passed 129, failed 0, skipped 2 (the existing Bandle-stem render and Socket.IO room tests).
+- `npm run lint` — passed with 0 warnings and 0 errors.
+- `npm run build` — passed; Vite emitted the existing Word Hunt chunk-size advisory (>500 kB).
+- `git diff --check` — passed after the code and checkpoint edits. Diagnostics report no warnings/errors in `SoloClassics.jsx` or `solo-rules.mjs`.
+
+**Next concrete work:** resume the next unfinished reference, Play Daily `/fermi`, as listed under Next concrete work below. No deploy, push, merge or commit was performed for this change. The pre-existing untracked OpenFront files and CAH draft remain untouched.
+
 ## GitHub feature-branch update — 2026-12-10
 
 The local merge commit `445ad14` was pushed to `codex/game-club-expansion`; GitHub confirmed the feature branch at `445ad14` and `main` still at `723fc89`. The merge incorporates the local 15-commit history (including CAH temporary plays) and the then-current `origin/main`. Shared-chat code from `351ed62` was already merged into `main` through PR #13, so it was not duplicated. No PR was opened, `main` was not updated, and nothing was deployed.
