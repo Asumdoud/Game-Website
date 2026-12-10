@@ -1,25 +1,28 @@
 # Resume checkpoint — main integration
 
-## GitHub merge in progress — 2026-12-10
+## GitHub feature-branch update — 2026-12-10
 
-The local `main` was 15 commits ahead and 2 commits behind `origin/main` when the merge started. `git merge origin/main` is integrating merge parent `723fc89`. The conflicts in `README.md`, `RESUME.md`, `client/src/games/CardGame.jsx`, and `client/src/index.css` have been resolved and staged. The merge commit has not been created.
+The local merge commit `445ad14` was pushed to `codex/game-club-expansion`; GitHub confirmed the feature branch at `445ad14` and `main` still at `723fc89`. The merge incorporates the local 15-commit history (including CAH temporary plays) and the then-current `origin/main`. Shared-chat code from `351ed62` was already merged into `main` through PR #13, so it was not duplicated. No PR was opened, `main` was not updated, and nothing was deployed.
 
-The documentation keeps both branches’ game updates and dated verification history. The card UI keeps the local temporary-play flow and the upstream `ClubIcon` treatment. Both temporary-play and public-lobby/mobile-chat CSS are retained. `server/staged-run.test.js` was adjusted because `createTrafficRun` now takes board size as its third argument; its legacy-v1 fixture explicitly builds a 6×6 route. No production traffic behavior was changed for this test correction.
+The resolved documentation keeps both branches’ game updates and dated verification history. The card UI keeps the local temporary-play flow and the upstream `ClubIcon` treatment. Both temporary-play and public-lobby/mobile-chat CSS are retained. `server/staged-run.test.js` was adjusted because `createTrafficRun` now takes board size as its third argument; its legacy-v1 fixture explicitly builds a 6×6 route. No production traffic behavior was changed for this test correction.
+
+**Media scope:** GitHub reports this repository is **public**. The eight curated `private-media` recordings and their charts already exist in `origin/main` at `723fc89`; they were inherited by the pushed branch, not added in the merge delta. The separate seven-track Bandle starter archive and additional stems from the shared chat were not pushed and are not live on the site. Do not add them to this public repository without resolving licensing and privacy; use private persistent storage or make a deliberate repository-visibility decision first. No credentials were staged.
 
 The pre-existing untracked local CAH draft and OpenFront files whose names end in ` 2` remain untracked and untouched. Do not clean or reset the tree.
 
-**Verification after restoring locked dependencies:**
+**Verification before the push:**
 
 - `npm ci --include=dev --cache /private/tmp/game-website-npm-cache` — installed 133 packages. npm reported 5 high-severity audit findings; no audit fix was run.
-- `node --test server/staged-run.test.js` — passed 1/1.
 - `npm test` — passed 124, failed 0, skipped 2. The skipped tests cover real Bandle-stem rendering and Bandle Socket.IO room integration.
+- `node --test client/src/games/CardGame.test.js` — passed 5/5.
 - `npm run lint` — passed with 0 warnings and 0 errors.
 - `npm run build` — passed; Vite reports the existing Word Hunt chunk-size advisory (>500 kB).
-- `git diff --cached --check` — passed before this checkpoint update; rerun after staging this file.
+- `git diff --cached --check` — passed; no unmerged paths remained.
+- `git ls-remote origin` verified the feature-branch push at `445ad14` and `main` at `723fc89`.
 
-No new Safari gameplay, physical-device, hosted, or deployment verification was performed as part of the merge.
+No new Safari gameplay, physical-device, hosted, or deployment verification was performed as part of the merge. This checkpoint is a documentation-only follow-up to the pushed merge commit.
 
-**Next:** stage this checkpoint, recheck that there are no unmerged paths and no whitespace errors, then review the staged merge. A local merge commit is still required to finish; do not push or deploy without authorization.
+**Next:** if these local changes should land on default `main`, create/review a PR from `codex/game-club-expansion`; do not push directly to `main`. Resolve private hosting or repository visibility before adding the separate Bandle audio archive. Do not deploy without authorization.
 
 ## Project-wide browser QA decision — 2026-12-10
 
