@@ -11,19 +11,20 @@ This is an incremental implementation. The full requested collection is tracked 
 | --- | --- | --- |
 | Tile Fit |1 solo;2–10 in rooms | Endless9×9 block placement, continuous tray, row/column/box clears, combos, oversized pieces, saved solo/private races/shared co-op |
 | Word Hunt |1 solo;2–10 in rooms | Two-minute4×4 word paths, length scores, three same-letter shuffles, saved solo/best, private races and shared co-op |
-| Coin Maze |1 solo;2–10 in rooms | Three timed sliding mazes, real-time shortest-path chaser,12 original layouts, solo resume/best, private races and shared-runner co-op |
-| Air Hockey |1 solo;2–10 in rooms | Three-stage sliding-puck/key puzzle,12 original mazes, solo save/best, private-board races and shared-puck co-op |
-| Traffic Jam |1 solo;2–10 in rooms | Three timed sliding-car puzzles,12 original solved layouts, solo resume/best, shared-seed races and live cooperative boards |
-| Cards Against Humanity |1–10 seats | Ten-card hands, ordered Pick 2/3, rotating Card Czar, Awesome Points; All 52 live Xyzzy packs, 42 archived packs and official classic/Family printables; searchable View cards. Solo Rando bots and practice available. Classic hosts may enable match-wide temporary answer plays: each wagers `max(1, ceil(roundsPlayed / 3 - 1))` based only on resolved rounds; a winning play returns its stake plus the round point, and unresolved wagers are refunded if the round is canceled, the submitter leaves, or the match is canceled before judging—including when the host returns it to the lobby. Temporary text is never saved or added to a reusable pack. |
+| Coin Maze |1 solo;2–10 in rooms | Three timed sliding mazes, real-time shortest-path chaser,12 original layouts, solo resume and per-stage/route best times, private races and shared-runner co-op |
+| Air Hockey |1 solo;2–10 in rooms | Three-stage sliding-puck/key puzzle,12 original mazes, solo save and per-stage/route best times, private-board races and shared-puck co-op |
+| Traffic Jam |1 solo;2–10 in rooms | Three timed sliding-car puzzles,12 solved base layouts at6×6/7×7/8×8, drag/tap/keyboard controls, solo resume/best per size, shared-seed races and live cooperative boards |
+| Cards Against Humanity |1–10 seats | Ten-card hands, ordered Pick 2/3, rotating Card Czar, Awesome Points; All 52 live Xyzzy packs, 42 archived packs and official classic/Family printables; searchable View cards. Solo Rando bots and practice available. Classic hosts may enable match-wide temporary answer plays: each wagers `max(1, ceil(roundsPlayed / 3 - 1))` based only on resolved rounds; a winning play returns its stake plus the round point, and unresolved wagers are refunded if the round is canceled, the submitter leaves, or the match is canceled before judging—including when the host returns it to the lobby. Temporary text is never saved or added to a reusable pack.
 | Frontier |2–10 | Preserved independent20-tile territory game; not OpenFront |
 | Sketch & Guess |2–10 | Secret word selection, live pointer/touch drawing, guesses, hints, timed turns and server scores |
 | Picture Telephone |3–10 | Write→draw→describe chains with timers, missing-entry handling and full reveal |
-| Songless |1 | Five-song runs,0.1–30s clips, search/guess/skip, local resume/results and filters |
-| Songless Live |1–50 | Continuous20s rounds, private/club-listed discovery, competitive individual or shared cooperative scores |
+| Songless |1 | Five-song runs,0.1–30s clips, search/guess/skip, local resume/results and multi-select artist/genre filters |
+| Songless Live |1–50 | Continuous20s rounds, private/club-listed discovery, multi-select artist/genre filters, competitive individual or shared cooperative scores |
+| Bandle |1 solo;2–10 in rooms | Six private instrument stems, fixed12-second excerpts, layered or single-instrument play, multi-select artist/genre filters, competitive or co-op scoring |
 | Rhythm Plus |1 |4-lane D/F/J/K/touch tap-and-hold play, results, calibration, chart recording/editing/import/export; original practice audio and eight copied-song chart drafts |
 | Daily Five |1 | Original daily word puzzle, six guesses, UTC reset, local save |
 | Snake |1 | Standard grid game, keyboard/direction pad, best-score saving |
-| Minesweeper |1 | Safe first neighborhood, flood/chord/flags, two difficulties, saved easy board |
+| Minesweeper |1 | Safe first neighborhood, flood/chord/flags, two difficulties, saved easy board and separate best times per size (N/A until a win) |
 | A Dark Room |1 | Full locally hosted licensed source with shared theme and upstream saves |
 
 See [controls and current limits](docs/game-controls.md). Normal drawing/telephone modes and standard classics do not imply every feature of their references is complete. A Dark Room's opening progression/save recovery is verified; a complete endgame/mobile playthrough is still open.

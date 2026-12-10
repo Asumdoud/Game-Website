@@ -1,5 +1,7 @@
 import AnimatedNumber from '../club/AnimatedNumber'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { MusicFilterGroup } from './MusicFilters'
+import './music-filters.css'
 import {
   DEFAULT_SONG_OPTIONS,
   STAGES,
@@ -26,6 +28,14 @@ function save(key, value) {
     localStorage.setItem(key, JSON.stringify(value))
   } catch {}
 }
+function matchingTrackCount(tracks, options) {
+  if (!tracks.length) return null
+  try {
+    return filterSongs(tracks, options).length
+  } catch {
+    return null
+  }
+}
 function useCatalog() {
   const [tracks, setTracks] = useState([]),
     [error, setError] = useState('')
@@ -49,55 +59,39 @@ function useCatalog() {
   }, [])
   return { tracks, error }
 }
-export function SongOptions({ tracks, value, onChange, maxArtists = 60 }) {
+export function SongOptions({ tracks, value, onChange }) {
   const artists = [...new Set(tracks.map((t) => t.artist))].sort(),
     genres = [...new Set(tracks.flatMap((t) => t.genres))].sort()
-  const toggle = (field, item) =>
-    onChange({
-      ...value,
-      [field]: value[field].includes(item)
-        ? value[field].filter((v) => v !== item)
-        : [...value[field], item],
-    })
+  const matchingCount = matchingTrackCount(tracks, value)
+  let matchingMessage
+  if (matchingCount === null)
+    matchingMessage = tracks.length
+      ? 'Check the year range to see matching recordings.'
+      : 'Loading the music catalog…'
+  else if (matchingCount === 0) matchingMessage = 'No recordings match these filters.'
+  else matchingMessage = `${matchingCount} matching recording${matchingCount === 1 ? '' : 's'}`
   return (
     <fieldset className="song-options">
       <legend>Choose your music</legend>
-      <label>
-        Genres
-        <select
-          multiple
-          aria-label="Song genres"
-          value={value.genres}
-          onChange={(e) =>
-            onChange({
-              ...value,
-              genres: [...e.target.selectedOptions].map((o) => o.value),
-            })
-          }
-        >
-          {genres.map((g) => (
-            <option key={g}>{g}</option>
-          ))}
-        </select>
-        <small>No selection means all genres.</small>
-      </label>
-      <div>
-        <span>Artists · up to {maxArtists}</span>
-        <div className="song-artist-options">
-          {artists.map((a) => (
-            <label key={a}>
-              <input
-                type="checkbox"
-                checked={value.artists.includes(a)}
-                disabled={!value.artists.includes(a) && value.artists.length >= maxArtists}
-                onChange={() => toggle('artists', a)}
-              />
-              {a}
-            </label>
-          ))}
-        </div>
-        <small>No selection means all artists.</small>
-      </div>
+      <MusicFilterGroup
+        label="Genres"
+        allLabel="All genres"
+        items={genres}
+        selected={value.genres}
+        onChange={(genres) => onChange({ ...value, genres })}
+      />
+      <MusicFilterGroup
+        label="Artists"
+        allLabel="All artists"
+        items={artists}
+        selected={value.artists}
+        onChange={(artists) => onChange({ ...value, artists })}
+      />
+      <p className="music-filter-hint">
+        Any selected artist or genre can match. Artist, genre, year, and content filters all apply
+        together. Choose an All button to clear that filter; removing its last selection also
+        returns it to All.
+      </p>
       <div className="song-years">
         <label>
           From year
@@ -133,16 +127,33 @@ export function SongOptions({ tracks, value, onChange, maxArtists = 60 }) {
       <label>
         <input
           type="checkbox"
+          checked={value.includeUnknownYear}
+          onChange={(e) => onChange({ ...value, includeUnknownYear: e.target.checked })}
+        />
+        Include tracks with unknown year
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          checked={value.includeUnknownGenres}
+          onChange={(e) => onChange({ ...value, includeUnknownGenres: e.target.checked })}
+        />
+        Include tracks with unknown genre
+      </label>
+      <label>
+        <input
+          type="checkbox"
           checked={value.cleanOnly}
           onChange={(e) => onChange({ ...value, cleanOnly: e.target.checked })}
         />
         Clean only · exclude unverified recordings
       </label>
       <p className="hint">
-        Eight copied club recordings. Difficulty uses a curated order; every starter track is in
-        the hits set. Local clean edits are not verified yet, so Clean only currently has no
-        matches.
+        The club tracks and the audited archive originals are included. Archive year and genre
+        tags may be missing, and only curated tracks are marked as hits. Clean status is unverified
+        unless a recording has been checked.
       </p>
+      <p className="music-filter-count" role="status">{matchingMessage}</p>
       <button type="button" onClick={() => onChange({ ...DEFAULT_SONG_OPTIONS })}>
         Reset music filters
       </button>
@@ -173,10 +184,7 @@ export function SonglessRoomSetup({
       }
     })
   }
-  let count = 0
-  try {
-    count = filterSongs(tracks, options).length
-  } catch {}
+  const count = matchingTrackCount(tracks, options)
   return (
     <section className="panel solo-panel songless-setup">
       <button className="text-button" onClick={onBack}>
@@ -203,7 +211,7 @@ export function SonglessRoomSetup({
           onChange={(e) => onNickname(e.target.value)}
         />
       </label>
-      <SongOptions tracks={tracks} value={options} onChange={setOptions} maxArtists={4} />
+      <SongOptions tracks={tracks} value={options} onChange={setOptions} />
       <div className="song-mode-picker" role="group" aria-label="Music room mode">
         <button aria-pressed={mode === 'competitive'} onClick={() => setMode('competitive')}>
           Competitive · race your friends
@@ -217,7 +225,6 @@ export function SonglessRoomSetup({
           ? 'Shared clip unlocks, wrong guesses and team score. Anyone can solve or skip for the whole team.'
           : 'Individual clip lengths, guesses and scores.'}
       </p>
-      <p>{count} matching recordings</p>
       <label>
         <input type="checkbox" checked={listed} onChange={(e) => setListed(e.target.checked)} />
         List this room for signed-in club members
@@ -618,6 +625,7 @@ function SonglessSoloReady({ tracks }) {
       Number.isFinite(saved('songless-best')) ? saved('songless-best') : 0,
     ),
     [showOptions, setShowOptions] = useState(false)
+  const matchingCount = matchingTrackCount(tracks, options)
   function update(next) {
     setRun(next)
     save(storageKey, next)
@@ -689,7 +697,7 @@ function SonglessSoloReady({ tracks }) {
       {!run || showOptions ? (
         <>
           <SongOptions tracks={tracks} value={options} onChange={setOptions} />
-          <button className="primary" onClick={start} disabled={!tracks.length}>
+          <button className="primary" onClick={start} disabled={!matchingCount}>
             Start five-song run →
           </button>
           {run && <button onClick={() => setShowOptions(false)}>Keep current run</button>}

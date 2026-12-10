@@ -1,5 +1,26 @@
 # Resume checkpoint — main integration
 
+## GitHub merge in progress — 2026-12-10
+
+The local `main` was 15 commits ahead and 2 commits behind `origin/main` when the merge started. `git merge origin/main` is integrating merge parent `723fc89`. The conflicts in `README.md`, `RESUME.md`, `client/src/games/CardGame.jsx`, and `client/src/index.css` have been resolved and staged. The merge commit has not been created.
+
+The documentation keeps both branches’ game updates and dated verification history. The card UI keeps the local temporary-play flow and the upstream `ClubIcon` treatment. Both temporary-play and public-lobby/mobile-chat CSS are retained. `server/staged-run.test.js` was adjusted because `createTrafficRun` now takes board size as its third argument; its legacy-v1 fixture explicitly builds a 6×6 route. No production traffic behavior was changed for this test correction.
+
+The pre-existing untracked local CAH draft and OpenFront files whose names end in ` 2` remain untracked and untouched. Do not clean or reset the tree.
+
+**Verification after restoring locked dependencies:**
+
+- `npm ci --include=dev --cache /private/tmp/game-website-npm-cache` — installed 133 packages. npm reported 5 high-severity audit findings; no audit fix was run.
+- `node --test server/staged-run.test.js` — passed 1/1.
+- `npm test` — passed 124, failed 0, skipped 2. The skipped tests cover real Bandle-stem rendering and Bandle Socket.IO room integration.
+- `npm run lint` — passed with 0 warnings and 0 errors.
+- `npm run build` — passed; Vite reports the existing Word Hunt chunk-size advisory (>500 kB).
+- `git diff --cached --check` — passed before this checkpoint update; rerun after staging this file.
+
+No new Safari gameplay, physical-device, hosted, or deployment verification was performed as part of the merge.
+
+**Next:** stage this checkpoint, recheck that there are no unmerged paths and no whitespace errors, then review the staged merge. A local merge commit is still required to finish; do not push or deploy without authorization.
+
 ## Project-wide browser QA decision — 2026-12-10
 
 The owner waived all local Safari desktop checks project-wide; they are not required completion gates. Keep Safari mobile/390px CSS checks where applicable. This does not waive physical-device or hosted verification. Preserve historical Safari desktop evidence as recorded. This supersedes older forward-looking local desktop Safari checklists below. For browser checks that remain, use Safari through JavaScript computer-use, not Opera.
@@ -53,6 +74,33 @@ The host makes one fixed match-wide choice in a Classic match before submissions
 **Safari / untested behavior:** local Safari desktop checks are waived project-wide. The 390px Safari interaction check remains pending. The current `cua-driver 0.52.0` status reports its daemon stopped, and the owner has been asked to start `cua-driver serve` in a separate Terminal. In particular, the fixed host decision, temporary submission form, payout/refund interactions, and responsive layout interactions still need 390px Safari proof. The automated SSR/server tests do not establish browser gameplay. No hosted, physical-mobile, or live gameplay behavior is claimed.
 
 **Next action:** after the CUA daemon is available, verify the fixed decision and submission/payout/refund flow in Safari at 390px CSS width; desktop Safari local verification is not required. Document only observed results. Do not substitute another browser or claim physical-device/hosted validation.
+
+## Cross-chat game updates — 2026-12-09
+
+- Traffic Jam now offers 6×6, 7×7 and 8×8 solo/multiplayer boards, drag, directional-button, arrow-key and WASD input, a redesigned parking-lot board, server-propagated room size and solver-backed route coverage. The classic 6×6 best-time key remains readable.
+- Air Hockey, Coin Maze and Traffic Jam store device-local bests for cleared stages and completed routes; Traffic Jam keeps separate route records by board size. Minesweeper keeps separate 9×9 and 16×16 bests. All show `N/A` until a win or route finish.
+- Songless and Bandle setup now support multiple artist and genre chips in solo and room flows. Values within a group are alternatives; selected artist and genre groups combine. All and removing the last chip clear that group. Server-side validation applies Bandle filters to solo sessions and room rounds.
+- Added or restored [docs/game-controls.md](docs/game-controls.md), [docs/REFERENCE_FIDELITY.md](docs/REFERENCE_FIDELITY.md), and [docs/STAGE_TRAFFIC.md](docs/STAGE_TRAFFIC.md). The supplied audio archive remains outside Git and public assets.
+- Verification: Traffic Jam rules/solver tests 18/18, focused real-client race/co-op integration 1/1, Songless rules 6/6, Bandle filter/media tests 5/5 and best-time helper tests 2/2 pass. Lint and build pass. The build retains the Word Hunt chunk-size warning. The archive-backed Bandle room integration needs `GAME_ARCHIVE_ROOT`; physical iPhone/iPad Safari touch, keyboard and audio behavior remain unverified.
+
+## Bandle and supplied-stems integration — 2026-12-08
+
+Implemented Bandle solo and multiplayer with layered shared-clock stems and one-instrument-at-a-time playback with Previous. Competitive rooms keep individual progress and scores; cooperative rooms share progress and score. Added private answer state, round timers, host controls, public-room support and protected clip grants. Songless and the radio now use the merged private catalog; unknown archive metadata remains unknown and unverified clean/hit labels remain off.
+
+Audited the supplied archive in private staging, outside Git, public assets and build output. Of 1,033 folders, 945 are Bandle-ready and 88 were retained intact under `Missing parts/`. All 7,179 audio files decoded. 990 supported full originals became 981 unique originals after deduplication; 43 AAC `.m4a` originals were excluded by the requested format policy. The six eligible stem roles have zero measured start-time and duration spread at 44.1 kHz stereo. The archive and manifests were not uploaded.
+
+Verification: archive audit unit tests 12/12; focused Bandle/Songless tests 9 passed and 1 archive-backed test skipped without `GAME_ARCHIVE_ROOT`; archive-backed real-stem rendering, Songless/radio catalog and two-client Socket.IO room checks passed. `npm run lint`, `npm run build` and `git diff --check` pass. The full sparse-checkout suite reported 86 passed, 4 failed and 2 skipped: four failures reference absent files `private-media/audio/abba-dancing-queen.mp3`, `openfront/scripts/club-gateway.mjs`, `functions/_middleware.js` and `wake-worker/index.js`.
+
+Safari desktop and correctly configured Responsive Design Mode at 392 CSS pixels verified Bandle setup and play controls; joining Bass during a layered round kept the shared playback clock moving. Desktop single-instrument Previous/Next controls were checked. On public Bandle.app, I reviewed the menu and Past 7 Days, saw the daily result, completed one free past-day round via reveal (`Killing In The Name`) and progressed through another round. This is browser emulation, not a physical iPhone/iPad check. Still needed: real iOS audio/touch, keyboard and background behavior, and a private persistent hosted media volume. No deployment was performed; the supplied archive and manifests remain outside Git.
+
+See [IMPLEMENTATION_PROGRESS.md](IMPLEMENTATION_PROGRESS.md) and [docs/BANDLE_MEDIA_AUDIT.md](docs/BANDLE_MEDIA_AUDIT.md) for the verification record and exact local run command.
+
+## Mobile lobby/chat touch review — 2026-12-08
+
+Reviewed merged PR #12 at `36365cb116af8b280da924e61cc0cb2822c631df` on local branch `codex/mobile-lobby-touch-fixes`, applying the installed Unslop audit sequence as a focused mobile polish pass. Moved the Public lobby switch out of `.aside-note`, which is hidden below 800px; only mount its wrapper when the room supports visibility; added 44px targets for the lobby switch, directory join action and chat send button; set the chat input to 16px for touch Safari; allowed long host names to wrap; raised tiny mobile metadata; and enabled momentum scrolling in the chat transcript.
+
+Safari desktop preview toggled the room public and delivered a room-chat message. The only-player room closed when leaving, before its directory card could be reviewed; the production preview is password-gated. The first Responsive Design Mode attempt mapped 393px/3x to 131 CSS pixels. A later Bandle-only check used 1179×2556 at 3x (392 CSS pixels); it did not retest the lobby directory or room chat. `npm run lint`, `npm run build` and `git diff --check` passed; the build retains Vite's large-chunk warning. Next: on a physical iPhone in Safari, check the public directory card and Join target with a live room, long host names, switch/send touch targets, input focus with the keyboard, and nested chat scrolling while the keyboard is open.
+
 
 ## Room-only lobby chat — 2026-12-04
 

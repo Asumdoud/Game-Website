@@ -1,0 +1,10 @@
+.music-filter-group{min-width:0}
+.music-filter-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.music-filter-heading h3{font-size:13px;margin:0}
+.music-filter-heading span{font-size:11px;color:var(--club-muted)}
+.music-filter-choices{display:flex;flex-wrap:wrap;gap:8px}
+.music-filter-choices button{min-height:42px;padding:8px 13px!important;border:1px solid var(--club-border)!important;border-radius:999px!important;background:var(--club-input)!important;color:var(--club-text)!important;font-size:12px}
+.music-filter-choices button[aria-pressed=true]{background:var(--club-accent)!important;color:var(--club-accent-ink)!important;border-color:var(--club-accent)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--club-accent) 32%,transparent)}
+.music-filter-choices .music-filter-all{font-weight:800}
+.music-filter-choices button:focus-visible{outline:2px solid var(--club-accent);outline-offset:3px}
+.music-filter-hint,.music-filter-count{grid-column:1/-1;font-size:11px;color:var(--club-muted);line-height:1.55;margin:9px 0 0}

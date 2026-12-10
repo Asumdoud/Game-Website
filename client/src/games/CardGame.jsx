@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import CardCatalog from './CardCatalog'
+import { ClubIcon } from '../club/ClubIcon'
 const serverUrl =
   import.meta.env.VITE_SERVER_URL ||
   (import.meta.env.PROD ? location.origin : 'http://localhost:3001')
@@ -16,10 +17,10 @@ export function CardLobby({ room, action, connected }) {
     <>
       <div className="section-title">
         <div>
-          <div className="eyebrow">YOUR CARD TABLE</div>
-          <h2>Make room for a good hand.</h2>
+          <div className="eyebrow">Your card table</div>
+          <h2>Make room for a good hand</h2>
         </div>
-        <span className="pill">{room.players.length} / 10 SEATS</span>
+        <span className="pill">{room.players.length} / 10 seats</span>
       </div>
       <p>
         Play the original black-card / white-card game. Ten white cards each, an anonymous
@@ -97,8 +98,8 @@ export function CardLobby({ room, action, connected }) {
       >
         {host
           ? options.mode === 'practice'
-            ? 'Open practice hand →'
-            : 'Deal the cards →'
+            ? <>Open practice hand <ClubIcon name="arrow-right" size={16} /></>
+            : <>Deal the cards <ClubIcon name="arrow-right" size={16} /></>
           : 'Waiting for the host'}
       </button>
       <div className="pack-list">
@@ -273,11 +274,11 @@ export default function CardGame({ room, action, connected }) {
       <div className="section-title">
         <div>
           <div className="eyebrow">
-            {practice ? 'SOLO WORKSHOP' : `ROUND ${g.round} · CARD CZAR: ${name(g.czarId)}`}
+            {practice ? 'Solo workshop' : `Round ${g.round} · Card Czar: ${name(g.czarId)}`}
           </div>
           <h2>
             {room.phase === 'finished'
-              ? `${g.championName || name(g.champion)} wins the match!`
+              ? `${g.championName || name(g.champion)} wins the match`
               : practice
                 ? 'Try something unexpected.'
                 : room.phase === 'judge'
@@ -288,7 +289,7 @@ export default function CardGame({ room, action, connected }) {
           </h2>
         </div>
         <span className="pill">
-          {practice ? 'NO SCORE' : `${g.submittedCount} / ${g.requiredCount} PLAYS`}
+          {practice ? 'No score' : `${g.submittedCount} / ${g.requiredCount} plays`}
         </span>
       </div>
       <CardCatalog packIds={room.enabled} packs={room.packs} />
@@ -311,7 +312,7 @@ export default function CardGame({ room, action, connected }) {
       )}
       <div className="prompt-card">
         <span>
-          {g.draw ? `DRAW ${g.draw} · ` : ''}PICK {g.pick} ✳
+          {g.draw ? `Draw ${g.draw} · ` : ''}Pick {g.pick}
         </span>
         <strong>{g.prompt}</strong>
       </div>
@@ -493,7 +494,11 @@ export default function CardGame({ room, action, connected }) {
                   >
                     <span>{card.text}</span>
                     <small>
-                      {selected.includes(card.id) ? `ANSWER ${selected.indexOf(card.id) + 1}` : '✳'}
+                      {selected.includes(card.id) ? (
+                        `Answer ${selected.indexOf(card.id) + 1}`
+                      ) : (
+                        <ClubIcon name="cards" size={14} />
+                      )}
                     </small>
                   </button>
                 ))}
@@ -575,7 +580,7 @@ export default function CardGame({ room, action, connected }) {
                 disabled={!judge || !connected}
                 onClick={() => send({ type: 'judge', submissionId: play.id })}
               >
-                <small>PLAY {i + 1}</small>
+                <small>Play {i + 1}</small>
                 <FilledPrompt prompt={g.prompt} texts={play.texts} />
               </button>
             ))}
@@ -587,7 +592,7 @@ export default function CardGame({ room, action, connected }) {
       )}
       {['result', 'finished'].includes(room.phase) && g.winner && (
         <div className="card-result" role="status">
-          <div className="eyebrow">{name(g.winner.playerId)} · WINNING PLAY</div>
+          <div className="eyebrow">{name(g.winner.playerId)} · Winning play</div>
           <FilledPrompt prompt={g.prompt} texts={g.winner.texts} />
           <p>
             One normal round point awarded
@@ -603,7 +608,7 @@ export default function CardGame({ room, action, connected }) {
       )}
       {room.phase === 'result' && room.me === room.hostId && (
         <button className="primary" onClick={() => send({ type: 'next' })}>
-          Deal next round →
+          Deal next round <ClubIcon name="arrow-right" size={16} />
         </button>
       )}
       {room.phase === 'finished' && (
@@ -630,7 +635,7 @@ export default function CardGame({ room, action, connected }) {
           </div>
           {g.preview && (
             <div className="card-result">
-              <div className="eyebrow">YOUR COMBINATION</div>
+              <div className="eyebrow">Your combination</div>
               <FilledPrompt prompt={g.prompt} texts={g.preview} />
               <button onClick={favorite}>Save this combination</button>
             </div>

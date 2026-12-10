@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { trafficPuzzles, initialTrafficBoard, validateTrafficBoard, moveTraffic, trafficMoves, trafficPuzzle, createTrafficRun, advanceTraffic, restoreTrafficRun } from '../shared/traffic-rules.mjs'
+import { trafficPuzzles, trafficPuzzlesForSize, initialTrafficBoard, validateTrafficBoard, moveTraffic, trafficMoves, trafficPuzzle, createTrafficRun, advanceTraffic, restoreTrafficRun } from '../shared/traffic-rules.mjs'
 import { startTraffic, trafficAction, trafficView, trafficLeave } from './games/traffic.js'
 
 test('all twelve original traffic puzzles have legal solutions, blockers and three difficulty tiers', () => {
@@ -35,7 +35,7 @@ test('traffic movement rejects jumping collisions, wrong coordinates, overlap an
   assert.deepEqual(moved.board, [0, 3])
 })
 function solveRun(run, act) {
-  for (const id of run.puzzleIds) for (const [carId, to] of trafficPuzzle(id).solution) act({ type: 'traffic-move', carId, to })
+  for (const id of run.puzzleIds) for (const [carId, to] of trafficPuzzle(id, run.boardSize).solution) act({ type: 'traffic-move', carId, to })
 }
 test('seeded three-stage solo routes reset without stopping time and safely recover by replay', () => {
   const now = 1794430000000
@@ -59,8 +59,61 @@ test('seeded three-stage solo routes reset without stopping time and safely reco
   assert.equal(restoreTrafficRun({ ...run, startedAt: clock + 20 }, clock), null)
   assert.equal(restoreTrafficRun({ version: 1, seed: 'a', startedAt: now, log: Array(6001).fill({}) }, clock), null)
 })
+function findSolution(puzzle, maxStates = 200000) {
+  const extraCars = (puzzle.size - 6) * 2
+  const movableCars = puzzle.cars.length - extraCars
+  const first = initialTrafficBoard(puzzle), queue = [first], visited = new Set([first.join(',')])
+  for (let cursor = 0; cursor < queue.length; cursor++) {
+    const board = queue[cursor]
+    for (let i = 0; i < movableCars; i++) {
+      const car = puzzle.cars[i]
+      for (const to of trafficMoves(puzzle, board, car.id)) {
+        const result = moveTraffic(puzzle, board, car.id, to)
+        if (result.escaped) return visited.size
+        const key = result.board.join(',')
+        if (visited.has(key)) continue
+        visited.add(key)
+        if (visited.size > maxStates) throw Error(`${puzzle.id} exceeded the playtest search limit.`)
+        queue.push(result.board)
+      }
+    }
+  }
+  return 0
+}
+test('every generated board replays its verified route and each size/difficulty passes a solver search', () => {
+  for (const size of [6, 7, 8]) {
+    const searchedLevels = new Set()
+    for (const puzzle of trafficPuzzlesForSize(size)) {
+      const initial = initialTrafficBoard(puzzle)
+      validateTrafficBoard(puzzle, initial)
+      if (!searchedLevels.has(puzzle.level)) {
+        assert.ok(findSolution(puzzle), `${puzzle.id} should be reachable by legal vehicle moves`)
+        searchedLevels.add(puzzle.level)
+      }
+      let board = initial
+      for (const [index, [carId, to]] of puzzle.solution.entries()) {
+        const result = moveTraffic(puzzle, board, carId, to)
+        assert.equal(result.escaped, index === puzzle.solution.length - 1, puzzle.id)
+        board = result.board
+      }
+    }
+  }
+})
+test('solo routes retain the chosen board size through every stage and saved-run recovery', () => {
+  for (const size of [6, 7, 8]) {
+    const now = 1794430000000
+    let run = createTrafficRun(`size-${size}`, now, size), clock = now
+    assert.equal(run.boardSize, size)
+    assert.deepEqual(run.puzzleIds.map((id) => trafficPuzzle(id, size).level), [0, 1, 2])
+    solveRun(run, (data) => { run = advanceTraffic(run, data, ++clock) })
+    assert.equal(run.splits.length, 3)
+    assert.equal(run.finishedAt, clock)
+    assert.equal(restoreTrafficRun(JSON.parse(JSON.stringify(run)), clock + 1).boardSize, size)
+  }
+  assert.equal(restoreTrafficRun({ ...createTrafficRun('invalid-size', 1794430000000), boardSize: 9 }), null)
+})
 function room(mode) {
-  return { phase: 'lobby', trafficMode: mode, players: [{ id: 'a', score: 0 }, { id: 'b', score: 0 }] }
+  return { phase: 'lobby', trafficMode: mode, trafficBoardSize: 6, players: [{ id: 'a', score: 0 }, { id: 'b', score: 0 }] }
 }
 test('traffic races isolate boards, keep server timing and never let a player submit someone else’s result', () => {
   const r = room('competitive')
@@ -103,4 +156,15 @@ test('co-op serializes simultaneous moves and survives leave without discarding 
   assert.equal(r.phase, 'finished')
   assert.equal(g.team.splits.length, 3)
   assert.throws(() => trafficAction(r, b, { ...data, matchId: 'old-match' }))
+})
+test('race and co-op rooms use the host-selected expanded board size', () => {
+  for (const mode of ['competitive', 'cooperative']) {
+    const r = room(mode)
+    r.trafficBoardSize = 8
+    startTraffic(r, 1000)
+    const view = trafficView(r, r.players[0], 1000)
+    assert.equal(view.run.boardSize, 8)
+    if (mode === 'competitive') assert.ok(Object.values(r.game.runs).every((run) => run.boardSize === 8))
+    else assert.equal(r.game.team.boardSize, 8)
+  }
 })

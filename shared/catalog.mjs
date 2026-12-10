@@ -28,6 +28,18 @@ export const multiplayer = [
       'Race to name the clip in 20 seconds. Continuous rounds, shorter clips and faster answers score more.',
   },
   {
+    id: 'bandle-multiplayer',
+    name: 'Bandle',
+    reference: 'Bandle.app',
+    min: 2,
+    max: 10,
+    icon: '♫',
+    category: 'Music',
+    audioFocus: 'exclusive',
+    description:
+      'Name the song from six instrument stems. Choose a layered mix or one instrument at a time; race or solve together.',
+  },
+  {
     id: 'cards',
     name: 'Cards Against Humanity',
     reference: 'Cards Against Humanity',
@@ -96,6 +108,15 @@ export const solo = [
     audioFocus: 'exclusive',
     description:
       'Five songs. Start with a tenth of a second, unlock more if you need it, and name that tune.',
+  },
+  {
+    id: 'bandle',
+    name: 'Bandle',
+    category: 'Music',
+    icon: '♫',
+    audioFocus: 'exclusive',
+    description:
+      'Identify the song from drums, bass, guitar, piano, other, and vocals in two quick audio modes.',
   },
   {
     id: 'rhythm-plus',

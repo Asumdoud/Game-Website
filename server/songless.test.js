@@ -75,6 +75,18 @@ test('music filters enforce metadata, ranges, clean verification and artist caps
   assert.equal(filterSongs(songCatalog, { artists: ['Queen'] }).length, 2)
   assert.equal(filterSongs(songCatalog, { yearFrom: 2000 }).length, 3)
   assert.equal(filterSongs(songCatalog, { cleanOnly: true }).length, 0)
+  const tracks = [
+    { id: 'one', artist: 'Queen', genres: ['Rock'] },
+    { id: 'two', artist: 'ABBA', genres: ['Pop'] },
+    { id: 'three', artist: 'Queen', genres: ['Pop'] },
+    { id: 'four', artist: 'Sol', genres: ['Rock'] },
+  ]
+  assert.deepEqual(
+    filterSongs(tracks, { artists: ['Queen', 'ABBA'], genres: ['Pop', 'Rock'] }).map((track) => track.id),
+    ['one', 'two', 'three'],
+  )
+  assert.equal(filterSongs(tracks, { artists: [], genres: [] }).length, tracks.length)
+  assert.equal(normalizeSongOptions({ artists: ['A', 'B', 'C', 'D', 'E'] }).artists.length, 5)
   assert.throws(() => createSoloRun(songCatalog, { cleanOnly: true }))
   assert.throws(() => normalizeSongOptions({ artists: ['a', 'b', 'c', 'd', 'e'] }, 4))
   assert.throws(() => normalizeSongOptions({ yearFrom: 2020, yearTo: 2000 }))
