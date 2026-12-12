@@ -24,6 +24,7 @@ import {
   normalizeBandleFilters,
   normalizeBandleMode,
 } from '../shared/bandle-rules.mjs'
+import { normalizeRouteOptions } from '../shared/staged-run.mjs'
 import { fileURLToPath } from 'node:url'
 import { registerMediaRoutes } from './media.js'
 import { createServer } from 'node:http'
@@ -129,6 +130,16 @@ function playerFor(socket) {
   return { room, player }
 }
 
+function routeOptionsFromLobbyAction(data, current) {
+  if (!Object.hasOwn(data, 'routeOptions')) return current
+  const options = data.routeOptions
+  if (!options || typeof options !== 'object' || Array.isArray(options) ||
+      !Object.hasOwn(options, 'startStage') || !Object.hasOwn(options, 'routeLength') ||
+      !Number.isInteger(options.startStage) || !Number.isInteger(options.routeLength))
+    throw Error('Choose a complete starting stage and route length.')
+  return normalizeRouteOptions(options)
+}
+
 function snapshot(room, player) {
   const state = {
     code: room.code,
@@ -147,6 +158,7 @@ function snapshot(room, player) {
     settings: room.settings,
     trafficMode: room.trafficMode,
     trafficBoardSize: room.trafficBoardSize,
+    routeOptions: room.routeOptions,
     airMode: room.airMode,
     coinMode: room.coinMode,
     huntMode: room.huntMode,
@@ -357,6 +369,7 @@ io.on('connection', (socket) => {
       cardOptions: data.type === 'cards' ? defaultCardOptions() : undefined,
       trafficMode: data.type === 'traffic' ? 'competitive' : undefined,
       trafficBoardSize: data.type === 'traffic' ? 6 : undefined,
+      routeOptions: ['traffic', 'air-hockey', 'coin-maze'].includes(data.type) ? { startStage: 0, routeLength: 3 } : undefined,
       airMode: data.type === 'air-hockey' ? 'competitive' : undefined,
       coinMode: data.type === 'coin-maze' ? 'competitive' : undefined,
       huntMode: data.type === 'word-hunt' ? 'competitive' : undefined,
@@ -501,25 +514,33 @@ io.on('connection', (socket) => {
       if (wordHuntTick(room, now)) broadcast(room)
       try { wordHuntAction(room, player, data, now) } catch (error) { return fail(error.message) }
     } else if (room.type === 'coin-maze' && data.type === 'coin-options' && room.phase === 'lobby' && room.hostId === player.id) {
-      if (!['competitive', 'cooperative'].includes(data.mode)) return fail('Choose race or cooperative mode.')
-      room.coinMode = data.mode
+      try {
+        const routeOptions = routeOptionsFromLobbyAction(data, room.routeOptions)
+        if (!['competitive', 'cooperative'].includes(data.mode)) throw Error('Choose race or cooperative mode.')
+        room.coinMode = data.mode
+        if (Object.hasOwn(data, 'routeOptions')) room.routeOptions = routeOptions
+      } catch (error) { return fail(error.message) }
     } else if (room.type === 'coin-maze' && room.game && !['lobby', 'start'].includes(data.type)) {
       if (coinTick(room, now)) broadcast(room)
       try { coinAction(room, player, data, now) } catch (error) { return fail(error.message) }
     } else if (room.type === 'air-hockey' && data.type === 'air-options' && room.phase === 'lobby' && room.hostId === player.id) {
-      if (!['competitive', 'cooperative'].includes(data.mode)) return fail('Choose race or cooperative mode.')
-      room.airMode = data.mode
+      try {
+        const routeOptions = routeOptionsFromLobbyAction(data, room.routeOptions)
+        if (!['competitive', 'cooperative'].includes(data.mode)) throw Error('Choose race or cooperative mode.')
+        room.airMode = data.mode
+        if (Object.hasOwn(data, 'routeOptions')) room.routeOptions = routeOptions
+      } catch (error) { return fail(error.message) }
     } else if (room.type === 'air-hockey' && room.game && !['lobby', 'start'].includes(data.type)) {
       try { airAction(room, player, data, now) } catch (error) { return fail(error.message) }
     } else if (room.type === 'traffic' && data.type === 'traffic-options' && room.phase === 'lobby' && room.hostId === player.id) {
-      if (data.mode !== undefined) {
-        if (!['competitive', 'cooperative'].includes(data.mode)) return fail('Choose race or cooperative mode.')
-        room.trafficMode = data.mode
-      }
-      if (data.boardSize !== undefined) {
-        if (![6, 7, 8].includes(data.boardSize)) return fail('Choose a 6×6, 7×7, or 8×8 board.')
-        room.trafficBoardSize = data.boardSize
-      }
+      try {
+        const routeOptions = routeOptionsFromLobbyAction(data, room.routeOptions)
+        if (data.mode !== undefined && !['competitive', 'cooperative'].includes(data.mode)) throw Error('Choose score race or cooperative mode.')
+        if (data.boardSize !== undefined && ![6, 7, 8].includes(data.boardSize)) throw Error('Choose a 6×6, 7×7, or 8×8 board.')
+        if (data.mode !== undefined) room.trafficMode = data.mode
+        if (data.boardSize !== undefined) room.trafficBoardSize = data.boardSize
+        if (Object.hasOwn(data, 'routeOptions')) room.routeOptions = routeOptions
+      } catch (error) { return fail(error.message) }
     } else if (room.type === 'traffic' && room.game && !['lobby', 'start'].includes(data.type)) {
       try { trafficAction(room, player, data, now) } catch (error) { return fail(error.message) }
     } else if (room.type === 'songless-multiplayer') {

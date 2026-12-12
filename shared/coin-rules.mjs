@@ -1,11 +1,15 @@
 import puzzles from './coin-puzzles.json' with { type: 'json' }
-import { routePuzzleIds } from './staged-run.mjs'
+import { normalizeRouteOptions, routePuzzleIds } from './staged-run.mjs'
 import { initialCoinBoard, applyCoinSlide, nextCoinChaser, coinTiming } from './coin-board.mjs'
 export const coinPuzzles = puzzles
 export function coinPuzzle(id) { const p = puzzles.find((p) => p.id === id); if (!p) throw Error('Unknown coin maze.'); return p }
-export function createCoinRun(seed, now = Date.now()) {
-  const puzzleIds = routePuzzleIds(puzzles, seed, true)
-  return { version: 1, seed, puzzleIds, stage: 0, board: initialCoinBoard(coinPuzzle(puzzleIds[0])), revision: 0, startedAt: now, finishedAt: null, splits: [], moves: 0, stageMoves: 0, log: [], deaths: 0, simulatedAt: now }
+function createCoinRunForVersion(seed, now, version, options = {}) {
+  const route = normalizeRouteOptions(options)
+  const puzzleIds = routePuzzleIds(puzzles, seed, true).slice(route.startStage, route.startStage + route.routeLength)
+  return { version, seed, puzzleIds, ...(version >= 2 ? route : {}), stage: 0, board: initialCoinBoard(coinPuzzle(puzzleIds[0])), revision: 0, startedAt: now, finishedAt: null, splits: [], moves: 0, stageMoves: 0, log: [], deaths: 0, simulatedAt: now }
+}
+export function createCoinRun(seed, now = Date.now(), options = {}) {
+  return createCoinRunForVersion(seed, now, 2, options)
 }
 export function tickCoin(run, now = Date.now()) {
   if (run.finishedAt !== null || now < run.simulatedAt) return { run, changed: false }
@@ -18,7 +22,7 @@ export function tickCoin(run, now = Date.now()) {
       const at = b.winAt
       next.splits = [...next.splits, { elapsed: at - run.startedAt, moves: next.stageMoves }]
       next.revision++; changed = true
-      if (next.stage === 2) { next.finishedAt = at; break }
+      if (next.stage === (next.routeLength ?? next.puzzleIds.length) - 1) { next.finishedAt = at; break }
       next.stage++; next.stageMoves = 0; next.board = initialCoinBoard(coinPuzzle(next.puzzleIds[next.stage])); continue
     }
     if (b.resetAt !== null) {
@@ -28,10 +32,10 @@ export function tickCoin(run, now = Date.now()) {
     const at = b.chaser === null ? b.spawnAt : b.nextChaseAt
     if (at === null || at > now) break
     changed = true
-    if (b.chaser === null) { b.chaser = p.start; b.spawnAt = null; b.nextChaseAt = at + coinTiming.chase[next.stage] }
+    if (b.chaser === null) { b.chaser = p.start; b.spawnAt = null; b.nextChaseAt = at + coinTiming.chase[(next.startStage ?? 0) + next.stage] }
     else {
       b.chaser = nextCoinChaser(p, b.chaser, b.position)
-      b.nextChaseAt = at + coinTiming.chase[next.stage]
+      b.nextChaseAt = at + coinTiming.chase[(next.startStage ?? 0) + next.stage]
       if (b.chaser === b.position) b.resetAt = at + coinTiming.catch
     }
   }
@@ -44,7 +48,7 @@ export function advanceCoin(run, action, now = Date.now()) {
   const p = coinPuzzle(next.puzzleIds[next.stage])
   if (action.type === 'coin-reset') { next = { ...next, board: initialCoinBoard(p), stageMoves: 0 } }
   else if (action.type === 'coin-move') {
-    next = { ...next, board: applyCoinSlide(p, next.board, action.direction, now, next.stage), moves: next.moves + 1, stageMoves: next.stageMoves + 1 }
+    next = { ...next, board: applyCoinSlide(p, next.board, action.direction, now, (next.startStage ?? 0) + next.stage), moves: next.moves + 1, stageMoves: next.stageMoves + 1 }
   } else throw Error('Unknown coin-maze action.')
   return { ...next, revision: next.revision + 1, log: [...next.log, { type: action.type, ...(action.type === 'coin-move' ? { direction: action.direction } : {}), at: now }] }
 }
@@ -58,8 +62,10 @@ export function resumeCoin(run, now = Date.now()) {
 }
 export function restoreCoinRun(saved, now = Date.now()) {
   try {
-    if (saved?.version !== 1 || !Number.isFinite(saved.startedAt) || saved.startedAt < 1262304000000 || saved.startedAt > now || !Number.isFinite(saved.simulatedAt) || saved.simulatedAt > now || !Array.isArray(saved.log) || saved.log.length > 6000) return null
-    let run = createCoinRun(saved.seed, saved.startedAt), last = saved.startedAt
+    if (![1, 2].includes(saved?.version) || !Number.isFinite(saved.startedAt) || saved.startedAt < 1262304000000 || saved.startedAt > now || !Number.isFinite(saved.simulatedAt) || saved.simulatedAt > now || !Array.isArray(saved.log) || saved.log.length > 6000) return null
+    if (saved.version === 2 && (!Number.isInteger(saved.startStage) || !Number.isInteger(saved.routeLength))) return null
+    const options = saved.version === 2 ? { startStage: saved.startStage, routeLength: saved.routeLength } : {}
+    let run = createCoinRunForVersion(saved.seed, saved.startedAt, saved.version, options), last = saved.startedAt
     for (const event of saved.log) {
       if (!Number.isFinite(event.at) || event.at < last || event.at > now) return null
       if (event.type === 'coin-pause') {

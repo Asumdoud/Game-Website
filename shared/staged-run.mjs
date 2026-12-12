@@ -1,13 +1,40 @@
-// Shared lifecycle for three-stage timed puzzle routes. Each game owns its board rules.
+// Shared lifecycle for timed puzzle routes. Each game owns its board rules.
+export function normalizeRouteOptions({ startStage = 0, routeLength } = {}, stageCount = 3) {
+  if (!Number.isInteger(startStage) || startStage < 0 || startStage >= stageCount)
+    throw Error('Choose a valid starting stage.')
+  const length = routeLength ?? stageCount - startStage
+  if (!Number.isInteger(length) || length < 1 || length > stageCount - startStage)
+    throw Error('Choose a route length that fits the remaining stages.')
+  return { startStage, routeLength: length }
+}
+
 export function stagedRunRules({ puzzles, initialBoard, move, prefix, eventData }) {
   const puzzle = (id) => {
     const found = puzzles.find((p) => p.id === id)
     if (!found) throw Error('Unknown route puzzle.')
     return found
   }
-  function createRun(seed, now = Date.now(), version = 2) {
-    const ids = routePuzzleIds(puzzles, seed, version >= 2)
-    return { version, seed, puzzleIds: ids, stage: 0, board: initialBoard(puzzle(ids[0])), revision: 0, startedAt: now, finishedAt: null, splits: [], moves: 0, stageMoves: 0, log: [] }
+  function createRunForVersion(seed, now, version, options = {}) {
+    const route = normalizeRouteOptions(options)
+    const puzzleIds = routePuzzleIds(puzzles, seed, version >= 2).slice(route.startStage, route.startStage + route.routeLength)
+    return {
+      version,
+      seed,
+      puzzleIds,
+      ...(version >= 3 ? route : {}),
+      stage: 0,
+      board: initialBoard(puzzle(puzzleIds[0])),
+      revision: 0,
+      startedAt: now,
+      finishedAt: null,
+      splits: [],
+      moves: 0,
+      stageMoves: 0,
+      log: [],
+    }
+  }
+  function createRun(seed, now = Date.now(), options = {}) {
+    return createRunForVersion(seed, now, 3, options)
   }
   function advanceRun(run, action, now = Date.now()) {
     if (run.finishedAt !== null) throw Error('This route is complete.')
@@ -20,15 +47,17 @@ export function stagedRunRules({ puzzles, initialBoard, move, prefix, eventData 
       log: [...run.log, { type, ...(!reset ? eventData(action) : {}), at: now }] }
     if (result.escaped) {
       next.splits = [...run.splits, { elapsed: Math.max(0, now - run.startedAt), moves: next.stageMoves }]
-      if (run.stage === 2) next.finishedAt = now
+      if (run.stage === (run.routeLength ?? run.puzzleIds.length) - 1) next.finishedAt = now
       else { next.stage++; next.stageMoves = 0; next.board = initialBoard(puzzle(next.puzzleIds[next.stage])) }
     }
     return next
   }
   function restoreRun(saved, now = Date.now()) {
     try {
-      if (![1, 2].includes(saved?.version) || !Number.isFinite(saved.startedAt) || saved.startedAt < 1262304000000 || saved.startedAt > now || !Array.isArray(saved.log) || saved.log.length > 6000) return null
-      let run = createRun(saved.seed, saved.startedAt, saved.version), previous = run.startedAt
+      if (![1, 2, 3].includes(saved?.version) || !Number.isFinite(saved.startedAt) || saved.startedAt < 1262304000000 || saved.startedAt > now || !Array.isArray(saved.log) || saved.log.length > 6000) return null
+      if (saved.version === 3 && (!Number.isInteger(saved.startStage) || !Number.isInteger(saved.routeLength))) return null
+      const options = saved.version >= 3 ? { startStage: saved.startStage, routeLength: saved.routeLength } : {}
+      let run = createRunForVersion(saved.seed, saved.startedAt, saved.version, options), previous = run.startedAt
       for (const event of saved.log) {
         if (!Number.isFinite(event.at) || event.at < previous || event.at > now) return null
         run = advanceRun(run, event, event.at); previous = event.at

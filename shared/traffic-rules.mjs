@@ -127,9 +127,10 @@ function engineForSize(size) {
   return engines.get(dimension)
 }
 
-export function createTrafficRun(seed, now = Date.now(), size = 6) {
+export function createTrafficRun(seed, now = Date.now(), options = {}) {
+  const { boardSize: size = 6, startStage, routeLength } = typeof options === 'number' ? { boardSize: options } : options
   const dimension = boardSize(size)
-  return { ...engineForSize(dimension).createRun(seed, now), boardSize: dimension }
+  return { ...engineForSize(dimension).createRun(seed, now, { startStage, routeLength }), boardSize: dimension }
 }
 
 export function advanceTraffic(run, action, now = Date.now()) {

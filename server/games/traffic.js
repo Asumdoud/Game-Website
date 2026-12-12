@@ -5,7 +5,10 @@ const engine = stagedRoom({
   advanceRun: advanceTraffic,
   modeKey: 'trafficMode',
   moveType: 'traffic-move',
-  createRunOptions: (room) => trafficBoardSizes.includes(room.trafficBoardSize) ? room.trafficBoardSize : 6,
+  createRunOptions: (room) => ({
+    ...room.routeOptions,
+    boardSize: trafficBoardSizes.includes(room.trafficBoardSize) ? room.trafficBoardSize : 6,
+  }),
 })
 export const startTraffic = engine.start
 export const trafficView = engine.view

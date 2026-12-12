@@ -16,8 +16,8 @@ async function until(fn) {
   assert.fail('Traffic state timed out')
 }
 for (const game of [
-  { type: 'traffic', prefix: 'traffic', puzzle: trafficPuzzle, move: ([carId, to]) => ({ carId, to }), wait: 0 },
-  { type: 'air-hockey', prefix: 'air', puzzle: airPuzzle, move: (direction) => ({ direction }), wait: 20 },
+  { type: 'traffic', prefix: 'traffic', modeKey: 'trafficMode', puzzle: (id) => trafficPuzzle(id, 8), move: ([carId, to]) => ({ carId, to }), wait: 0 },
+  { type: 'air-hockey', prefix: 'air', modeKey: 'airMode', puzzle: airPuzzle, move: (direction) => ({ direction }), wait: 20 },
 ]) test(`real ${game.type} clients finish races and cooperative routes with host transfer, reconnection and stale-action protection`, async (t) => {
   const listener = createServer()
   await new Promise((r) => listener.listen(0, r))
@@ -39,12 +39,55 @@ for (const game of [
   const created = await request(a, 'create', { type: game.type, name: 'Alice' })
   assert.match((await request(a, 'action', { type: 'start' })).error, /friend/)
   const joined = await request(b, 'join', { code: created.code, name: 'Bob' })
-  assert.ok((await request(b, 'action', { type: game.prefix + '-options', mode: 'cooperative' })).error)
+  const defaultRoute = { startStage: 0, routeLength: 3 }
+  const selectedRoute = { startStage: 1, routeLength: 2 }
+  const lobbyOptions = (mode, routeOptions) => ({
+    type: game.prefix + '-options',
+    mode,
+    routeOptions,
+    ...(game.type === 'traffic' ? { boardSize: 8 } : {}),
+  })
+  const assertSelectedRoute = (run) => {
+    assert.equal(run.startStage, 1)
+    assert.equal(run.routeLength, 2)
+    assert.deepEqual(run.puzzleIds.map((id) => game.puzzle(id).level), [1, 2])
+    if (game.type === 'traffic') assert.equal(run.boardSize, 8)
+  }
+  await until(() => a.state?.phase === 'lobby' && b.state?.phase === 'lobby')
+  assert.deepEqual(a.state.routeOptions, defaultRoute)
+  assert.deepEqual(b.state.routeOptions, defaultRoute)
+  const denied = await request(b, 'action', lobbyOptions('cooperative', selectedRoute))
+  assert.ok(denied.error)
+  assert.deepEqual(b.state.routeOptions, defaultRoute)
+  assert.equal(b.state[game.modeKey], 'competitive')
+  if (game.type === 'traffic') assert.equal(b.state.trafficBoardSize, 6)
+  for (const invalidRoute of [
+    { startStage: 3, routeLength: 2 },
+    { startStage: 1, routeLength: 0 },
+    { startStage: 1 },
+    { startStage: 1, routeLength: 3 },
+  ]) {
+    const rejected = await request(a, 'action', lobbyOptions('cooperative', invalidRoute))
+    assert.ok(rejected.error)
+    assert.deepEqual(a.state.routeOptions, defaultRoute)
+    assert.equal(a.state[game.modeKey], 'competitive')
+    if (game.type === 'traffic') assert.equal(a.state.trafficBoardSize, 6)
+  }
+  await request(a, 'action', lobbyOptions('competitive', selectedRoute))
+  await until(() => b.state?.routeOptions?.startStage === 1 && b.state.routeOptions.routeLength === 2)
+  assert.deepEqual(a.state.routeOptions, selectedRoute)
+  assert.deepEqual(b.state.routeOptions, selectedRoute)
+  if (game.type === 'traffic') {
+    assert.equal(a.state.trafficBoardSize, 8)
+    assert.equal(b.state.trafficBoardSize, 8)
+  }
   await request(a, 'action', { type: 'start' })
   await until(() => b.state?.phase === 'playing')
   assert.equal(a.state.game.mode, 'competitive')
   assert.equal(b.state.game.runs, undefined)
   assert.deepEqual(a.state.game.run.puzzleIds, b.state.game.run.puzzleIds)
+  assertSelectedRoute(a.state.game.run)
+  assertSelectedRoute(b.state.game.run)
   async function act(s, action) {
     const revision = s.state.game.run.revision
     const result = await request(s, 'action', { ...action, matchId: s.state.game.matchId, revision })
@@ -68,9 +111,15 @@ for (const game of [
   assert.ok(a.state.game.standings.every((s) => s.done))
   const oldMatch = a.state.game.matchId
   await request(a, 'action', { type: 'lobby' })
-  await request(a, 'action', { type: game.prefix + '-options', mode: 'cooperative' })
+  await request(a, 'action', lobbyOptions('cooperative', selectedRoute))
   await request(a, 'action', { type: 'start' })
   await until(() => b.state.game?.mode === 'cooperative')
+  assertSelectedRoute(a.state.game.run)
+  assertSelectedRoute(b.state.game.run)
+  if (game.type === 'traffic') {
+    assert.equal(a.state.trafficBoardSize, 8)
+    assert.equal(a.state.game.run.boardSize, 8)
+  }
   assert.ok((await request(a, 'action', { type: game.prefix + '-reset', matchId: oldMatch, revision: 0 })).error)
   const firstTeamMove = game.puzzle(a.state.game.run.puzzleIds[0]).solution[0]
   const simultaneous = { type: game.prefix + '-move', ...game.move(firstTeamMove), matchId: a.state.game.matchId, revision: 0 }

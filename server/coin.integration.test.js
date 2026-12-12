@@ -30,10 +30,41 @@ test('real Coin Maze clients receive autonomous pursuit/catches, complete privat
   const created = await request(a, 'create', { type: 'coin-maze', name: 'Alice' })
   assert.match((await request(a, 'action', { type: 'start' })).error, /friend/)
   await request(b, 'join', { code: created.code, name: 'Bob' })
-  assert.ok((await request(b, 'action', { type: 'coin-options', mode: 'cooperative' })).error)
+  const defaultRoute = { startStage: 0, routeLength: 3 }
+  const selectedRoute = { startStage: 1, routeLength: 2 }
+  const lobbyOptions = (mode, routeOptions) => ({ type: 'coin-options', mode, routeOptions })
+  const assertSelectedRoute = (run) => {
+    assert.equal(run.startStage, 1)
+    assert.equal(run.routeLength, 2)
+    assert.deepEqual(run.puzzleIds.map((id) => coinPuzzle(id).level), [1, 2])
+  }
+  await until(() => a.state?.phase === 'lobby' && b.state?.phase === 'lobby')
+  assert.deepEqual(a.state.routeOptions, defaultRoute)
+  assert.deepEqual(b.state.routeOptions, defaultRoute)
+  const denied = await request(b, 'action', lobbyOptions('cooperative', selectedRoute))
+  assert.ok(denied.error)
+  assert.deepEqual(b.state.routeOptions, defaultRoute)
+  assert.equal(b.state.coinMode, 'competitive')
+  for (const invalidRoute of [
+    { startStage: 3, routeLength: 2 },
+    { startStage: 1, routeLength: 0 },
+    { startStage: 1 },
+    { startStage: 1, routeLength: 3 },
+  ]) {
+    const rejected = await request(a, 'action', lobbyOptions('cooperative', invalidRoute))
+    assert.ok(rejected.error)
+    assert.deepEqual(a.state.routeOptions, defaultRoute)
+    assert.equal(a.state.coinMode, 'competitive')
+  }
+  await request(a, 'action', lobbyOptions('competitive', selectedRoute))
+  await until(() => b.state?.routeOptions?.startStage === 1 && b.state.routeOptions.routeLength === 2)
+  assert.deepEqual(a.state.routeOptions, selectedRoute)
+  assert.deepEqual(b.state.routeOptions, selectedRoute)
   await request(a, 'action', { type: 'start' }); await until(() => b.state?.phase === 'playing')
   assert.equal(b.state.game.runs, undefined); assert.equal(b.state.game.run.log, undefined)
   assert.deepEqual(a.state.game.run.puzzleIds, b.state.game.run.puzzleIds)
+  assertSelectedRoute(a.state.game.run)
+  assertSelectedRoute(b.state.game.run)
   async function act(s, type, direction) {
     const { revision } = s.state.game.run
     const result = await request(s, 'action', { type, direction, revision, matchId: s.state.game.matchId, finishedAt: 0, position: -99 })
@@ -49,7 +80,7 @@ test('real Coin Maze clients receive autonomous pursuit/catches, complete privat
   const outsider = await connect()
   assert.ok((await request(outsider, 'join', { code: created.code, name: 'Late' })).error)
   async function solve(s, partner) {
-    for (let stage = 0; stage < 3; stage++) {
+    for (let stage = 0; stage < s.state.game.run.puzzleIds.length; stage++) {
       const solution = coinPuzzle(s.state.game.run.puzzleIds[stage]).solution
       for (const [i, direction] of solution.entries()) {
         await act(partner && i % 2 ? partner : s, 'coin-move', direction)
@@ -62,10 +93,12 @@ test('real Coin Maze clients receive autonomous pursuit/catches, complete privat
   await act(a, 'coin-reset')
   await Promise.all([solve(a), solve(b)])
   await until(() => a.state.phase === 'finished' && b.state.phase === 'finished')
-  assert.ok(a.state.game.standings.every((s) => s.done)); assert.ok(a.state.players.every((p) => p.score === 3))
+  assert.ok(a.state.game.standings.every((s) => s.done)); assert.ok(a.state.players.every((p) => p.score === selectedRoute.routeLength))
   const oldMatch = a.state.game.matchId
-  await request(a, 'action', { type: 'lobby' }); await request(a, 'action', { type: 'coin-options', mode: 'cooperative' }); await request(a, 'action', { type: 'start' })
+  await request(a, 'action', { type: 'lobby' }); await request(a, 'action', lobbyOptions('cooperative', selectedRoute)); await request(a, 'action', { type: 'start' })
   await until(() => b.state.game?.mode === 'cooperative')
+  assertSelectedRoute(a.state.game.run)
+  assertSelectedRoute(b.state.game.run)
   assert.ok((await request(a, 'action', { type: 'coin-reset', matchId: oldMatch, revision: 0 })).error)
   const first = { type: 'coin-move', direction: coinPuzzle(a.state.game.run.puzzleIds[0]).solution[0], matchId: a.state.game.matchId, revision: 0 }
   const results = await Promise.all([request(a, 'action', first), request(b, 'action', first)])
