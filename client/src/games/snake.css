@@ -1,0 +1,109 @@
+.snake-game .snake-help {
+  color: var(--club-muted);
+  font-size: 0.875rem;
+  margin-block: 0 1rem;
+}
+.snake-game .snake-help p { margin: 0; }
+.snake-game .snake-help ul { margin: 0.35rem 0 0; padding-inline-start: 1.25rem; list-style: disc; }
+.snake-game .snake-modifiers {
+  min-inline-size: 0;
+  border: 1px solid var(--club-border);
+  border-radius: 9px;
+  padding: 0.5rem 0.75rem;
+}
+.snake-game .snake-modifiers legend { padding-inline: 0.35rem; color: var(--club-muted); }
+.snake-game .snake-modifiers > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr));
+  column-gap: 0.5rem;
+}
+.snake-game .snake-modifiers label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  font-size: 0.875rem;
+  touch-action: manipulation;
+}
+.snake-game .snake-modifiers input { width: 1rem; height: 1rem; }
+.snake-game :is(button, select, input, .snake-board):focus-visible {
+  outline: 2px solid var(--club-focus);
+  outline-offset: 3px;
+}
+.snake-game .direction-pad button {
+  min-width: 44px;
+  min-height: 48px;
+  font-size: 1.25rem;
+  touch-action: manipulation;
+}
+.snake-game .direction-pad button:active:not(:disabled) {
+  background: var(--club-accent);
+  color: var(--club-accent-ink);
+}
+.snake-game .game-controls button { min-height: 44px; }
+.snake-game .snake-board {
+  isolation: isolate;
+  container-type: inline-size;
+  background-size: var(--snake-cell) var(--snake-cell);
+}
+.snake-game .snake-tile {
+  width: var(--snake-cell);
+  height: var(--snake-cell);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  color: #f8f4e8;
+  font-size: clamp(8px, 3.25cqi, 16px);
+  font-weight: 800;
+  line-height: 1;
+  z-index: 2;
+}
+.snake-game .snake-tile.is-inactive-layer { z-index: 0; opacity: 0.45; scale: 0.72; outline: 1px dashed #d2baff; }
+.snake-game .snake-tile.is-unlit { visibility: hidden; }
+.snake-game .snake-board.is-light-mode { background: #0c1317; }
+.snake-game .is-light-mode .snake-tile { transition: none; }
+.snake-game .snake-tile.snake-food.is-inactive-layer { animation: none; }
+.snake-game .snake-tile.snake-lit { z-index: 1; background: #202e34; border-radius: 0; border: 1px solid #111a20; transition: none; }
+.snake-game .snake-tile.snake-danger { z-index: 1; background: #a954493f; border: 1px dashed #c97a70; transition: none; }
+.snake-game .snake-tile.snake-danger.is-inactive-layer { z-index: 0; }
+.snake-game .snake-tile.snake-danger.is-armed { background: #b955508f; }
+.snake-game .snake-tile.snake-wall { background: repeating-linear-gradient(0deg, #74818b 0 25%, #4c5762 25% 33%); }
+.snake-game .snake-tile.snake-blocker { background: repeating-linear-gradient(135deg, #d4a04f 0 22%, #6b4931 22% 42%); }
+.snake-game .snake-tile.snake-food-poison { background: #a4aeb4; border-radius: 50%; box-shadow: inset 0 0 0 2px #515961; }
+.snake-game .snake-tile.is-portal { border: 2px solid #fbc19c; border-radius: 50%; background: #744c83; }
+.snake-game .snake-tile.is-protected { outline: 2px solid #a8dcf0; outline-offset: -3px; }
+.snake-game .snake-tile.snake-gates { background: #3a686e; border: 1px dashed #a7e9e3; }
+.snake-game .snake-tile.snake-gate-line { border: 0; background: transparent; }
+.snake-game .snake-tile.snake-gate-line.is-vertical { border-inline-start: 2px solid #a7e9e3; }
+.snake-game .snake-tile.snake-gate-line.is-horizontal { border-block-start: 2px solid #a7e9e3; }
+.snake-game .snake-tile.snake-bridges { background: #694a30; border: 1px dashed #f2c27f; }
+.snake-game .snake-tile.is-entry { border-style: solid; border-width: 2px; }
+.snake-game .snake-tile.snake-target { z-index: 1; border: 2px dashed #e8be7e; }
+.snake-game .snake-tile.snake-target.is-inactive-layer { z-index: 0; }
+.snake-game .snake-tile.snake-crate { background: #845432; border: 2px solid #d5a671; }
+.snake-game .snake-tile.snake-key { color: #ffe492; background: #4a3a29; }
+.snake-game .snake-tile.snake-lock { color: #ffe492; background: #6b5141; }
+.snake-game .snake-tile.snake-shield { background: #356783; border: 1px solid #a8dcf0; }
+.snake-game .snake-tile.snake-arrow { background: #3b4553; color: #b6e6ff; }
+.snake-game .snake-tile.snake-statue { background: #7c8193; box-shadow: inset -2px -2px #4e5364; }
+.snake-game .snake-tile.snake-statue.is-cracked::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #272533;
+  clip-path: polygon(55% 0, 68% 0, 47% 36%, 64% 54%, 29% 100%, 16% 100%, 49% 55%, 32% 38%);
+}
+.snake-game .snake-tile.snake-mine { background: #5f3335; border-radius: 50%; }
+.snake-game .snake-tile.snake-mine.is-armed { background: #a6333e; }
+.snake-game .snake-tile.snake-mirror { background: #9ca5dc; }
+.snake-game .snake-tile.snake-mirror.snake-head { background: #e0dcff; }
+.snake-game .snake-tile.is-passable { background: transparent; border: 1px dashed #99c4a9; }
+.snake-game .snake-tile.is-passable.snake-mirror { border-color: #c5c7ee; }
+.snake-game .snake-board .board-overlay { z-index: 3; color: #f8f4e8; text-align: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .snake-game .is-light-mode .snake-food { animation: snake-spawn-glow 320ms ease-out; }
+  @keyframes snake-spawn-glow {
+    from { box-shadow: 0 0 7px 2px #ffe1b6; filter: brightness(1.35); }
+    to { filter: brightness(1); }
+  }
+}
