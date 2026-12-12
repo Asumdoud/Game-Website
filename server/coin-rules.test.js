@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { coinPuzzles, coinPuzzle, createCoinRun, advanceCoin, tickCoin, resumeCoin, restoreCoinRun } from '../shared/coin-rules.mjs'
-import { initialCoinBoard, applyCoinSlide, coinSlidePath, nextCoinChaser } from '../shared/coin-board.mjs'
+import { initialCoinBoard, applyCoinSlide, coinSlidePath, nextCoinChaser, coinTiming } from '../shared/coin-board.mjs'
 import { startCoin, coinAction, coinView, coinLeave, coinTick } from './games/coin.js'
 const start = 1794430000000
 function finish(run, at = run.simulatedAt) {
@@ -121,4 +121,58 @@ test('co-op serializes manual moves while autonomous chase updates keep revision
   }
   assert.equal(room.phase, 'finished'); assert.equal(g.team.splits.length, 3)
   assert.equal(g.team.moves, a.score + b.score)
+})
+
+test('Coin Maze completes exactly the selected tier-2 route segment and restores it', () => {
+  let run = createCoinRun('coin-selection-tier-2', start, { startStage: 1, routeLength: 2 })
+  assert.deepEqual(run.puzzleIds.map((id) => coinPuzzle(id).level), [1, 2])
+  run = finish(run, start)
+  assert.equal(run.splits.length, 2)
+  assert.notEqual(run.finishedAt, null)
+  assert.deepEqual(restoreCoinRun(JSON.parse(JSON.stringify(run)), run.simulatedAt + 100), run)
+})
+
+test('Coin Maze completes and restores a one-stage tier-3 route', () => {
+  let run = createCoinRun('coin-selection-tier-3', start, { startStage: 2, routeLength: 1 })
+  assert.deepEqual(run.puzzleIds.map((id) => coinPuzzle(id).level), [2])
+  run = finish(run, start)
+  assert.equal(run.splits.length, 1)
+  assert.notEqual(run.finishedAt, null)
+  assert.deepEqual(restoreCoinRun(JSON.parse(JSON.stringify(run)), run.simulatedAt + 100), run)
+})
+
+test('Coin Maze rejects route lengths extending past the final tier', () => {
+  assert.throws(() => createCoinRun('coin-invalid-route', start, { startStage: 2, routeLength: 2 }), /route length/i)
+})
+
+test('Coin Maze restore rejects v2 saves without complete route settings', () => {
+  const run = createCoinRun('coin-incomplete-route-save', start, { startStage: 1, routeLength: 2 })
+  const missingStartStage = { ...run }
+  delete missingStartStage.startStage
+  const missingRouteLength = { ...run }
+  delete missingRouteLength.routeLength
+  assert.equal(restoreCoinRun(missingStartStage, start + 100), null)
+  assert.equal(restoreCoinRun(missingRouteLength, start + 100), null)
+})
+
+test('selected Coin Maze routes retain original-tier chaser timing', () => {
+  const tier = 2
+  const run = createCoinRun('coin-tier-timing', start, { startStage: tier, routeLength: 1 })
+  const puzzle = coinPuzzle(run.puzzleIds[0])
+  const moved = advanceCoin(run, { type: 'coin-move', direction: puzzle.solution[0] }, start)
+  assert.equal(moved.board.spawnAt, start + coinTiming.spawn[tier])
+  const spawned = tickCoin(moved, start + coinTiming.spawn[tier]).run
+  assert.equal(spawned.board.chaser, puzzle.start)
+  assert.equal(spawned.board.nextChaseAt, start + coinTiming.spawn[tier] + coinTiming.chase[tier])
+})
+
+test('legacy Coin Maze v1 saves replay as the default full route', () => {
+  let run = createCoinRun('coin-legacy-full-route', start)
+  run.version = 1
+  delete run.startStage
+  delete run.routeLength
+  run = finish(run, start)
+  assert.equal(run.splits.length, 3)
+  assert.notEqual(run.finishedAt, null)
+  assert.deepEqual(restoreCoinRun(JSON.parse(JSON.stringify(run)), run.simulatedAt + 100), run)
 })

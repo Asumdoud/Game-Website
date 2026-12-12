@@ -1,5 +1,7 @@
 import TimedRouteView from './TimedRoute'
-import { displayBestTime, readRouteBestTimes } from './best-times'
+import { displayBestTime, readRouteBestTimes, routeRecordKey } from './best-times'
+import RouteSetup from './RouteSetup'
+import { routeOptionsAction, routeProgressLabel } from './multiplayer-route.mjs'
 import { useEffect, useRef, useState } from 'react'
 import { trafficPuzzle, trafficMoves, trafficTime, trafficBoardSizes, createTrafficRun, advanceTraffic, restoreTrafficRun } from '../../../shared/traffic-rules.mjs'
 import './traffic.css'
@@ -120,29 +122,47 @@ function RunView({ run, controlMode, onControlMode, ...props }) {
 }
 
 export default function TrafficSolo() {
-  const [run, setRun] = useState(() => restoreTrafficRun(read(storageKey)))
-  const [error, setError] = useState(''), [boardSize, setBoardSize] = useState(() => run?.boardSize ?? 6), [controlMode, setControlMode] = useState('drag')
+  const [solo, setSolo] = useState(() => {
+    const run = restoreTrafficRun(read(storageKey))
+    return {
+      run,
+      routeSettings: run ? { startStage: run.startStage ?? 0, routeLength: run.routeLength ?? run.puzzleIds.length } : { startStage: 0, routeLength: 3 },
+      boardSize: run?.boardSize ?? 6,
+      setupOpen: false,
+    }
+  })
+  const [error, setError] = useState(''), [controlMode, setControlMode] = useState('drag')
+  const { run, routeSettings, boardSize, setupOpen } = solo
   const legacyKey = boardSize === 6 ? 'afterhours-traffic-best' : undefined
-  const routeBest = readRouteBestTimes(`traffic-${boardSize}`, legacyKey).total
+  const routeBest = readRouteBestTimes(`traffic-${boardSize}`, legacyKey, routeRecordKey({ ...routeSettings, boardSize })).total
   useEffect(() => {
     if (!run) return
     store(storageKey, run)
   }, [run])
-  function start() { setError(''); setRun(createTrafficRun(crypto.randomUUID(), Date.now(), boardSize)) }
+  function start() {
+    setError('')
+    setSolo((state) => ({ ...state, run: createTrafficRun(crypto.randomUUID(), Date.now(), { ...state.routeSettings, boardSize: state.boardSize }), setupOpen: false }))
+  }
   function act(data) {
     try {
       const next = advanceTraffic(run, data)
-      setRun(next); setError('')
+      setSolo((state) => ({ ...state, run: next })); setError('')
     } catch (error) { setError(error.message) }
   }
   return <>
-    {!run ? <><div className="eyebrow">SOLO · THREE STAGE RUN</div><h1>Traffic Jam</h1><p>Get the red car through three parking lots. Slide vehicles along their lanes, move around fixed bollards, and clear the exit lane. Your total time is the score.</p>
+    {!run || setupOpen ? <div className="traffic-solo-setup">
+      <div className="eyebrow">SOLO · ROUTE SETUP</div><h1>Traffic Jam</h1>
+      <p>Get the red car through {routeSettings.routeLength} parking {routeSettings.routeLength === 1 ? 'lot' : 'lots'}. Slide vehicles along their lanes, move around fixed bollards, and clear the exit lane. Your total time is the score.</p>
+      <RouteSetup startStage={routeSettings.startStage} routeLength={routeSettings.routeLength} onChange={(next) => setSolo((state) => ({ ...state, routeSettings: next }))} />
       <div className="traffic-start-settings">
-        <label>Board size<select value={boardSize} onChange={(event) => setBoardSize(Number(event.target.value))}>{trafficBoardSizes.map((size) => <option key={size} value={size}>{size} × {size}{size === 6 ? ' · Classic' : ''}</option>)}</select></label>
+        <label>Board size<select value={boardSize} onChange={(event) => setSolo((state) => ({ ...state, boardSize: Number(event.target.value) }))}>{trafficBoardSizes.map((size) => <option key={size} value={size}>{size} × {size}{size === 6 ? ' · Classic' : ''}</option>)}</select></label>
         <span>More rows and columns bring extra vehicles. Each board has a verified route.</span>
       </div>
-      <p className="hint">Best for {boardSize} × {boardSize} · {displayBestTime(routeBest)}</p><button className="primary" onClick={start}>Play three stages →</button></>
-      : <RunView run={run} controlMode={controlMode} onControlMode={setControlMode} onMove={(carId, to) => act({ type: 'traffic-move', carId, to })} onReset={() => act({ type: 'traffic-reset' })}><button onClick={start}>{run.finishedAt !== null ? 'Play another route →' : 'Abandon run & start a new route'}</button></RunView>}
+      <p className="hint">Best for {boardSize} × {boardSize} · {routeSettings.routeLength}-stage route · {displayBestTime(routeBest)}</p>
+      {run && <p className="hint">Your current route remains saved until you start the replacement.</p>}
+      <button className="primary" onClick={start}>Start {routeSettings.routeLength} {routeSettings.routeLength === 1 ? 'stage' : 'stages'} →</button>
+      {run && <button className="text-button" onClick={() => setSolo((state) => ({ ...state, setupOpen: false }))}>Return to current run</button>}
+    </div> : <RunView run={run} controlMode={controlMode} onControlMode={setControlMode} onMove={(carId, to) => act({ type: 'traffic-move', carId, to })} onReset={() => act({ type: 'traffic-reset' })}><button onClick={() => setSolo((state) => ({ ...state, setupOpen: true }))}>{run.finishedAt !== null ? 'Play another route →' : 'Abandon run & change route'}</button></RunView>}
     {error && <p className="notice" role="alert">{error}</p>}
   </>
 }
@@ -157,9 +177,10 @@ export function TrafficLobby({ room, action, connected }) {
       <label>Play mode<select value={room.trafficMode} onChange={(event) => action({ type: 'traffic-options', mode: event.target.value })}><option value="competitive">Race · individual boards</option><option value="cooperative">Co-op · one shared board</option></select></label>
       <label>Board size<select value={size} onChange={(event) => action({ type: 'traffic-options', boardSize: Number(event.target.value) })}>{trafficBoardSizes.map((board) => <option key={board} value={board}>{board} × {board}{board === 6 ? ' · Classic' : ''}</option>)}</select></label>
     </fieldset>
+    <RouteSetup startStage={room.routeOptions.startStage} routeLength={room.routeOptions.routeLength} disabled={!connected || !host} onChange={(next) => action(routeOptionsAction('traffic-options', next))} />
     <p>{room.trafficMode === 'cooperative' ? 'Everyone can move cars on the same board. Moves arriving on an outdated board are rejected; choose again after it updates.' : 'Solve your own boards. Lowest total server time wins; opponents’ moves stay private. Finishing early lets you watch their progress.'}</p>
     <p className="hint">Each stage uses a solvable {size} × {size} board.</p>
-    <button className="primary wide" disabled={!connected || !host || room.players.length < 2} onClick={() => action({ type: 'start' })}>{host ? room.players.length < 2 ? 'Invite one friend to begin' : 'Start all three stages →' : 'Waiting for the host'}</button>
+    <button className="primary wide" disabled={!connected || !host || room.players.length < 2} onClick={() => action({ type: 'start' })}>{host ? room.players.length < 2 ? 'Invite one friend to begin' : `Start ${room.routeOptions.routeLength} ${room.routeOptions.routeLength === 1 ? 'stage' : 'stages'} →` : 'Waiting for the host'}</button>
   </>
 }
 
@@ -170,7 +191,7 @@ export function TrafficLive({ room, action, connected }) {
   const standings = [...g.standings].sort((a, b) => (a.elapsed ?? Infinity) - (b.elapsed ?? Infinity) || b.stage - a.stage)
   return <RunView run={run} controlMode={controlMode} onControlMode={setControlMode} serverNow={g.serverNow} connected={connected && room.phase === 'playing'} onMove={(carId, to, revision) => send({ type: 'traffic-move', carId, to }, revision)} onReset={() => send({ type: 'traffic-reset' })}>
     <h3>{g.mode === 'cooperative' ? 'Shared route · crew contributions' : 'The race'}</h3>
-    {g.mode === 'cooperative' ? <p>Everyone can move cars on the same board. Resetting never stops the shared timer. Your crew has made {run.moves} {run.moves === 1 ? 'slide' : 'slides'}, including contributions from players who have left.</p> : <ol className="traffic-splits">{standings.map((entry) => <li key={entry.playerId}><span>{room.players.find((player) => player.id === entry.playerId)?.name}{entry.playerId === room.me ? ' (you)' : ''}</span><strong>{entry.done ? trafficTime(entry.elapsed) : `Stage ${entry.stage + 1} / 3`}</strong></li>)}</ol>}
+    {g.mode === 'cooperative' ? <p>Everyone can move cars on the same board. Resetting never stops the shared timer. Your crew has made {run.moves} {run.moves === 1 ? 'slide' : 'slides'}, including contributions from players who have left.</p> : <ol className="traffic-splits">{standings.map((entry) => <li key={entry.playerId}><span>{room.players.find((player) => player.id === entry.playerId)?.name}{entry.playerId === room.me ? ' (you)' : ''}</span><strong className="multiplayer-route-progress">{entry.done ? `${routeProgressLabel(run, entry.stage)} · ${trafficTime(entry.elapsed)}` : routeProgressLabel(run, entry.stage)}</strong></li>)}</ol>}
     {room.phase === 'finished' && g.mode === 'competitive' && <p className="notice" role="status">{standings.filter((standing) => standing.elapsed === standings[0].elapsed).map((standing) => room.players.find((player) => player.id === standing.playerId)?.name).join(' & ')} wins the route!</p>}
   </RunView>
 }

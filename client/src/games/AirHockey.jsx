@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { airPuzzle, legalAirDirections, createAirRun, advanceAir, restoreAirRun } from '../../../shared/air-rules.mjs'
 import { routeTime } from '../../../shared/staged-run.mjs'
-import { displayBestTime, readRouteBestTimes } from './best-times'
+import { displayBestTime, readRouteBestTimes, routeRecordKey } from './best-times'
+import RouteSetup from './RouteSetup'
+import { routeOptionsAction, routeProgressLabel } from './multiplayer-route.mjs'
 import TimedRouteView from './TimedRoute'
 import './air.css'
 const read = (key) => { try { return JSON.parse(localStorage.getItem(key)) } catch { return null } }
@@ -53,26 +55,48 @@ function AirRun({ run, onSlide, onReset, connected = true, serverNow, children }
   return <TimedRouteView gameId="air-hockey" legacyKey="afterhours-air-best" run={run} onReset={onReset} connected={connected} serverNow={serverNow} instructions={instructions} title="Find your flow." finishedTitle="Smooth all the way." eyebrow="THREE KEYS · ONE WAY OUT" board={run.finishedAt === null ? <AirBoard key={`${run.seed}-${run.stage}`} run={run} onSlide={onSlide} disabled={!connected} /> : null}>{children}</TimedRouteView>
 }
 export default function AirSolo() {
-  const [run, setRun] = useState(() => restoreAirRun(read('afterhours-air-run-v1'))), [error, setError] = useState('')
-  const routeBest = readRouteBestTimes('air-hockey', 'afterhours-air-best').total
+  const [solo, setSolo] = useState(() => {
+    const run = restoreAirRun(read('afterhours-air-run-v1'))
+    return {
+      run,
+      routeSettings: run ? { startStage: run.startStage ?? 0, routeLength: run.routeLength ?? run.puzzleIds.length } : { startStage: 0, routeLength: 3 },
+      setupOpen: false,
+    }
+  })
+  const [error, setError] = useState('')
+  const { run, routeSettings, setupOpen } = solo
+  const routeBest = readRouteBestTimes('air-hockey', 'afterhours-air-best', routeRecordKey(routeSettings)).total
   useEffect(() => { if (run) store('afterhours-air-run-v1', run) }, [run])
-  function start() { setError(''); setRun(createAirRun(crypto.randomUUID())) }
+  function start() {
+    setError('')
+    setSolo((state) => ({ ...state, run: createAirRun(crypto.randomUUID(), Date.now(), state.routeSettings), setupOpen: false }))
+  }
   function action(data) {
     try {
-      const next = advanceAir(run, data); setRun(next); setError('')
+      const next = advanceAir(run, data); setSolo((state) => ({ ...state, run: next })); setError('')
     } catch (e) { setError(e.message) }
   }
   return <>
-    {!run ? <><div className="eyebrow">SOLO · THREE STAGE RUN</div><h1>Air Hockey</h1><p>{instructions} Complete three increasingly tricky mazes against the clock. Progress saves on this device.</p><p className="hint">Best route · {displayBestTime(routeBest)}</p><button className="primary" onClick={start}>Play three stages →</button></> : <AirRun run={run} onSlide={(direction) => action({ type: 'air-move', direction })} onReset={() => action({ type: 'air-reset' })}><button onClick={start}>{run.finishedAt !== null ? 'Play another route →' : 'Abandon run & start a new route'}</button></AirRun>}
+    {!run || setupOpen ? <div className="air-solo-setup">
+      <div className="eyebrow">SOLO · ROUTE SETUP</div><h1>Air Hockey</h1>
+      <p>{instructions} Choose a starting tier and route length. Progress saves on this device.</p>
+      <RouteSetup startStage={routeSettings.startStage} routeLength={routeSettings.routeLength} onChange={(next) => setSolo((state) => ({ ...state, routeSettings: next }))} />
+      <p className="hint">Best route · {displayBestTime(routeBest)}</p>
+      {run && <p className="hint">Your current route remains saved until you start the replacement.</p>}
+      <button className="primary" onClick={start}>Start {routeSettings.routeLength} {routeSettings.routeLength === 1 ? 'stage' : 'stages'} →</button>
+      {run && <button className="text-button" onClick={() => setSolo((state) => ({ ...state, setupOpen: false }))}>Return to current run</button>}
+    </div> : <AirRun run={run} onSlide={(direction) => action({ type: 'air-move', direction })} onReset={() => action({ type: 'air-reset' })}><button onClick={() => setSolo((state) => ({ ...state, setupOpen: true }))}>{run.finishedAt !== null ? 'Play another route →' : 'Abandon run & change route'}</button></AirRun>}
     {error && <p role="alert" className="notice">{error}</p>}
   </>
 }
 export function AirLobby({ room, action, connected }) {
   const host = room.me === room.hostId
-  return <><div className="eyebrow">ON THE ICE</div><h2>Find a way through.</h2><p>{instructions} Everyone starts the same three-stage route together.</p>
+  const { startStage, routeLength } = room.routeOptions
+  return <><div className="eyebrow">ON THE ICE</div><h2>Find a way through.</h2><p>{instructions} Everyone starts together on the selected route.</p>
     <fieldset className="lobby-settings" disabled={!connected || !host}><legend>Play mode</legend><label>Mode<select value={room.airMode} onChange={(e) => action({ type: 'air-options', mode: e.target.value })}><option value="competitive">Race · individual pucks</option><option value="cooperative">Co-op · one shared puck</option></select></label></fieldset>
+    <RouteSetup startStage={startStage} routeLength={routeLength} disabled={!connected || !host} onChange={(next) => action(routeOptionsAction('air-options', next, { mode: room.airMode }))} />
     <p>{room.airMode === 'cooperative' ? 'Guide one puck together. The server accepts one move at a time; outdated moves are rejected. Resetting preserves the shared timer.' : 'Separate private mazes on the same route. Lowest total server time wins; finishing early lets you watch everyone’s stage progress.'}</p>
-    <button className="primary wide" disabled={!host || !connected || room.players.length < 2} onClick={() => action({ type: 'start' })}>{host ? room.players.length < 2 ? 'Invite one friend to begin' : 'Start all three stages →' : 'Waiting for the host'}</button>
+    <button className="primary wide" disabled={!host || !connected || room.players.length < 2} onClick={() => action({ type: 'start' })}>{host ? room.players.length < 2 ? 'Invite one friend to begin' : `Start ${routeLength} ${routeLength === 1 ? 'stage' : 'stages'} →` : 'Waiting for the host'}</button>
   </>
 }
 export function AirLive({ room, action, connected }) {
@@ -81,7 +105,7 @@ export function AirLive({ room, action, connected }) {
   const standings = [...g.standings].sort((a, b) => (a.elapsed ?? Infinity) - (b.elapsed ?? Infinity) || b.stage - a.stage)
   return <AirRun run={run} serverNow={g.serverNow} connected={connected && room.phase === 'playing'} onSlide={(direction, revision) => send({ type: 'air-move', direction }, revision)} onReset={() => send({ type: 'air-reset' })}>
     <h3>{g.mode === 'cooperative' ? 'One puck · one crew' : 'The race'}</h3>
-    {g.mode === 'cooperative' ? <p>Your crew has made {run.moves} {run.moves === 1 ? 'slide' : 'slides'}, including players who have left. Player scores show their contributions.</p> : <ol className="traffic-splits">{standings.map((entry) => <li key={entry.playerId}><span>{room.players.find((p) => p.id === entry.playerId)?.name}{entry.playerId === room.me ? ' (you)' : ''}</span><strong>{entry.done ? routeTime(entry.elapsed) : `Stage ${entry.stage + 1} / 3`}</strong></li>)}</ol>}
+    {g.mode === 'cooperative' ? <p>Your crew has made {run.moves} {run.moves === 1 ? 'slide' : 'slides'}, including players who have left. Player scores show their contributions.</p> : <ol className="traffic-splits">{standings.map((entry) => <li key={entry.playerId}><span>{room.players.find((p) => p.id === entry.playerId)?.name}{entry.playerId === room.me ? ' (you)' : ''}</span><strong className="multiplayer-route-progress">{entry.done ? `${routeProgressLabel(run, entry.stage)} · ${routeTime(entry.elapsed)}` : routeProgressLabel(run, entry.stage)}</strong></li>)}</ol>}
     {room.phase === 'finished' && g.mode === 'competitive' && <p className="notice" role="status">{standings.filter((s) => s.elapsed === standings[0].elapsed).map((s) => room.players.find((p) => p.id === s.playerId)?.name).join(' & ')} wins the route!</p>}
   </AirRun>
 }

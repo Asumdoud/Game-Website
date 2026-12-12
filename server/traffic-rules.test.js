@@ -99,10 +99,20 @@ test('every generated board replays its verified route and each size/difficulty 
     }
   }
 })
+test('traffic route selection stays independent of the chosen board size', () => {
+  const now = 1794430000000
+  let run
+  assert.doesNotThrow(() => {
+    run = createTrafficRun('selected-board', now, { startStage: 1, routeLength: 1, boardSize: 8 })
+  })
+  assert.equal(run.boardSize, 8)
+  assert.deepEqual(run.puzzleIds.map((id) => trafficPuzzle(id, run.boardSize).level), [1])
+})
+
 test('solo routes retain the chosen board size through every stage and saved-run recovery', () => {
   for (const size of [6, 7, 8]) {
     const now = 1794430000000
-    let run = createTrafficRun(`size-${size}`, now, size), clock = now
+    let run = createTrafficRun(`size-${size}`, now, { boardSize: size }), clock = now
     assert.equal(run.boardSize, size)
     assert.deepEqual(run.puzzleIds.map((id) => trafficPuzzle(id, size).level), [0, 1, 2])
     solveRun(run, (data) => { run = advanceTraffic(run, data, ++clock) })

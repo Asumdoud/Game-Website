@@ -29,6 +29,13 @@
 .coin-help summary { cursor:pointer; }
 .coin-help p { font-size:12px; }
 .coin-game .traffic-splits { text-align:left; }
+.coin-game .route-setup { border-color:color-mix(in srgb,var(--coin-muted) 30%,transparent); background:color-mix(in srgb,var(--coin-muted) 6%,var(--coin-surface)); color:var(--coin-text); }
+.coin-game .route-setup legend,.coin-game .route-setup label { color:var(--coin-muted); }
+.coin-game .route-setup select { border-color:color-mix(in srgb,var(--coin-muted) 35%,transparent); background:var(--coin-surface); color:var(--coin-text); }
+.coin-game .coin-progress { font-size:clamp(12px,3.3vw,16px); white-space:nowrap; }
+.coin-game .traffic-splits li { flex-wrap:wrap; gap:6px 12px; }
+.coin-game .traffic-splits .multiplayer-route-progress { max-width:100%; text-align:right; white-space:normal; }
+@media(max-width:600px) { .coin-game .traffic-splits .multiplayer-route-progress { font-size:10px; } }
 .coin-pad { grid-template-columns:repeat(3,42px); grid-template-rows:repeat(2,38px); gap:5px; margin:12px auto; }
 .coin-pad button { min-height:38px; font-size:18px!important; border-radius:8px; }
 @keyframes coin-glow { to { filter:brightness(1.12); } }
