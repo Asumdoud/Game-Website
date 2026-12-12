@@ -1,16 +1,16 @@
 # Resume checkpoint — main integration
 
-## Route, stage, and difficulty selection — Task 7 final verification and branch sync — 2026-12-11
+## Route, stage, and difficulty selection — PR #15 — 2026-12-11
 
 The owner approved start-stage and route-length selection for Air Hockey, Coin Maze, and Traffic Jam only. Setup offers a start tier and consecutive route length, capped by the tiers remaining without wrapping. Traffic Jam board size remains independent. Minesweeper difficulty, CAH, Bandle clue reveals, and other non-staged games are unchanged. Multiplayer route settings are host-selected and server-validated. Defaults remain tier 1 / all three stages / Traffic Jam 6×6; legacy saves and default best-time records are preserved. Reviewed spec: `docs/superpowers/specs/2026-12-11-route-stage-selection-design.md`. Implementation plan: `docs/superpowers/plans/2026-12-11-route-stage-selection.md`.
 
-**Current state:** Implementation commit `876505d` (`feat: add route and stage selection`) is pushed to `origin/codex/route-stage-selection`. This branch started at `6a29416`; `origin/main` has advanced to `993ff9e` with the completed Google Snake work recorded below. The base sync is in progress; only `RESUME.md` and `IMPLEMENTATION_PROGRESS.md` require conflict resolution. No changes have been merged into `main` or deployed.
+**Current state:** Feature commit `876505d` and base-sync commit `0d61cce` are pushed to `origin/codex/route-stage-selection`. The sync incorporates `origin/main` at `993ff9e`. Pull request [#15](https://github.com/Asumdoud/Game-Website/pull/15) is open against `main` and GitHub reports it clean and mergeable. It has not been merged, and nothing was deployed.
 
-**Verification before the base sync:** `npm test` — 141 tests, 139 passed, 0 failed, 2 skipped (the existing Bandle stem-render and Bandle Socket.IO room tests); `npm run lint` — 0 warnings/errors across 102 files; `npm run build` — succeeded after transforming 2,296 modules. The existing Word Hunt chunk advisory remains. Rerun these commands after the base sync.
+**Verification after the base sync:** `npm test` — 253 tests, 251 passed, 0 failed, 2 skipped (the existing Bandle stem-render and Bandle Socket.IO room tests); `npm run lint` — 0 warnings/errors across 105 files; `npm run build` — succeeded after transforming 2,299 modules. Vite's existing chunk-size advisory remains (`index` 516.01 kB; `WordHunt` 2,062.73 kB).
 
 **Manual/device limits:** The owner instructed, “from now on never run safari checks.” No Safari or substitute-browser check was performed. Gameplay, responsive layout, and lobby visuals remain unverified; host-disabled lobby rendering has no component-level test because no React DOM harness is available. Physical-device and hosted behavior remain unverified.
 
-**Next:** finish resolving the checkpoint docs, complete the sync with `origin/main`, rerun `npm test`, `npm run lint`, and `npm run build`, then push the synced branch and open a PR to `main`. Do not merge the PR or deploy without a separate request. Leave the unrelated `.DS_Store` out of Git.
+**Next:** review and merge PR #15 when ready. Do not merge it or deploy without a separate request. The unrelated `.DS_Store` remains untracked and was not published.
 
 ## Google Snake modes — implementation checkpoint — 2026-12-11
 
