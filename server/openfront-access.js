@@ -1,5 +1,6 @@
 import express from 'express'
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
+import { originAllowed } from '../shared/origin-rules.mjs'
 
 const ticketLifetimeMs = 30_000
 const sessionLifetimeMs = 14 * 24 * 60 * 60 * 1000
@@ -38,7 +39,8 @@ export function createOpenFrontAccess({ access, origins, secret, now = Date.now 
   }
   const json = express.json({ limit: '2kb' })
   router.post('/api/openfront/ticket', noCache, (req, res) => {
-    if (!origins.includes(req.get('origin'))) return res.status(403).json({ error: 'Invalid origin.' })
+    const origin = req.get('origin')
+    if (!origin || !originAllowed(origin, origins)) return res.status(403).json({ error: 'Invalid origin.' })
     const clubSession = access.sessionHandle(req)
     if (!access.activeSession(clubSession)) return res.status(401).json({ error: 'Club sign-in required.' })
     const time = now()

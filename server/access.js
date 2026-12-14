@@ -2,9 +2,10 @@ import express from 'express'
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { readFileSync, writeFileSync, renameSync, unlinkSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { originAllowed, parseAllowedOrigins } from '../shared/origin-rules.mjs'
 const hash = (value) => createHash('sha256').update(String(value)).digest()
 const sessionSeconds = 14 * 24 * 60 * 60
-const loginPage = `<!doctype html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Afterhours · Come on in</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#111018;color:#f5f2fb;font:16px system-ui,sans-serif}main{width:min(360px,80vw);padding:35px;border:1px solid #454052;border-radius:16px;background:#201d29}small{letter-spacing:.15em;color:#b89aff}h1{font-size:38px;letter-spacing:-.05em}p{color:#b2aabd;line-height:1.6}label{display:block;font-size:13px}input,button{box-sizing:border-box;width:100%;font:inherit;border-radius:8px;padding:13px;margin-top:12px}input{background:#16141e;color:white;border:1px solid #61556e}button{background:#b89aff;color:#211939;border:0;font-weight:700}a{color:#b89aff}body{background-image:radial-gradient(ellipse at top,#b89aff18,transparent 65%)}main{animation:club-enter .5s cubic-bezier(.22,1,.36,1) both;box-shadow:0 25px 90px #0003}input,button{transition:background-color .2s,transform .2s,box-shadow .2s,border-color .2s}input:focus{outline:0;border-color:#b89aff;box-shadow:0 0 0 4px #b89aff20}button:hover{filter:brightness(1.08)}button:active{transform:scale(.98)}@keyframes club-enter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style><main><small>✳ AFTERHOURS GAME CLUB</small><h1>Just our people.</h1><p>Enter the club password your host shared with you.</p><form method="post" action="/login"><label for="password">Club password</label><input type="password" id="password" name="password" autocomplete="current-password" required autofocus><button>Come on in →</button></form></main></html>`
+const loginPage = `<!doctype html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Afterhours · Come on in</title><style>body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:#111018;color:#f5f2fb;font:16px system-ui,sans-serif}main{box-sizing:border-box;width:min(360px,calc(100% - 32px));padding:35px;border:1px solid #454052;border-radius:16px;background:#201d29}small{letter-spacing:.15em;color:#b89aff}h1{font-size:38px;letter-spacing:-.05em}p{color:#b2aabd;line-height:1.6}label{display:block;font-size:13px}input,button{box-sizing:border-box;width:100%;font:inherit;border-radius:8px;padding:13px;margin-top:12px}input{background:#16141e;color:white;border:1px solid #61556e}button{background:#b89aff;color:#211939;border:0;font-weight:700}a{color:#b89aff}body{background-image:radial-gradient(ellipse at top,#b89aff18,transparent 65%)}main{animation:club-enter .5s cubic-bezier(.22,1,.36,1) both;box-shadow:0 25px 90px #0003}input,button{transition:background-color .2s,transform .2s,box-shadow .2s,border-color .2s}input:focus{outline:0;border-color:#b89aff;box-shadow:0 0 0 4px #b89aff20}button:hover{filter:brightness(1.08)}button:active{transform:scale(.98)}@keyframes club-enter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}@media(max-width:600px){body{padding:16px}main{width:100%;padding:24px}h1{font-size:32px}input,button{min-height:48px;font-size:16px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style><main><small>✳ AFTERHOURS GAME CLUB</small><h1>Just our people.</h1><p>Enter the club password your host shared with you.</p><form method="post" action="/login"><label for="password">Club password</label><input type="password" id="password" name="password" autocomplete="current-password" required autofocus><button>Come on in →</button></form></main></html>`
 export function safeReturn(value) {
   if (
     typeof value !== 'string' ||
@@ -100,13 +101,9 @@ export function createAccessGate({
   function sameOrigin(req) {
     if (!req.headers.origin) return true
     try {
-      const configured = (process.env.CLIENT_ORIGIN || '')
-        .split(',')
-        .map((value) => value.trim())
-      return (
-        new URL(req.headers.origin).host === req.headers.host ||
-        configured.includes(req.headers.origin)
-      )
+      const configured = parseAllowedOrigins(process.env.CLIENT_ORIGIN)
+      if (new URL(req.headers.origin).host === req.headers.host) return true
+      return originAllowed(req.headers.origin, configured)
     } catch {
       return false
     }
