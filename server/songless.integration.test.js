@@ -102,7 +102,11 @@ test('real Songless clients share deadlines, private bounded clips, scoring, lat
   await until(() => replacement.state.phase === 'reveal', 12000)
   assert.equal(replacement.state.game.answer.id, correct)
   await until(
-    () => replacement.state.phase === 'playing' && replacement.state.game.round === 2,
+    () =>
+      replacement.state?.phase === 'playing' &&
+      replacement.state.game?.round === 2 &&
+      c.state?.phase === 'playing' &&
+      c.state.game?.roundId === replacement.state.game.roundId,
     8000,
   )
   assert.equal(c.state.game.eligible, true)

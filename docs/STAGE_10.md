@@ -1,4 +1,14 @@
-# Stage10 — Tile Fit
+# Stage10 — Tile Fit / Block Blast
+
+## Block Blast desktop revision — 2026-12-14
+
+The owner requested the new user-facing name **Block Blast**, an easier 8×8 row/column loop, improved animations, smaller/rarer large pieces, corrected keyboard/mouse placement, and a desktop-first game. Safari/CUA checks were explicitly prohibited. The older section below remains historical evidence for the pre-revision 9×9 Tile Fit game only.
+
+Research: Apple’s official [Block Blast App Store listing](https://apps.apple.com/us/app/block-blast/id1617391485) confirms 8×8, row/column clears, combos and planning ahead, but not exact scoring, refill cadence or generation. [Block-Blast.gg’s guide](https://block-blast.gg/how-to-play) is secondary and explicitly unaffiliated; its three-at-once refill/fair-deal details are not treated as official. The adaptation keeps Tile Fit’s immediate single-piece refill, score/combo system and seeded generator, so exact official parity is not claimed.
+
+New rules-version-2 runs use 8×8 row/column clearing. Legacy v1 saves keep their 9×9 board/box rules. Large pieces are 6–10 connected cells and arrive every 20 placements; the bounded fallback also preserves connectivity and the 4×4 span. Pointer-centered placement retains the latest fit-valid target from hover or a board-cell click when leaving for controls; arrow movement clamps to the selected shape’s dimensions. 1–3 selection, Enter/Space placement, Escape cancellation, click-to-place, and animated landing/clear/score/tray feedback remain. Reduced-motion preferences are honored. Block Blast best scores are stored separately from legacy Tile Fit records.
+
+Verification after this revision: focused Tile Fit rules 17/17, storage 2/2, and real-client integration 1/1; full `npm test` 138 passed, 0 failed, 2 skipped; lint 0 errors with one unrelated empty-file warning; Vite 8.3.7 build passed after 2,293 modules in 327 ms with the existing Word Hunt chunk-size warning; targeted diagnostics clean. The earlier test failure and build stall shared a macOS CloudDocs/FileProvider cause: tracked public/audio/chart files were `dataless`; uncoordinated reads returned zero/timed out and Vite blocked in `fs.copyFile`/`pread`. Coordinated reads and byte-identical restores from Git materialized the needed assets without changing their contents. All eight charts validate, and Git shows no asset changes. No browser, Safari, CUA, mobile or hosted gameplay was tested for this revision.
 
 Verified implementation saved as signed local18d77a3. This continuation completes the implemented core Tile Fit loop with solo/private race/shared co-op. Full requested collection remains incomplete. No push/merge/deployment.
 

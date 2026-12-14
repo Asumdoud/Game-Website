@@ -1,5 +1,27 @@
 # Resume checkpoint — main integration
 
+## Block Blast desktop revision — 2026-12-14
+
+The former Tile Fit is now presented as **Block Blast** for new runs. The owner specifically clarified this is desktop-first and not a mobile game, and requested no Safari/CUA checks. The requested integration target is the currently checked-out `main` branch and this is a local-only integration. Keep unrelated/concurrent files outside the Block Blast change; no push, deployment or publication is included.
+
+**Research and fidelity boundary:** Apple’s official [Block Blast App Store listing](https://apps.apple.com/us/app/block-blast/id1617391485) confirms an 8×8 board, clearing rows or columns, combos and planning ahead. It does not publish exact scoring, tray refill timing or piece-generation probabilities. [Block-Blast.gg’s how-to-play guide](https://block-blast.gg/how-to-play) gives useful secondary detail but explicitly says its game is independently written and unaffiliated, so those mechanics are not treated as official. The implementation deliberately keeps Tile Fit’s immediate one-piece tray refill, combo/perfect-clear scoring and seeded generator; it is a desktop adaptation, not an exact Block Blast clone.
+
+**Implemented:** new rules-version-2 runs use an 8×8 board with simultaneous row/column clears. Original version-1 saved Tile Fit runs still restore as 9×9 with box clears and their old oversized-piece schedule. Large pieces are reduced to 6–10 connected cells and arrive every 20 placements. The mouse preview centers on the cursor without a mobile lift; moving to placement controls restores the last fit-valid board target from hover or a valid board-cell click. Arrow movement clamps to the selected shape’s dimensions, and the oversized fallback remains connected. Click-to-place and `1`–`3`/arrow/Enter/Space/Escape controls remain available. Landing, line-clear, score/combo and tray/result animations respect reduced-motion preferences. New Block Blast best scores use a separate local-storage key from legacy Tile Fit records.
+
+**Verification:**
+- `node --test server/tile-fit.test.js` — passed 17/17, including cursor targeting, fit-valid hover/click fallback, shape-aware arrow bounds, oversized-piece connectivity, legacy box clears/cadence, saves and room rules.
+- `node --test client/src/games/tile-fit-storage.test.js` — passed 2/2.
+- `node --test server/tile-fit.integration.test.js` — passed 1/1 real-client race/co-op test.
+- GPT-6-Luna read-only reviews found edge cases around shape-aware arrow bounds, fit-valid pointer/click target retention, connected fallback pieces and clicked-target feedback; each was fixed and tested. The mounted UI event sequence itself was not browser-tested, per owner instruction.
+- `npm run lint` — 0 errors, one unrelated `unicorn(no-empty-file)` warning in `server/songless.test 2.js`.
+- `git diff --check` — passed. Diagnostics for the changed UI/rules/catalog files are clean.
+- `npm test` — passed: 138 passed, 0 failed, 2 skipped (140 total), including the private-library size/hash/route test. A preceding full-suite attempt exposed a Songless integration test race: it sampled a late client before that client received the new-round state; the predicate now waits until both clients report the same round ID. `node --test server/songless.integration.test.js` then passed 1/1; no Songless production code changed.
+- `npm run build` — passed with Vite 8.3.7; 2,293 modules transformed and built in 327 ms. Vite retains its existing warning that the Word Hunt chunk is larger than 500 kB.
+- Root cause of the earlier failures: macOS CloudDocs/FileProvider had offloaded tracked files in `client/public`, `private-media/audio`, and `private-media/charts` as `dataless` placeholders. Direct Node reads returned zero bytes, timed out, or were cancelled; Vite stalled in native `fs.copyFile`/`pread` while copying public assets. The Git blobs were intact. Coordinated reads and byte-identical restores from the Git index materialized the assets; all eight charts and the full suite now validate, and no asset content changes appear in Git status.
+- Focused tests: Tile Fit rules 17/17, storage 2/2, real-client integration 1/1; targeted diagnostics clean. `git diff --check` passes after this checkpoint update.
+
+**Next project stage:** Play Daily /fermi remains the next unfinished game, as recorded below. This Block Blast integration is local-only on `main`; no push, deployment or publication is included. If CloudDocs/FileProvider offloads tracked assets again, restore coordinated access without changing their contents. No Safari/CUA/browser, mobile, physical-device, or hosted gameplay was tested; do not infer those checks from the build.
+
 ## Google Snake fruit behavior — 2026-12-10
 
 The solo Snake game now starts with **3 apples** and offers 1/3/5 fruit-count choices; changing the count starts a new game. Each eaten apple is removed, adds one point and one body segment, and is immediately replaced on a free cell, avoiding the snake and all remaining apples. Refill is capped by available cells, and filling the board still wins. Food is rendered as coordinate-keyed elements with a short pop-in animation instead of transitioning the old apple across the board. This change is limited to the classic fruit loop; board sizes, speeds and special modes remain open.

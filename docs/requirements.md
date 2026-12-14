@@ -1,5 +1,17 @@
 # Requirements and reference evidence
 
+## Block Blast mechanics research and desktop adaptation — 2026-12-14
+
+The owner requested renaming Tile Fit to **Block Blast**, improving feedback/placement/keyboard interaction, reducing oversized pieces, and researching a good tile-fit loop while keeping this game desktop-first (not designed as a mobile game). The owner prohibited Safari testing and CUA use.
+
+**Primary high-level reference:** Apple’s official [Block Blast listing](https://apps.apple.com/us/app/block-blast/id1617391485) (Hungry Studio, App Store ID 1617391485) describes colorful blocks on an 8×8 board, completing rows or columns, combos, planning ahead and endless high-score play. It does not document exact scoring formula, tray refill cadence or piece-generation distribution.
+
+**Secondary detail only:** [Block-Blast.gg’s how-to-play page](https://block-blast.gg/how-to-play) describes its own independent, from-scratch, unaffiliated version. Its guide discusses a three-piece tray, fixed orientations/no rotation, simultaneous row/column clearing without gravity, loss when none of the tray pieces fits, mouse/keyboard placement, and a three-piece refill/fair-deal scheme. Those details are informative design guidance, not authoritative evidence of Hungry Studio’s implementation.
+
+**Adaptation implemented:** new runs use an 8×8 board and simultaneous row/column clears; no 3×3 boxes, rotation or timer. The existing single-piece immediate tray refill, score-per-block, group-squared combo/perfect-clear bonus, connected seeded shape generator and solo/private-race/shared-co-op modes remain from Tile Fit. Oversized pieces are now 6–10 connected cells, previewed and added every20 placements. Version-1 saves retain the old9×9/box-clear rules; Block Blast and legacy best-score records are separated. Mouse placement is cursor-centered without a lift; the last valid target remains placeable when the pointer moves to the button. Keyboard navigation is clamped at the board edge. Landing, clear and score/combo motion includes reduced-motion handling.
+
+This is an original desktop adaptation inspired by the official high-level loop, not a claim of exact rule, distribution, scoring, animation-timing or art parity. No new browser/gameplay validation was done for this revision. See `docs/STAGE_10.md` and `RESUME.md` for exact test/build status and limitations.
+
 Owner requirements: Google Doc https://docs.google.com/document/d/1aWIEJNXAGgOwUm4HhfWUpLrKloLKHezU31Fhx6IrTak/edit (native connector read 2026-11-10, tab t.0). Goal: one website to play the group's games. Implementations must preserve core reference rules/controls/multiplayer; external links and placeholders do not satisfy scope. Use original/permitted code/assets and attribution. No deployment. Keep progress across credit interruptions.
 
 Document list: all Play Daily games (https://playdaily.org/), Cards Against Humanity, Open Front, A Dark Room, Google text console adventure, Gartic Phone, ev.io, skribbl.io, The Google Sketches (Snake, Halloween, Minesweeper, etc.). Only hyperlinks in Doc: Play Daily, ev.io, skribbl.io.
