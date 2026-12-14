@@ -21,6 +21,8 @@ import {
   prefixWav,
 } from './games/songless.js'
 import {
+  EXTERNAL_GENRE_LABELS,
+  discoverExternalSonglessCorpusUrl,
   externalDifficulty,
   mapExternalSonglessCorpus,
   normalizeCatalogText,
@@ -43,24 +45,56 @@ test('Songless clip scoring preserves published anchors, monotonic unlock costs 
   assert.equal(speedBonus(20), 0)
   assert.equal(speedBonus(10), 1316)
 })
-test('external Songless corpus maps Rock and Alternative previews without storing invented metadata', () => {
+test('external Songless corpus maps every featured genre and its previews', () => {
   const tracks = mapExternalSonglessCorpus({
-    count: 3,
+    count: 9,
     tracks: [
       { i: 'dz1', t: 'Smells Like Teen Spirit', a: 'Nirvana', y: 1991, r: 3000000000, e: 0, k: 'rock', u: 'https://example.test/preview.m4a' },
       { i: 'dz2', t: 'Creep', a: 'Radiohead', y: null, r: 800000000, e: 0, k: 'alt', u: 'https://example.test/creep.m4a' },
       { i: 'dz3', t: 'Explicit Track', a: 'Test Artist', y: 2026, r: 100000, e: 1, k: 'other', u: 'https://example.test/explicit.m4a' },
+      { i: 'dz4', t: 'Pop Track', a: 'Pop Artist', y: 2024, r: 900000000, e: 0, k: 'pop', u: 'https://example.test/pop.m4a' },
+      { i: 'dz5', t: 'Country Track', a: 'Country Artist', y: 2023, r: 900000000, e: 0, k: 'country', u: 'https://example.test/country.m4a' },
+      { i: 'dz6', t: 'Dance Track', a: 'Dance Artist', y: 2022, r: 900000000, e: 0, k: 'dance', u: 'https://example.test/dance.m4a' },
+      { i: 'dz7', t: 'Hip-Hop Track', a: 'Hip-Hop Artist', y: 2021, r: 900000000, e: 0, k: 'hiphop', u: 'https://example.test/hiphop.m4a' },
+      { i: 'dz8', t: 'R&B Track', a: 'R&B Artist', y: 2020, r: 900000000, e: 0, k: 'rnb', u: 'https://example.test/rnb.m4a' },
+      { i: 'dz9', t: 'Unknown Track', a: 'Unknown Artist', y: null, r: 100, e: 0, k: 'unlisted', u: 'https://example.test/unknown.m4a' },
     ],
   })
-  assert.equal(tracks.length, 3)
+  assert.equal(tracks.length, 9)
   assert.deepEqual(tracks[0].genres, ['Rock'])
   assert.deepEqual(tracks[1].genres, ['Alternative'])
+  assert.deepEqual(tracks[2].genres, ['Other'])
+  assert.deepEqual(tracks[3].genres, ['Pop'])
+  assert.deepEqual(tracks[4].genres, ['Country'])
+  assert.deepEqual(tracks[5].genres, ['Dance'])
+  assert.deepEqual(tracks[6].genres, ['Hip-Hop/Rap'])
+  assert.deepEqual(tracks[7].genres, ['R&B/Soul'])
+  assert.deepEqual(tracks[8].genres, ['Other'])
   assert.equal(tracks[0].hit, true)
   assert.equal(tracks[0].difficulty, 1)
   assert.equal(tracks[1].difficulty, 2)
   assert.equal(tracks[2].cleanVerified, false)
   assert.equal(externalDifficulty(350000000), 4)
   assert.equal(normalizeCatalogText("Why'd You Only Call"), 'whydyouonlycall')
+  assert.deepEqual(
+    Object.values(EXTERNAL_GENRE_LABELS).sort(),
+    ['Alternative', 'Country', 'Dance', 'Hip-Hop/Rap', 'Pop', 'R&B/Soul', 'Rock'].sort(),
+  )
+})
+
+test('external Songless corpus discovery resolves the current corpus and falls back safely', async () => {
+  const currentUrl = 'https://playdaily.org/songless/corpus.v20261214.json'
+  const discovered = await discoverExternalSonglessCorpusUrl({
+    fetchImpl: async () => ({
+      ok: true,
+      text: async () => `<script>"/songless/corpus.v20261214.json"</script>`,
+    }),
+  })
+  assert.equal(discovered, currentUrl)
+  const fallback = await discoverExternalSonglessCorpusUrl({
+    fetchImpl: async () => ({ ok: false }),
+  })
+  assert.equal(fallback, 'https://playdaily.org/songless/corpus.v9dc83610d909.json')
 })
 test('solo five-song run handles wrong guesses, irreversible unlocks, skips, finish and validated local resume', () => {
   let run = createSoloRun(songCatalog, {}, () => 0.5)
@@ -96,6 +130,7 @@ test('solo five-song run handles wrong guesses, irreversible unlocks, skips, fin
   assert.equal(restoreSoloRun({ version: 1 }, songCatalog), null)
 })
 test('music filters enforce metadata, ranges, clean verification and artist caps without fabricated clean edits', () => {
+  assert.equal(normalizeSongOptions({}).hitsOnly, false)
   assert.equal(filterSongs(songCatalog, { artists: ['Queen'], yearFrom: 1900, yearTo: 2100 }).length, 2)
   assert.equal(filterSongs(songCatalog, { yearFrom: 2000 }).length, 3)
   assert.equal(filterSongs(songCatalog, { cleanOnly: true }).length, 0)

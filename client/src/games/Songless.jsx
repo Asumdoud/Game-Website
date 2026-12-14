@@ -196,6 +196,8 @@ export function SongOptions({ tracks, value, onChange }) {
         {tracks.length >= 1000
           ? `${tracks.length.toLocaleString()} tracks in the combined club and streamed preview catalog. `
           : 'The club tracks and audited archive originals are included. '}
+        The Play Daily lineup covers Pop, Hip-Hop/Rap, Alternative, Rock, R&B/Soul, Dance,
+        Country and Other. Hit-only remains available as an optional filter.
         Club recordings stay preferred. External previews are streamed through the server; previews
         courtesy of <a href="https://music.apple.com/" target="_blank" rel="noreferrer">Apple Music</a>.
         Archive year and genre tags may be missing, and only curated tracks are marked as hits.

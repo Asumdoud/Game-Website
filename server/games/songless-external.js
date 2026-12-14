@@ -1,5 +1,16 @@
-const CORPUS_URL = 'https://playdaily.org/songless/corpus.v9dc83610d909.json'
+const CORPUS_PAGE_URL = 'https://playdaily.org/songless'
+const FALLBACK_CORPUS_URL = 'https://playdaily.org/songless/corpus.v9dc83610d909.json'
 const ITUNES_SEARCH_URL = 'https://itunes.apple.com/search'
+
+export const EXTERNAL_GENRE_LABELS = Object.freeze({
+  alt: 'Alternative',
+  rock: 'Rock',
+  pop: 'Pop',
+  hiphop: 'Hip-Hop/Rap',
+  rnb: 'R&B/Soul',
+  dance: 'Dance',
+  country: 'Country',
+})
 
 export function normalizeCatalogText(value) {
   return String(value || '')
@@ -18,16 +29,7 @@ export function externalDifficulty(streams) {
 }
 
 function externalGenres(key) {
-  const genres = {
-    alt: 'Alternative',
-    rock: 'Rock',
-    pop: 'Pop',
-    hiphop: 'Hip-Hop/Rap',
-    rnb: 'R&B/Soul',
-    dance: 'Dance',
-    country: 'Country',
-  }
-  return key ? [genres[key] || 'Other'] : []
+  return [EXTERNAL_GENRE_LABELS[key] || 'Other']
 }
 
 export function mapExternalSonglessCorpus(corpus) {
@@ -59,18 +61,44 @@ export function mapExternalSonglessCorpus(corpus) {
 export async function fetchExternalSonglessCatalog({
   fetchImpl = globalThis.fetch,
   timeoutMs = 6000,
-  url = CORPUS_URL,
+  url,
 } = {}) {
   if (typeof fetchImpl !== 'function') throw Error('No fetch implementation available.')
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
+    if (!url) url = await discoverExternalSonglessCorpusUrl({ fetchImpl, timeoutMs })
     const response = await fetchImpl(url, {
       signal: controller.signal,
       headers: { 'accept': 'application/json' },
     })
     if (!response.ok) throw Error(`External Songless catalog returned ${response.status}.`)
     return mapExternalSonglessCorpus(await response.json())
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+export async function discoverExternalSonglessCorpusUrl({
+  fetchImpl = globalThis.fetch,
+  timeoutMs = 6000,
+  pageUrl = CORPUS_PAGE_URL,
+} = {}) {
+  if (typeof fetchImpl !== 'function') return FALLBACK_CORPUS_URL
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    const response = await fetchImpl(pageUrl, {
+      signal: controller.signal,
+      headers: { 'accept': 'text/html' },
+    })
+    if (!response.ok) return FALLBACK_CORPUS_URL
+    const html = await response.text()
+    const match = html.match(/\/songless\/corpus\.[^"' <]+\.json/)
+    if (!match) return FALLBACK_CORPUS_URL
+    return new URL(match[0], pageUrl).toString()
+  } catch {
+    return FALLBACK_CORPUS_URL
   } finally {
     clearTimeout(timer)
   }

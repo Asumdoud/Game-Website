@@ -13,7 +13,7 @@ export const DEFAULT_SONG_OPTIONS = {
   yearFrom: 1980,
   yearTo: 2026,
   cleanOnly: false,
-  hitsOnly: true,
+  hitsOnly: false,
   includeUnknownYear: true,
   includeUnknownGenres: true,
 }

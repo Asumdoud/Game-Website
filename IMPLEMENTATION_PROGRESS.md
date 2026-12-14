@@ -1,5 +1,13 @@
 # Game Website progress — 2026-11-11
 
+## Complete Songless lineup — 2026-12-14
+- The public Songless corpus is 6,637 tracks and now has explicit UI/catalog coverage for Pop, Hip-Hop/Rap, Alternative, Rock, R&B/Soul, Dance, Country and Other.
+- Live probe counts: Pop 1,901; Hip-Hop/Rap 1,424; Alternative 967; Rock 703; R&B/Soul 460; Dance 544; Country 324; Other 314.
+- Server startup discovers the current `/songless/corpus.*.json` URL from the reference page and falls back to the known 6,637-track corpus URL if discovery fails.
+- Default Songless runs now include the full lineup (`Hits only` is off); users can still enable the optional hits filter. Club tracks remain preferred and title/artist duplicates are removed.
+- Full-genre/discovery unit tests 8/8 pass; real-client integration 1/1 passes; lint/build/diff checks pass.
+- Live startup served 6,640 merged tracks and representative Country and Pop Apple previews both returned valid AAC/M4A audio. Hosted and physical-device playback remain unverified.
+
 ## Songless reference catalog and preview upgrade — 2026-12-14
 - Songless now merges a live public 6,637-track Apple-preview corpus with the club/archive catalog at server startup. Local club recordings remain preferred, and external tracks use server-proxied Apple/iTunes AAC/M4A 30-second previews.
 - The merged live smoke catalog contains 6,640 entries: Rock=706, Alternative=968. The corpus covers Rock/Alternative artists and songs including Nirvana, Arctic Monkeys, Radiohead, Imagine Dragons, Coldplay, The Killers, Queen and Linkin Park rather than depending only on the eight curated club recordings.
