@@ -9,6 +9,7 @@ import {
   shuffled,
 } from '../../shared/songless-rules.mjs'
 import { sendBuffer } from '../media-response.js'
+import { originAllowed } from '../../shared/origin-rules.mjs'
 import { defaultMusicLibrary, resolveMusicPath } from './music-library.js'
 import { renderWavExcerpt } from './audio-render.js'
 const key = () => randomBytes(24).toString('hex')
@@ -217,7 +218,7 @@ export function songlessAction(room, player, data, now = Date.now()) {
 export function registerSongless(app, rooms, { allowedOrigins = [] } = {}) {
   app.use('/api/songless', (req, res, next) => {
     const origin = req.headers.origin
-    if (origin && !allowedOrigins.includes(origin)) return res.status(403).end()
+    if (!originAllowed(origin, allowedOrigins)) return res.status(403).end()
     if (origin) {
       res.setHeader('Access-Control-Allow-Origin', origin)
       res.setHeader('Access-Control-Allow-Credentials', 'true')

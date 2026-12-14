@@ -4,6 +4,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseByteRange } from './media-response.js'
 import { loadMusicLibrary, resolveMusicPath } from './games/music-library.js'
+import { originAllowed } from '../shared/origin-rules.mjs'
 
 async function sendPrivateAudio(req, res, track) {
   let filename
@@ -43,7 +44,7 @@ export function registerLibrary(
 ) {
   app.use('/api/library', (req, res, next) => {
     const origin = req.headers.origin
-    if (origin && !allowedOrigins.includes(origin))
+    if (!originAllowed(origin, allowedOrigins))
       return res.status(403).json({ error: 'This origin is not allowed.' })
     if (origin) {
       res.setHeader('Access-Control-Allow-Origin', origin)

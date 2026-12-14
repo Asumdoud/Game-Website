@@ -1,5 +1,6 @@
 import { packs } from './cards.js'
 import { selectedCardContent } from './games/cards-game.js'
+import { originAllowed } from '../shared/origin-rules.mjs'
 
 // Published pack cards only: never physical hand IDs, draw order or live submissions.
 export function catalogPage({ ids, query = '', type = 'all', offset = 0 }) {
@@ -15,7 +16,7 @@ export function catalogPage({ ids, query = '', type = 'all', offset = 0 }) {
 export function registerCardCatalog(app, { allowedOrigins = [] } = {}) {
   app.get('/api/cards/catalog', (req, res) => {
     const origin = req.headers.origin
-    if (origin && !allowedOrigins.includes(origin)) return res.status(403).json({ error: 'This origin is not allowed.' })
+    if (!originAllowed(origin, allowedOrigins)) return res.status(403).json({ error: 'This origin is not allowed.' })
     if (origin) { res.setHeader('Access-Control-Allow-Origin', origin); res.setHeader('Access-Control-Allow-Credentials', 'true'); res.setHeader('Vary', 'Origin') }
     res.setHeader('Cache-Control', 'private, no-store')
     try {

@@ -65,3 +65,206 @@ body{background:var(--club-bg);color:var(--club-text)}.panel,.join-bar{backgroun
   .room-chat-form input{min-height:44px;padding-right:56px;font-size:16px}
   .room-chat-form button{right:0;width:44px;height:44px}
 }
+
+@media(max-width:600px){
+  .room-heading{
+    align-items:stretch;
+    flex-direction:column;
+    gap:12px;
+  }
+  .room-heading h1{
+    font-size:34px;
+  }
+  .room-code{
+    width:100%;
+    min-width:0;
+  }
+  .room-layout{
+    gap:12px;
+  }
+  .game-panel,
+  .players-panel{
+    min-width:0;
+  }
+  .game-controls{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:8px;
+  }
+  .game-controls button{
+    width:100%;
+    min-height:44px;
+  }
+  .prompt-card,
+  .notice,
+  .card-result,
+  .temporary-choice,
+  .temporary-mode-selector,
+  .card-order{
+    border-radius:10px;
+  }
+  .section-title{
+    align-items:flex-start;
+    flex-direction:column;
+  }
+  .section-title .pill{
+    margin-top:4px;
+  }
+  .card-game{
+    min-width:0;
+  }
+  .card-settings{
+    display:grid;
+    gap:12px;
+  }
+  .card-settings label{
+    width:100%;
+  }
+  .card-settings select,
+  .practice-prompt-picker select{
+    min-height:44px;
+  }
+  .card-pack-bulk{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+  }
+  .card-pack-bulk button,
+  .card-pack-bulk > button{
+    width:100%;
+  }
+  .card-pack-bulk > button:last-of-type,
+  .card-pack-bulk > *:last-child{
+    grid-column:1/-1;
+  }
+  .card-pack-search input,
+  .temporary-answer input,
+  .card-wager input{
+    font-size:16px;
+  }
+  .card-pack-options{
+    max-height:48dvh;
+  }
+  .prompt-card{
+    min-height:0;
+    margin:16px 0;
+    padding:16px;
+  }
+  .prompt-card strong{
+    font-size:19px;
+  }
+  .card-hand{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+  }
+  .card-choice{
+    min-height:152px;
+    gap:12px;
+    padding:13px!important;
+  }
+  .card-choice>span{
+    font-size:14px;
+  }
+  .card-choice small{
+    min-height:18px;
+  }
+  .card-order{
+    padding:12px;
+  }
+  .card-order ol{
+    padding-left:18px;
+  }
+  .card-order li{
+    display:grid;
+    grid-template-columns:minmax(0,1fr)44px44px;
+    gap:6px;
+  }
+  .card-order li>span{
+    min-width:0;
+    font-size:13px;
+  }
+  .card-order li button{
+    width:44px;
+    min-width:44px;
+  }
+  .card-game .game-controls{
+    position:sticky;
+    z-index:12;
+    bottom:8px;
+    margin-inline:-4px;
+    padding:8px;
+    border:1px solid var(--club-border);
+    border-radius:12px;
+    background:color-mix(in srgb,var(--club-panel) 96%,transparent);
+  }
+  .card-plays{
+    gap:10px;
+  }
+  .card-play{
+    min-height:44px;
+    padding:16px!important;
+  }
+  .card-result{
+    padding:16px;
+  }
+  .temporary-choice,
+  .temporary-mode-selector,
+  .temporary-play-form{
+    margin-inline:0;
+  }
+  .temporary-mode-selector{
+    width:100%;
+  }
+  .territory-grid{
+    grid-template-columns:repeat(5,minmax(52px,1fr));
+  }
+  .troop-control input{
+    width:72px;
+  }
+  .inline-form,
+  .guess-form,
+  .room-chat-form,
+  .shelf-tools,
+  .brush-tools,
+  .song-round-heading,
+  .public-lobbies-head,
+  .card-pack-bulk{
+    width:100%;
+  }
+  .inline-form input,
+  .guess-form input,
+  .room-chat-form input,
+  .shelf-tools input{
+    min-height:44px;
+  }
+  .guess-form{
+    max-width:none;
+  }
+  .guess-form input,
+  .inline-form input{
+    font-size:16px;
+  }
+  .tile-row{
+    justify-content:center;
+  }
+  .tile{
+    width:44px;
+    height:44px;
+  }
+}
+
+@media(max-width:360px){
+  .card-hand,
+  .card-pack-bulk{
+    grid-template-columns:1fr;
+  }
+  .card-choice{
+    min-height:120px;
+  }
+  .card-pack-bulk > button,
+  .card-pack-bulk > *:last-child{
+    grid-column:auto;
+  }
+  .territory-grid{
+    grid-template-columns:repeat(5,44px);
+  }
+}
