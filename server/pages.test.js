@@ -75,6 +75,32 @@ test('Pages forwards login cookies, range audio and Socket.IO upgrade to the con
   assert.equal(requests[3].headers.get('cookie'), 'club_session=test')
 })
 
+test('Pages rewrites backend redirects so branch previews stay on the preview origin', async () => {
+  const handler = createPagesHandler(async () => new Response(null, {
+    status: 303,
+    headers: {
+      'Set-Cookie': 'club_session=test; Secure; HttpOnly',
+      Location: 'https://node.example/?room=ABCDEF',
+    },
+  }))
+  const c = context('/login', {
+    method: 'POST',
+    headers: {
+      Origin: 'https://copilot-mobile.game-website-ez4.pages.dev',
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: 'password=test-only&next=%2F%3Froom%3DABCDEF',
+  })
+  c.request = new Request('https://copilot-mobile.game-website-ez4.pages.dev/login', c.request)
+  const response = await handler(c)
+  assert.equal(response.status, 303)
+  assert.equal(
+    response.headers.get('location'),
+    'https://copilot-mobile.game-website-ez4.pages.dev/?room=ABCDEF',
+  )
+  assert.match(response.headers.get('set-cookie'), /HttpOnly/)
+})
+
 test('Pages displays a bounded startup screen for failed document and login requests without exposing assets', async () => {
   for (const fetcher of [
     async () => new Response('starting', { status: 502 }),

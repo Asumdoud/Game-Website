@@ -13,6 +13,14 @@ test('approved Pages origins include exact production and branch preview subdoma
   assert.equal(originAllowed('https://attacker.example', origins), false)
 })
 
+test('a configured branch preview shares the same approved Pages project', () => {
+  const origins = parseAllowedOrigins('https://feature.game-website-ez4.pages.dev/')
+  assert.equal(originAllowed('https://game-website-ez4.pages.dev', origins), true)
+  assert.equal(originAllowed('https://copilot-mobile.game-website-ez4.pages.dev', origins), true)
+  assert.equal(originAllowed('https://feature.game-website-ez4.pages.dev', origins), true)
+  assert.equal(originAllowed('https://other-project.pages.dev', origins), false)
+})
+
 test('explicit wildcard origins remain opt-in', () => {
   assert.equal(
     originAllowed(
