@@ -1,5 +1,13 @@
 # Resume checkpoint — main integration
 
+# Security hardening — 2026-12-14
+
+Reviewed the private access and multiplayer security paths and applied the applicable fixes. Established Socket.IO connections now retain their club-session handle, are disconnected on logout, and are closed by the server when the session expires. Room identifiers now use 96 bits of randomness (24 uppercase hex characters), client validation accepts the new format, unauthenticated room joins are limited to 30 attempts per session/IP per minute, and the lockfile updates Engine.IO, Socket.IO adapter and `ws` to patched versions. No deployment or push was performed.
+
+Verification: targeted access/socket security tests passed; `npm run lint` passed; `npm run build` passed with the existing large-chunk advisory; `npm audit --omit=dev` reports 0 vulnerabilities; `git diff --check` passed. The full `npm test --workspace server` run reached 239 passed, 2 skipped and 2 unrelated environment-dependent failures: Bandle media returned 404 without the expected fixture, and Songless archive rendering could not start because `ffmpeg` is unavailable. The security-focused tests pass independently.
+
+Next: commit this coherent security stage if desired. Do not deploy. Preserve the existing game/media work and do not alter Jellyfin or Umbrel originals.
+
 ## Google Snake modes — implementation checkpoint — 2026-12-11
 
 Tasks 1–9 are implemented and passed task-level review; the consolidated final-review fix wave also passed scoped re-review with all eight findings addressed and no new breakage. Implementation commit `0cdfddd` (`feat(snake): add Google Snake modes and Blender rules`) was fast-forward merged and pushed to `origin/main` from `6a29416`; final integration-checkpoint commit `83085cc` was also pushed. The remote includes both commits, and no game source changed after validation. The [approved spec](docs/superpowers/specs/2026-12-10-google-snake-modes-design.md) covers 23 entries: Classic, Wall, Portal, Cheese, Borderless, Twin, Winged, Yin Yang, Key, Sokoban, Poison, Dimension, Minesweeper, Statue, Light, Shield, Arrow, Hotdog, Magnet, Gate, Bridge, and Peaceful, plus Blender (a composition selector, not a rule). Removed Multi and mod-only Chess/Candy are excluded. The UI retains keyboard/direction-pad controls and 1/3/5 fruit choices (default 3) and per-configuration best scores.

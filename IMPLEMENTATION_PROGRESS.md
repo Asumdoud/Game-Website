@@ -1,5 +1,11 @@
 # Game Website progress — 2026-11-11
 
+## Security hardening — 2026-12-14
+- Private Socket.IO connections now retain the authenticated club-session handle and are disconnected on logout or session expiry; room actions remain server-authoritative.
+- Room codes now use 96 random bits and the client accepts 24 uppercase hexadecimal characters. Unauthenticated joins are limited to 30 attempts per session/IP per minute.
+- Patched locked Socket.IO transitive dependencies (`engine.io`, `engine.io-client`, `socket.io-adapter`, `ws`); `npm audit --omit=dev` reports 0 vulnerabilities.
+- Targeted access/socket tests passed; lint and build passed. Full server validation reached 239 passed and 2 skipped, with 2 unrelated environment-dependent failures (missing Bandle media fixture and unavailable `ffmpeg`).
+
 ## Google Snake modes — final-review fixes and verification — 2026-12-11
 - Scope remains all 23 approved entries. Tasks 1–9 are implemented and task-reviewed; the final-review fix wave addressed all five actionable branch findings and its scoped re-review marked all eight listed items addressed with no new breakage. Implementation commit `0cdfddd` (`feat(snake): add Google Snake modes and Blender rules`) was fast-forward merged and pushed to `origin/main` from `6a29416` on 2026-12-11; integration-checkpoint commit `83085cc` was also pushed. The remote includes both commits, and no game source changed after validation.
 - Fixed P1 Peaceful blocked movement: locks, impossible crate pushes, opposing arrows, Hotdog turn locks, and side blockers now reject a move without ending the run. A rejected Peaceful move is a no-op for the entire state, including timers/moving entities (project interpretation). Gate now traverses a directed half-cell boundary line after Portal and before Bridge; Bridge still transforms only on tile entry. Gate’s one-way boundary-to-paired-exit behavior is a project interpretation, not verified Google parity.
