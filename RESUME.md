@@ -1,5 +1,19 @@
 # Resume checkpoint — main integration
 
+## Unslop pass — 2026-12-14
+
+Polished the first-screen hero in `client/src/club/unslop.css` at the 600px mobile breakpoint. The pass keeps the existing Afterhours copy and card-art moment, but replaces the scaled 260×220 desktop-art treatment with a fixed 240×176 composition and 112×152 cards positioned on the 4px rhythm. Direction: a private, warm, competitive game night; late-night living room and printed game cards; the card pair is the visual moment and the asterisk/smile glyph pair is the consistent signature. Audit signs remaining on the old source are presentation-only and already overridden by the final Unslop stylesheet: no interface emoji, hue gradients, gradient text, glow, or extra badge treatment is used in the live hub.
+
+Verified in the live local Safari page with the game server running: the desktop hub rendered with the room-directory state connected, and Safari resized to a 574px CSS-content view showed the mobile breakpoint and the updated card composition. This is CSS/mobile-breakpoint evidence only. A 390px physical-device or hosted check remains unperformed, and no gameplay claim is made.
+
+Verification:
+- `npm run lint` — passed.
+- `npm run build` — passed; existing Word Hunt and index chunk advisories remain.
+- `git diff --check` — passed.
+- `npm test` — 239 passed, 2 failed, 2 skipped; `bandle-media.test.js:114` received 404 instead of 206 for private media byte-range access, and `songless-archive.integration.test.js` could not start the audio renderer because `ffmpeg` is missing (`ENOENT`). The remaining private-media fixtures and ffmpeg environment are outside this CSS change.
+
+**Next:** If this stage should continue, inspect and test the 390px Safari/physical layout and join-bar target states. The source change is confined to `client/src/club/unslop.css`; no deployment, media copy, or push was performed.
+
 ## Google Snake modes — implementation checkpoint — 2026-12-11
 
 Tasks 1–9 are implemented and passed task-level review; the consolidated final-review fix wave also passed scoped re-review with all eight findings addressed and no new breakage. Implementation commit `0cdfddd` (`feat(snake): add Google Snake modes and Blender rules`) was fast-forward merged and pushed to `origin/main` from `6a29416`; final integration-checkpoint commit `83085cc` was also pushed. The remote includes both commits, and no game source changed after validation. The [approved spec](docs/superpowers/specs/2026-12-10-google-snake-modes-design.md) covers 23 entries: Classic, Wall, Portal, Cheese, Borderless, Twin, Winged, Yin Yang, Key, Sokoban, Poison, Dimension, Minesweeper, Statue, Light, Shield, Arrow, Hotdog, Magnet, Gate, Bridge, and Peaceful, plus Blender (a composition selector, not a rule). Removed Multi and mod-only Chess/Candy are excluded. The UI retains keyboard/direction-pad controls and 1/3/5 fruit choices (default 3) and per-configuration best scores.
