@@ -1,5 +1,11 @@
 # Game Website progress — 2026-11-11
 
+## Security hardening — 2026-12-14
+- Private Socket.IO connections now retain the authenticated club-session handle and are disconnected on logout or session expiry; room actions remain server-authoritative.
+- Room codes now use 96 random bits and the client accepts 24 uppercase hexadecimal characters. Unauthenticated joins are limited to 30 attempts per session/IP per minute.
+- Patched locked Socket.IO transitive dependencies (`engine.io`, `engine.io-client`, `socket.io-adapter`, `ws`); `npm audit --omit=dev` reports 0 vulnerabilities.
+- Targeted access/socket tests passed; lint and build passed. Full server validation reached 239 passed and 2 skipped, with 2 unrelated environment-dependent failures (missing Bandle media fixture and unavailable `ffmpeg`).
+
 ## Cloudflare preview and mobile UI pass — 2026-12-14
 - Preview branches had a real login-origin blocker: a valid Pages preview origin was rejected by the backend as 403, so the login and post-login proxy could not be exercised on branch deployments. Shared origin rules now accept exact configured origins and subdomains of approved `.pages.dev`/`.workers.dev` origins. Login, access, CORS/Socket.IO, catalog, media/library, Songless/Bandle and OpenFront routes use the shared check; explicit wildcard patterns remain opt-in.
 - Focused Pages/access/OpenFront/Card tests pass (25 plus 6 targeted checks). Local POST validation with a sample Pages preview origin now returns 401 for a deliberately wrong password instead of 403. The live alias still serves the old backend and remains an unverified hosted deployment.

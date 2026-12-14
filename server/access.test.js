@@ -10,6 +10,8 @@ test('private gate protects app/media, creates an HttpOnly session and revokes l
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   const app = express(),
     gate = createAccessGate({ password: 'test-only-password', production: false, sessionFile: join(dir, 'sessions') })
+  const revoked = []
+  gate.onSessionRevoked((key) => revoked.push(key))
   app.use(gate.middleware)
   app.get('/', (_req, res) => res.send('private app'))
   app.get('/api/library/audio/test', (_req, res) => res.send('private audio'))
@@ -79,6 +81,7 @@ test('private gate protects app/media, creates an HttpOnly session and revokes l
   assert.equal(await (await fetch(base, { headers: { cookie } })).text(), 'private app')
   await fetch(base + '/logout', { method: 'POST', headers: { cookie }, redirect: 'manual' })
   assert.equal(gate.authorized({ headers: { cookie } }), false)
+  assert.equal(revoked.length, 1)
   assert.throws(() => createAccessGate({ password: 'short', production: true }))
   assert.throws(() => createAccessGate({ password: '', production: true }))
 })

@@ -49,6 +49,7 @@ export function createAccessGate({
   const required = Boolean(password),
     expected = hash(password || ''),
     attempts = new Map(),
+    sessionRevoked = new Set(),
     router = express.Router()
   let sessions = new Map()
   if (required) {
@@ -97,6 +98,10 @@ export function createAccessGate({
   }
   function authorized(req) {
     return !required || activeSession(sessionHandle(req))
+  }
+  function onSessionRevoked(listener) {
+    sessionRevoked.add(listener)
+    return () => sessionRevoked.delete(listener)
   }
   function sameOrigin(req) {
     if (!req.headers.origin) return true
@@ -154,8 +159,10 @@ export function createAccessGate({
     const token = cookie(req)
     if (token && required) {
       const next = new Map(sessions)
-      next.delete(sessionKey(token))
+      const key = sessionKey(token)
+      next.delete(key)
       saveSessions(next)
+      for (const listener of sessionRevoked) listener(key)
     }
     res.setHeader('Set-Cookie', 'club_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0')
     res.redirect(303, '/login')
@@ -176,5 +183,5 @@ export function createAccessGate({
           : '/login?next=' + encodeURIComponent(req.originalUrl),
       )
   })
-  return { middleware: router, authorized, required, sessionHandle, activeSession }
+  return { middleware: router, authorized, required, sessionHandle, activeSession, onSessionRevoked }
 }

@@ -85,8 +85,14 @@ const io = new Server(http, {
         originAllowed(req.headers.origin, allowedOrigins),
     ),
 })
+io.use((socket, next) => {
+    if (!access.authorized(socket.request)) return next(new Error('Unauthorized'))
+    socket.data.sessionKey = access.sessionHandle(socket.request)
+    next()
+})
 const rooms = new Map()
 const graceMs = Number(process.env.RECONNECT_GRACE_MS) || 60_000
+const joinAttempts = new Map()
 const colors = [
   '#a78bfa',
   '#38bdf8',
@@ -118,7 +124,7 @@ app.get('/health', (_req, res) => res.json({ ok: true }))
 
 function code() {
   let value
-  do value = randomBytes(3).toString('hex').toUpperCase()
+  do value = randomBytes(12).toString('hex').toUpperCase()
   while (rooms.has(value))
   return value
 }
@@ -247,8 +253,26 @@ function join(socket, room, player) {
   }
   player.socketId = socket.id
   if (!room.players.some((p) => p.id === room.hostId && p.socketId)) room.hostId = player.id
-  socket.data = { code: room.code, playerId: player.id }
+  socket.data = { ...socket.data, code: room.code, playerId: player.id }
   socket.join(room.code)
+}
+
+function joinAttemptKey(socket) {
+  return access.sessionHandle(socket.request) || socket.handshake.address || 'unknown'
+}
+
+function allowJoinAttempt(socket) {
+  const key = joinAttemptKey(socket)
+  const now = Date.now()
+  for (const [entryKey, entry] of joinAttempts) {
+    if (now - entry.since >= 60_000) joinAttempts.delete(entryKey)
+  }
+  const previous = joinAttempts.get(key)
+  const entry = previous && now - previous.since < 60_000 ? previous : { since: now, count: 0 }
+  if (entry.count >= 30) return false
+  entry.count++
+  joinAttempts.set(key, entry)
+  return true
 }
 
 function respond(callback, result) {
@@ -393,10 +417,13 @@ io.on('connection', (socket) => {
   socket.on('join', (data, callback) => {
     if (playerFor(socket).player)
       return respond(callback, { error: 'Leave your current room first.' })
+    const suppliedToken = typeof data?.token === 'string' ? data.token : ''
+    if (!suppliedToken && !allowJoinAttempt(socket))
+      return respond(callback, { error: 'Too many join attempts. Try again in a minute.' })
     const room = rooms.get(typeof data?.code === 'string' ? data.code.trim().toUpperCase() : '')
     if (!room) return respond(callback, { error: 'Room not found.' })
     let player =
-      typeof data?.token === 'string' && room.players.find((p) => p.token === data.token)
+      suppliedToken && room.players.find((p) => p.token === suppliedToken)
     if (!player) {
       const name = typeof data?.name === 'string' ? data.name.trim().slice(0, 20) : ''
       if (!name) return respond(callback, { error: 'Enter a nickname.' })
@@ -722,6 +749,12 @@ io.on('connection', (socket) => {
   })
 })
 
+access.onSessionRevoked((sessionKey) => {
+  for (const socket of io.sockets.sockets.values()) {
+    if (socket.data.sessionKey === sessionKey) socket.disconnect(true)
+  }
+})
+
 let lastStrategyTick = 0
 const tick = setInterval(() => {
   const now = Date.now()
@@ -740,6 +773,10 @@ const tick = setInterval(() => {
       if (territory.owner) territory.troops = Math.min(territory.troops + 1, 100)
     }
     broadcast(room)
+  }
+  for (const socket of io.sockets.sockets.values()) {
+    if (socket.data.sessionKey && !access.activeSession(socket.data.sessionKey))
+      socket.disconnect(true)
   }
 }, 100)
 tick.unref()

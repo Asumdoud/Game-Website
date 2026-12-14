@@ -1,5 +1,13 @@
 # Resume checkpoint — main integration
 
+# Security hardening — 2026-12-14
+
+Reviewed the private access and multiplayer security paths and applied the applicable fixes. Established Socket.IO connections now retain their club-session handle, are disconnected on logout, and are closed by the server when the session expires. Room identifiers now use 96 bits of randomness (24 uppercase hex characters), client validation accepts the new format, unauthenticated room joins are limited to 30 attempts per session/IP per minute, and the lockfile updates Engine.IO, Socket.IO adapter and `ws` to patched versions. No deployment or push was performed.
+
+Verification: targeted access/socket security tests passed; `npm run lint` passed; `npm run build` passed with the existing large-chunk advisory; `npm audit --omit=dev` reports 0 vulnerabilities; `git diff --check` passed. The full `npm test --workspace server` run reached 239 passed, 2 skipped and 2 unrelated environment-dependent failures: Bandle media returned 404 without the expected fixture, and Songless archive rendering could not start because `ffmpeg` is unavailable. The security-focused tests pass independently.
+
+Next: finish post-merge validation and commit this merge. Do not deploy. Preserve the existing game/media work and do not alter Jellyfin or Umbrel originals.
+
 ## Cloudflare preview and mobile UI pass — 2026-12-14
 
 Fixed the preview-branch login blocker in source: the server now has a shared origin rule that accepts exact configured origins plus subdomains of an approved Cloudflare Pages or Workers origin. The login gate, Socket.IO/CORS, card catalog, media/library, Songless/Bandle routes and OpenFront ticket route now use that rule consistently. An invalid password from a sample Pages preview origin now reaches the normal 401 password validation instead of the previous 403 origin rejection. Local direct probe: `POST /login` from `https://codex-mobile-cards.game-website-ez4.pages.dev` returned 401 for an intentionally wrong password. The live preview alias still points at the previously deployed backend, so an actual hosted sign-in was not established and no deployment or push was performed.
