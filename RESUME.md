@@ -6,7 +6,37 @@ Reviewed the private access and multiplayer security paths and applied the appli
 
 Verification: targeted access/socket security tests passed; `npm run lint` passed; `npm run build` passed with the existing large-chunk advisory; `npm audit --omit=dev` reports 0 vulnerabilities; `git diff --check` passed. The full `npm test --workspace server` run reached 239 passed, 2 skipped and 2 unrelated environment-dependent failures: Bandle media returned 404 without the expected fixture, and Songless archive rendering could not start because `ffmpeg` is unavailable. The security-focused tests pass independently.
 
-Next: commit this coherent security stage if desired. Do not deploy. Preserve the existing game/media work and do not alter Jellyfin or Umbrel originals.
+Next: finish post-merge validation and commit this merge. Do not deploy. Preserve the existing game/media work and do not alter Jellyfin or Umbrel originals.
+
+## Cloudflare preview and mobile UI pass — 2026-12-14
+
+Fixed the preview-branch login blocker in source: the server now has a shared origin rule that accepts exact configured origins plus subdomains of an approved Cloudflare Pages or Workers origin. The login gate, Socket.IO/CORS, card catalog, media/library, Songless/Bandle routes and OpenFront ticket route now use that rule consistently. An invalid password from a sample Pages preview origin now reaches the normal 401 password validation instead of the previous 403 origin rejection. Local direct probe: `POST /login` from `https://codex-mobile-cards.game-website-ez4.pages.dev` returned 401 for an intentionally wrong password. The live preview alias still points at the previously deployed backend, so an actual hosted sign-in was not established and no deployment or push was performed.
+
+Adapted the shared game shell and Cards Against Humanity for narrow screens. The 390px CSS rules now use a two-column hand at 390–361px, a one-column hand at 360px and below, 44px controls, full-width card lobby decisions and pack controls, a sticky submit/clear action row, compact prompt cards, ordered-answer move targets, and a scroll-safe one-column card catalog dialog. The login and backend startup pages also gain explicit 600px/dynamic-viewport sizing and 48px controls.
+
+Verified:
+- Focused preview, access, Pages and Card UI tests: 25 passed.
+- Additional origin/OpenFront regressions: 6 passed.
+- `npm run lint` — passed.
+- `npm run build` — passed with the existing Word Hunt and index chunk advisories.
+- Safari was rendered at a 574px CSS-content view with the connected/connected-mobile shell and card shelf; exact 390px physical/hosted interaction remains unverified.
+- Final `npm test`: 241 passed, 2 failed, 2 skipped. The two failures remain environment/media fixtures: `bandle-media.test.js:114` receives 404 instead of 206 for the absent private-media byte range; `songless-archive.integration.test.js` cannot start `ffmpeg` (`ENOENT`). OpenFront origin rejection was corrected and passed focused re-testing.
+
+**Next:** deploy/push only with separate authorization, then verify a real branch-preview login and post-login Socket.IO/API flow. After hosted preview works, test Cards Against Humanity at 390px with a real touch device and complete lobby, hand, judge/result and card-catalog interactions. No media was copied or modified and no Jellyfin data was changed.
+
+## Unslop pass — 2026-12-14
+
+Polished the first-screen hero in `client/src/club/unslop.css` at the 600px mobile breakpoint. The pass keeps the existing Afterhours copy and card-art moment, but replaces the scaled 260×220 desktop-art treatment with a fixed 240×176 composition and 112×152 cards positioned on the 4px rhythm. Direction: a private, warm, competitive game night; late-night living room and printed game cards; the card pair is the visual moment and the asterisk/smile glyph pair is the consistent signature. Audit signs remaining on the old source are presentation-only and already overridden by the final Unslop stylesheet: no interface emoji, hue gradients, gradient text, glow, or extra badge treatment is used in the live hub.
+
+Verified in the live local Safari page with the game server running: the desktop hub rendered with the room-directory state connected, and Safari resized to a 574px CSS-content view showed the mobile breakpoint and the updated card composition. This is CSS/mobile-breakpoint evidence only. A 390px physical-device or hosted check remains unperformed, and no gameplay claim is made.
+
+Verification:
+- `npm run lint` — passed.
+- `npm run build` — passed; existing Word Hunt and index chunk advisories remain.
+- `git diff --check` — passed.
+- `npm test` — 239 passed, 2 failed, 2 skipped; `bandle-media.test.js:114` received 404 instead of 206 for private media byte-range access, and `songless-archive.integration.test.js` could not start the audio renderer because `ffmpeg` is missing (`ENOENT`). The remaining private-media fixtures and ffmpeg environment are outside this CSS change.
+
+**Next:** If this stage should continue, inspect and test the 390px Safari/physical layout and join-bar target states. The source change is confined to `client/src/club/unslop.css`; no deployment, media copy, or push was performed.
 
 ## Google Snake modes — implementation checkpoint — 2026-12-11
 

@@ -1,3 +1,4 @@
+import { originAllowed, parseAllowedOrigins } from '../shared/origin-rules.mjs'
 import { startTileFit, tileFitAction, tileFitView, tileFitLeave, tileFitTick } from './games/tile-fit.js'
 import { startWordHunt, wordHuntAction, wordHuntView, wordHuntTick, wordHuntLeave } from './games/word-hunt.js'
 import express from 'express'
@@ -64,23 +65,24 @@ import {
 
 const app = express()
 const access = createAccessGate()
-const allowedOrigins = (
-  process.env.CLIENT_ORIGIN || 'http://localhost:5173,http://localhost:3001'
+const allowedOrigins = parseAllowedOrigins(
+  process.env.CLIENT_ORIGIN || 'http://localhost:5173,http://localhost:3001',
 )
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean)
 app.use(createOpenFrontAccess({ access, origins: allowedOrigins, secret: process.env.OPENFRONT_BRIDGE_SECRET }))
 app.use(access.middleware)
 registerOpenFrontLaunch(app, { gameOrigin: process.env.OPENFRONT_PUBLIC_ORIGIN })
 const http = createServer(app)
 const io = new Server(http, {
-  cors: { origin: allowedOrigins, methods: ['GET', 'POST'] },
+  cors: {
+    origin: (origin, callback) =>
+      callback(null, originAllowed(origin, allowedOrigins) ? origin || true : false),
+    methods: ['GET', 'POST'],
+  },
   allowRequest: (req, callback) =>
     callback(
       null,
       access.authorized(req) &&
-        (!req.headers.origin || allowedOrigins.includes(req.headers.origin)),
+        originAllowed(req.headers.origin, allowedOrigins),
     ),
 })
 io.use((socket, next) => {

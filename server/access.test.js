@@ -35,6 +35,29 @@ test('private gate protects app/media, creates an HttpOnly session and revokes l
     /name="next" value="\/\?room=ABCDEF"/,
   )
 
+  const previousClientOrigin = process.env.CLIENT_ORIGIN
+  process.env.CLIENT_ORIGIN = 'https://game-website-ez4.pages.dev'
+  const previewWrong = await fetch(base + '/login', {
+    method: 'POST',
+    headers: {
+      Origin: 'https://codex-mobile-cards.game-website-ez4.pages.dev',
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: new URLSearchParams({ password: 'wrong' }),
+  })
+  assert.equal(previewWrong.status, 401)
+  const externalOrigin = await fetch(base + '/login', {
+    method: 'POST',
+    headers: {
+      Origin: 'https://attacker.example',
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: new URLSearchParams({ password: 'wrong' }),
+  })
+  assert.equal(externalOrigin.status, 403)
+  if (previousClientOrigin === undefined) delete process.env.CLIENT_ORIGIN
+  else process.env.CLIENT_ORIGIN = previousClientOrigin
+
   assert.equal(
     (
       await fetch(base + '/login', {
