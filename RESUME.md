@@ -1,5 +1,23 @@
 # Resume checkpoint — main integration
 
+# Songless reference catalog and preview upgrade — 2026-12-14
+
+Expanded Songless beyond the eight authorized copied recordings. The server now fetches the live public Songless 6,637-track Apple-preview corpus at startup, merges it with the club catalog, keeps local club recordings preferred, and streams external 30-second AAC/M4A previews through the signed-in server route. Rock and Alternative are now covered in the same live filter, including more than 700 Rock and 960 Alternative entries in the smoke-tested merged catalog. Public preview URLs are resolved server-side and not stored in repository code; direct Apple/iTunes URLs can expire and the server falls back to the iTunes Search API for an exact title/artist match.
+
+The rules keep the reference 0.1–30-second unlock curve and five-song structure. Default options now begin at 1980 and use Hits only, with decade shortcuts, combined genre/artist/year/content filters, and a visible combined catalog count. External audio is capped by the existing Web Audio clip duration, so 0.1/0.5/1/3/30-second unlocks remain client-stop exact while the server proxy returns the full preview. Apple attribution is shown in Run options.
+
+Verified:
+- `node --test server/songless.test.js` — 7/7 passed.
+- `node --test server/songless.integration.test.js` — passed 1/1 in 32.676 seconds with external catalog loading disabled for the fixture.
+- Live server startup smoke test — merged catalog returned 6,640 tracks; Rock=706, Alternative=968. An external Arctic Monkeys/I Wanna Be Yours preview returned 200 as a valid 967,485-byte Apple AAC/M4A file.
+- `npm run lint` — passed.
+- `npm run build` — passed with the existing index and Word Hunt chunk advisories.
+- `git diff --check` — passed.
+
+Untested: exact 390px physical-device touch/audio, hosted HTTPS/Cloudflare playback, Safari decoding of external AAC previews, Apple terms display requirements, exact reference hidden difficulty/stream ranking, and full 6,637-track gameplay breadth. A passing build/unit/integration check does not establish live external-preview reliability.
+
+Next: run a hosted or real-Safari 390px check for external previews and the new decade/genre controls. If Apple preview availability or catalog freshness regresses, add a curated/hosted fallback list or owner-supplied list. Do not deploy or push. Preserve Umbrel/Jellyfin originals and private-media contents.
+
 # Security hardening — 2026-12-14
 
 Reviewed the private access and multiplayer security paths and applied the applicable fixes. Established Socket.IO connections now retain their club-session handle, are disconnected on logout, and are closed by the server when the session expires. Room identifiers now use 96 bits of randomness (24 uppercase hex characters), client validation accepts the new format, unauthenticated room joins are limited to 30 attempts per session/IP per minute, and the lockfile updates Engine.IO, Socket.IO adapter and `ws` to patched versions. No deployment or push was performed.

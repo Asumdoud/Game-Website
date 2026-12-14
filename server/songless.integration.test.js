@@ -22,7 +22,12 @@ test('real Songless clients share deadlines, private bounded clips, scoring, lat
   await new Promise((r) => net.close(r))
   const child = spawn(process.execPath, ['index.js'], {
     cwd: import.meta.dirname,
-    env: { ...process.env, PORT: String(port), RECONNECT_GRACE_MS: '800' },
+    env: {
+      ...process.env,
+      PORT: String(port),
+      RECONNECT_GRACE_MS: '800',
+      SONGLESS_EXTERNAL_CATALOG: '0',
+    },
   })
   t.after(() => child.kill())
   const base = `http://localhost:${port}`

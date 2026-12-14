@@ -1,5 +1,12 @@
 # Game Website progress — 2026-11-11
 
+## Songless reference catalog and preview upgrade — 2026-12-14
+- Songless now merges a live public 6,637-track Apple-preview corpus with the club/archive catalog at server startup. Local club recordings remain preferred, and external tracks use server-proxied Apple/iTunes AAC/M4A 30-second previews.
+- The merged live smoke catalog contains 6,640 entries: Rock=706, Alternative=968. The corpus covers Rock/Alternative artists and songs including Nirvana, Arctic Monkeys, Radiohead, Imagine Dragons, Coldplay, The Killers, Queen and Linkin Park rather than depending only on the eight curated club recordings.
+- Start defaults are closer to the reference: 1980–2026, Hits only, 0.1-second start, decade shortcuts, combined genre/artist/year/content filters, and a visible combined catalog count. Apple attribution and store linking appear in Run options.
+- Unit rules: 7/7 passed. Real-client multiplayer integration: 1/1 passed with external loading disabled by test fixture. Live startup smoke test returned a valid 967,485-byte Arctic Monkeys AAC preview and the merged catalog counts above.
+- `npm run lint` passed; `npm run build` passed with existing chunk advisories; `git diff --check` passed. Physical 390px touch, hosted playback, Safari AAC decode and exact 6637-song gameplay remain unverified. No deployment or push performed.
+
 ## Security hardening — 2026-12-14
 - Private Socket.IO connections now retain the authenticated club-session handle and are disconnected on logout or session expiry; room actions remain server-authoritative.
 - Room codes now use 96 random bits and the client accepts 24 uppercase hexadecimal characters. Unauthenticated joins are limited to 30 attempts per session/IP per minute.

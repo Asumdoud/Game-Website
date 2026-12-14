@@ -10,10 +10,10 @@ export const STAGES = ['Easy', 'Medium', 'Hard', 'Expert', 'Brutal']
 export const DEFAULT_SONG_OPTIONS = {
   genres: [],
   artists: [],
-  yearFrom: 1970,
+  yearFrom: 1980,
   yearTo: 2026,
   cleanOnly: false,
-  hitsOnly: false,
+  hitsOnly: true,
   includeUnknownYear: true,
   includeUnknownGenres: true,
 }

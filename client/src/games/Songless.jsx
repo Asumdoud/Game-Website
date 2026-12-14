@@ -116,6 +116,50 @@ export function SongOptions({ tracks, value, onChange }) {
           />
         </label>
       </div>
+      <div className="song-decades" role="group" aria-label="Choose a release decade">
+        <button
+          type="button"
+          aria-pressed={value.yearFrom === 1980 && value.yearTo === 1989}
+          onClick={() => onChange({ ...value, yearFrom: 1980, yearTo: 1989 })}
+        >
+          1980s
+        </button>
+        <button
+          type="button"
+          aria-pressed={value.yearFrom === 1990 && value.yearTo === 1999}
+          onClick={() => onChange({ ...value, yearFrom: 1990, yearTo: 1999 })}
+        >
+          1990s
+        </button>
+        <button
+          type="button"
+          aria-pressed={value.yearFrom === 2000 && value.yearTo === 2009}
+          onClick={() => onChange({ ...value, yearFrom: 2000, yearTo: 2009 })}
+        >
+          2000s
+        </button>
+        <button
+          type="button"
+          aria-pressed={value.yearFrom === 2010 && value.yearTo === 2019}
+          onClick={() => onChange({ ...value, yearFrom: 2010, yearTo: 2019 })}
+        >
+          2010s
+        </button>
+        <button
+          type="button"
+          aria-pressed={value.yearFrom === 2020 && value.yearTo === 2026}
+          onClick={() => onChange({ ...value, yearFrom: 2020, yearTo: 2026 })}
+        >
+          2020s
+        </button>
+        <button
+          type="button"
+          aria-pressed={value.yearFrom === 1980 && value.yearTo === 2026}
+          onClick={() => onChange({ ...value, yearFrom: 1980, yearTo: 2026 })}
+        >
+          All years
+        </button>
+      </div>
       <label>
         <input
           type="checkbox"
@@ -149,9 +193,13 @@ export function SongOptions({ tracks, value, onChange }) {
         Clean only · exclude unverified recordings
       </label>
       <p className="hint">
-        The club tracks and the audited archive originals are included. Archive year and genre
-        tags may be missing, and only curated tracks are marked as hits. Clean status is unverified
-        unless a recording has been checked.
+        {tracks.length >= 1000
+          ? `${tracks.length.toLocaleString()} tracks in the combined club and streamed preview catalog. `
+          : 'The club tracks and audited archive originals are included. '}
+        Club recordings stay preferred. External previews are streamed through the server; previews
+        courtesy of <a href="https://music.apple.com/" target="_blank" rel="noreferrer">Apple Music</a>.
+        Archive year and genre tags may be missing, and only curated tracks are marked as hits.
+        Clean status is unverified unless a recording has been checked.
       </p>
       <p className="music-filter-count" role="status">{matchingMessage}</p>
       <button type="button" onClick={() => onChange({ ...DEFAULT_SONG_OPTIONS })}>
@@ -260,7 +308,7 @@ export function SonglessRoomSetup({
     </section>
   )
 }
-function useExcerptAudio(url, identity, phase) {
+function useExcerptAudio(url, identity, phase, duration = 30) {
   const context = useRef(null),
     source = useRef(null),
     generation = useRef(0),
@@ -317,7 +365,7 @@ function useExcerptAudio(url, identity, phase) {
           setPlaying(false)
         }
       }
-      node.start()
+      node.start(0, 0, Math.min(duration, buffer.duration))
       setPlaying(true)
     } catch (e) {
       if (e.name !== 'AbortError' && version === generation.current) {
@@ -670,6 +718,7 @@ function SonglessSoloReady({ tracks }) {
     !showOptions && run?.phase !== 'finished' ? audioURL(game, run?.phase) : null,
     game?.roundId,
     showOptions ? 'options' : run?.phase,
+    reveal ? 30 : run?.unlocked || 0.1,
   )
   return (
     <div className="songless-game">
@@ -774,7 +823,12 @@ export function SonglessLive({ room, action, connected }) {
     const timer = setInterval(() => setClock({ now: Date.now(), offset: offset.current }), 100)
     return () => clearInterval(timer)
   }, [])
-  const audio = useExcerptAudio(audioURL(g, room.phase), g.roundId, room.phase)
+  const audio = useExcerptAudio(
+    audioURL(g, room.phase),
+    g.roundId,
+    room.phase,
+    room.phase === 'reveal' || g.done ? 30 : g.unlocked,
+  )
   const seconds = Math.max(0, Math.ceil((g.deadline - clock.now - clock.offset) / 1000))
   return (
     <>
