@@ -506,7 +506,7 @@ function App() {
               <ClubIcon name="arrow-right" size={16} className="icon-back" /> Back to hub
             </button>
             {page === 'tile-solo' ? <Suspense fallback={<p role="status">Loading Tile Fit…</p>}><TileFit /></Suspense> : page === 'hunt-solo' ? <Suspense fallback={<p role="status">Loading Word Hunt…</p>}><WordHunt /></Suspense> : page === 'coin-solo' ? <CoinSolo /> : page === 'air-solo' ? <AirSolo /> : page === 'traffic-solo' ? <TrafficSolo /> : page === 'songless' ? (
-              <SonglessSolo />
+              <SonglessSolo onMultiplayer={() => setPage('songless-setup')} />
             ) : page === 'rhythm-plus' ? (
               <RhythmPlus />
             ) : page === 'snake' ? (

@@ -1,5 +1,50 @@
 # Resume checkpoint — main integration
 
+# Songless reference UI and roster — 2026-12-15
+
+Songless client restyled to match Play Daily (dark card, stage bar, Worth now, waveform/scrub, presets, Play/+1s/Skip, search-to-guess, collapsible Run options with genre chips+counts, artist list, era sliders, Hits only/Explicit allowed). New `client/src/games/songless-ui.css`. Genres normalised to Pop, Hip-Hop, Alternative, Rock, Dance, R&B, Country, Other; `hitsOnly` defaults to true like the reference. A gzipped snapshot of the 6,637-track corpus (`server/games/data/songless-corpus.json.gz`) is the fallback when the live fetch fails, so a failed startup fetch no longer leaves only the 8 club songs. Restart/redeploy the server to see the full roster.
+
+Verification: songless unit+integration tests 10/10, lint and build pass. NOT verified: visual Safari comparison of the new UI (Safari would not navigate to the local dev server in this session), gameplay, 390px layout, hosted/device checks. Not matched: "N playing now" count, dark-mode toggle/site chrome, SEO/FAQ sections.
+
+Next: Safari 390px check of start, options, round, reveal, summary and live setup.
+
+# Complete Songless lineup — 2026-12-14
+
+The external Songless catalog now exposes the complete public lineup rather than prioritizing only Rock and Alternative. The live corpus contains 6,637 tracks across Pop, Hip-Hop/Rap, Alternative, Rock, R&B/Soul, Dance, Country and Other. Startup discovers the current `/songless/corpus.*.json` URL from the Play Daily page, with the known 6,637-track URL as a safe fallback. Local club recordings remain preferred and the catalog merge de-duplicates title/artist pairs.
+
+The Songless default run options now include the full lineup instead of starting with Hits only. Hits only remains available as an explicit optional filter. Genre, artist, year, content and decade controls cover the complete lineup, and Run options state that all featured genre buckets are available.
+
+Verification:
+- Live corpus probe: 6,637 tracks; Pop=1,901, Hip-Hop/Rap=1,424, Alternative=967, Rock=703, R&B/Soul=460, Dance=544, Country=324, Other=314.
+- Live server startup merged 6,640 tracks; Rock=706, Alternative=968, Pop=1,903, Hip-Hop/Rap=1,424, R&B/Soul=461, Dance=544, Country=324 and Other=314. The small increases over the corpus include local club tracks and genre overlap.
+- Representative Country and Pop previews both returned 200 with valid Apple AAC/M4A data; Country 1,028,585 bytes and Pop 977,645 bytes.
+- `node --test server/songless.test.js` — 8/8 passed, including all featured genre mappings and current-corpus URL discovery.
+- `node --test server/songless.integration.test.js` — 1/1 passed with external loading disabled for the fixture.
+- `npm run lint` — passed.
+- `npm run build` — passed with the existing index and Word Hunt chunk advisories.
+- `git diff --check` — passed.
+- Hosted, physical 390px and live Safari AAC playback remain unverified.
+
+Next: commit this lineup-completion stage locally. Do not deploy or push. Preserve Umbrel/Jellyfin originals and private media.
+
+# Songless reference catalog and preview upgrade — 2026-12-14
+
+Expanded Songless beyond the eight authorized copied recordings. The server now fetches the live public Songless 6,637-track Apple-preview corpus at startup, merges it with the club catalog, keeps local club recordings preferred, and streams external 30-second AAC/M4A previews through the signed-in server route. Rock and Alternative are now covered in the same live filter, including more than 700 Rock and 960 Alternative entries in the smoke-tested merged catalog. Public preview URLs are resolved server-side and not stored in repository code; direct Apple/iTunes URLs can expire and the server falls back to the iTunes Search API for an exact title/artist match.
+
+The rules keep the reference 0.1–30-second unlock curve and five-song structure. Default options now begin at 1980 and use Hits only, with decade shortcuts, combined genre/artist/year/content filters, and a visible combined catalog count. External audio is capped by the existing Web Audio clip duration, so 0.1/0.5/1/3/30-second unlocks remain client-stop exact while the server proxy returns the full preview. Apple attribution is shown in Run options.
+
+Verified:
+- `node --test server/songless.test.js` — 7/7 passed.
+- `node --test server/songless.integration.test.js` — passed 1/1 in 32.676 seconds with external catalog loading disabled for the fixture.
+- Live server startup smoke test — merged catalog returned 6,640 tracks; Rock=706, Alternative=968. An external Arctic Monkeys/I Wanna Be Yours preview returned 200 as a valid 967,485-byte Apple AAC/M4A file.
+- `npm run lint` — passed.
+- `npm run build` — passed with the existing index and Word Hunt chunk advisories.
+- `git diff --check` — passed.
+
+Untested: exact 390px physical-device touch/audio, hosted HTTPS/Cloudflare playback, Safari decoding of external AAC previews, Apple terms display requirements, exact reference hidden difficulty/stream ranking, and full 6,637-track gameplay breadth. A passing build/unit/integration check does not establish live external-preview reliability.
+
+Next: run a hosted or real-Safari 390px check for external previews and the new decade/genre controls. If Apple preview availability or catalog freshness regresses, add a curated/hosted fallback list or owner-supplied list. Do not deploy or push. Preserve Umbrel/Jellyfin originals and private-media contents.
+
 # Cloudflare Pages branch-preview sign-in fix — 2026-12-14
 
 Updated the shared origin rules and Pages proxy for branch-preview logins. Cloudflare Pages/Workers project roots now accept production and sibling branch-preview HTTPS origins even if `CLIENT_ORIGIN` was configured with one branch host. The sign-in gate returns password validation or creates the normal 14-day session for approved branch origins instead of a 403. The Pages proxy rewrites absolute backend redirects back onto the active preview hostname, preserving the post-login route and room query.

@@ -1,7 +1,6 @@
 import AnimatedNumber from '../club/AnimatedNumber'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { MusicFilterGroup } from './MusicFilters'
-import './music-filters.css'
+import './songless-ui.css'
 import {
   DEFAULT_SONG_OPTIONS,
   STAGES,
@@ -59,105 +58,165 @@ function useCatalog() {
   }, [])
   return { tracks, error }
 }
+const GENRE_CHIPS = ['Pop', 'Hip-Hop', 'Alternative', 'Rock', 'Dance', 'R&B', 'Country']
+const MIN_YEAR = 1980
+const MAX_YEAR = 2026
+const MAX_ARTISTS = 60
+function poolWithout(tracks, value, drop) {
+  try {
+    return filterSongs(tracks, { ...value, ...drop })
+  } catch {
+    return []
+  }
+}
 export function SongOptions({ tracks, value, onChange }) {
-  const artists = [...new Set(tracks.map((t) => t.artist))].sort(),
-    genres = [...new Set(tracks.flatMap((t) => t.genres))].sort()
+  const [artistQuery, setArtistQuery] = useState('')
+  const genrePool = poolWithout(tracks, value, { genres: [] }),
+    artistPool = poolWithout(tracks, value, { artists: [] })
+  const genreCounts = new Map(),
+    artistCounts = new Map()
+  for (const t of genrePool) for (const g of t.genres) genreCounts.set(g, (genreCounts.get(g) || 0) + 1)
+  for (const t of artistPool) artistCounts.set(t.artist, (artistCounts.get(t.artist) || 0) + 1)
+  const needle = artistQuery.trim().toLowerCase()
+  const ranked = [...artistCounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  const visible = [
+    ...value.artists.map((name) => [name, artistCounts.get(name) || 0]),
+    ...ranked.filter(
+      ([name]) => !value.artists.includes(name) && (!needle || name.toLowerCase().includes(needle)),
+    ),
+  ].slice(0, needle ? 60 : 40)
+  const artistTotal = new Set(tracks.map((t) => t.artist)).size
   const matchingCount = matchingTrackCount(tracks, value)
+  const toggle = (list, item, max = Infinity) =>
+    list.includes(item) ? list.filter((v) => v !== item) : list.length < max ? [...list, item] : list
   let matchingMessage
   if (matchingCount === null)
-    matchingMessage = tracks.length
-      ? 'Check the year range to see matching recordings.'
-      : 'Loading the music catalog…'
-  else if (matchingCount === 0) matchingMessage = 'No recordings match these filters.'
-  else matchingMessage = `${matchingCount} matching recording${matchingCount === 1 ? '' : 's'}`
+    matchingMessage = tracks.length ? 'Check the year range.' : 'Loading the music catalog…'
+  else if (matchingCount === 0) matchingMessage = 'No songs match these options.'
+  else matchingMessage = `${matchingCount.toLocaleString()} songs in the pool`
+  const summary = `${value.genres.length ? value.genres.join(', ') : 'All genres'} · ${
+    value.artists.length ? `${value.artists.length} artist${value.artists.length === 1 ? '' : 's'}` : 'All artists'
+  }`
   return (
-    <fieldset className="song-options">
-      <legend>Choose your music</legend>
-      <MusicFilterGroup
-        label="Genres"
-        allLabel="All genres"
-        items={genres}
-        selected={value.genres}
-        onChange={(genres) => onChange({ ...value, genres })}
-      />
-      <MusicFilterGroup
-        label="Artists"
-        allLabel="All artists"
-        items={artists}
-        selected={value.artists}
-        onChange={(artists) => onChange({ ...value, artists })}
-      />
-      <p className="music-filter-hint">
-        Any selected artist or genre can match. Artist, genre, year, and content filters all apply
-        together. Choose an All button to clear that filter; removing its last selection also
-        returns it to All.
-      </p>
-      <div className="song-years">
-        <label>
-          From year
-          <input
-            aria-label="Songs from year"
-            type="number"
-            min="1900"
-            max="2100"
-            value={value.yearFrom}
-            onChange={(e) => onChange({ ...value, yearFrom: Number(e.target.value) })}
-          />
-        </label>
-        <label>
-          To year
-          <input
-            aria-label="Songs to year"
-            type="number"
-            min="1900"
-            max="2100"
-            value={value.yearTo}
-            onChange={(e) => onChange({ ...value, yearTo: Number(e.target.value) })}
-          />
-        </label>
+    <details className="sl-options" open>
+      <summary>
+        <span>
+          <strong>Run options</strong>
+          <small>{summary}</small>
+        </span>
+      </summary>
+      <p className="sl-label">Genre</p>
+      <div className="sl-chips" role="group" aria-label="Genres">
+        <button
+          type="button"
+          aria-pressed={!value.genres.length}
+          onClick={() => onChange({ ...value, genres: [] })}
+        >
+          All genres
+        </button>
+        {GENRE_CHIPS.map((genre) => (
+          <button
+            type="button"
+            key={genre}
+            aria-pressed={value.genres.includes(genre)}
+            onClick={() => onChange({ ...value, genres: toggle(value.genres, genre) })}
+          >
+            {genre} <small>{genreCounts.get(genre) || 0}</small>
+          </button>
+        ))}
       </div>
-      <label>
+      <p className="sl-label">Artists</p>
+      <input
+        className="sl-artist-search"
+        aria-label="Search artists"
+        placeholder={`Search ${artistTotal.toLocaleString()} artists`}
+        value={artistQuery}
+        onChange={(e) => setArtistQuery(e.target.value)}
+      />
+      <div className="sl-chips">
+        <button
+          type="button"
+          aria-pressed={!value.artists.length}
+          onClick={() => onChange({ ...value, artists: [] })}
+        >
+          All artists
+        </button>
+      </div>
+      <ul className="sl-artists" aria-label="Artists">
+        {visible.map(([name, count]) => (
+          <li key={name}>
+            <button
+              type="button"
+              aria-pressed={value.artists.includes(name)}
+              onClick={() => onChange({ ...value, artists: toggle(value.artists, name, MAX_ARTISTS) })}
+            >
+              <span>{name}</span>
+              <small>{count}</small>
+            </button>
+          </li>
+        ))}
+        {!visible.length && <li className="sl-empty">No artists found.</li>}
+      </ul>
+      <p className="sl-label">Era</p>
+      <div className="sl-era">
+        <span>{value.yearFrom}</span>
+        <span>{value.yearFrom === MIN_YEAR && value.yearTo === MAX_YEAR ? 'All years' : 'Selected years'}</span>
+        <span>{value.yearTo}</span>
+      </div>
+      <div className="sl-sliders">
         <input
-          type="checkbox"
-          checked={value.hitsOnly}
-          onChange={(e) => onChange({ ...value, hitsOnly: e.target.checked })}
+          aria-label="Earliest year"
+          type="range"
+          min={MIN_YEAR}
+          max={MAX_YEAR}
+          value={value.yearFrom}
+          onChange={(e) =>
+            onChange({ ...value, yearFrom: Math.min(Number(e.target.value), value.yearTo) })
+          }
         />
-        Curated hits only
-      </label>
-      <label>
         <input
-          type="checkbox"
-          checked={value.includeUnknownYear}
-          onChange={(e) => onChange({ ...value, includeUnknownYear: e.target.checked })}
+          aria-label="Latest year"
+          type="range"
+          min={MIN_YEAR}
+          max={MAX_YEAR}
+          value={value.yearTo}
+          onChange={(e) =>
+            onChange({ ...value, yearTo: Math.max(Number(e.target.value), value.yearFrom) })
+          }
         />
-        Include tracks with unknown year
-      </label>
-      <label>
-        <input
-          type="checkbox"
-          checked={value.includeUnknownGenres}
-          onChange={(e) => onChange({ ...value, includeUnknownGenres: e.target.checked })}
-        />
-        Include tracks with unknown genre
-      </label>
-      <label>
-        <input
-          type="checkbox"
-          checked={value.cleanOnly}
-          onChange={(e) => onChange({ ...value, cleanOnly: e.target.checked })}
-        />
-        Clean only · exclude unverified recordings
-      </label>
-      <p className="hint">
-        The club tracks and the audited archive originals are included. Archive year and genre
-        tags may be missing, and only curated tracks are marked as hits. Clean status is unverified
-        unless a recording has been checked.
+      </div>
+      <p className="sl-label">Content</p>
+      <div className="sl-chips">
+        <button
+          type="button"
+          aria-pressed={value.hitsOnly}
+          onClick={() => onChange({ ...value, hitsOnly: !value.hitsOnly })}
+        >
+          Hits only
+        </button>
+        <button
+          type="button"
+          aria-pressed={!value.cleanOnly}
+          onClick={() => onChange({ ...value, cleanOnly: !value.cleanOnly })}
+        >
+          Explicit allowed
+        </button>
+      </div>
+      <p className="sl-count" role="status">
+        {matchingMessage}
       </p>
-      <p className="music-filter-count" role="status">{matchingMessage}</p>
-      <button type="button" onClick={() => onChange({ ...DEFAULT_SONG_OPTIONS })}>
-        Reset music filters
+      <p className="sl-fine">
+        {tracks.length.toLocaleString()} songs across Pop, Hip-Hop, Alternative, Rock, Dance, R&B,
+        Country and Other. Previews courtesy of{' '}
+        <a href="https://music.apple.com/" target="_blank" rel="noreferrer">
+          Apple Music
+        </a>
+        . Hits only keeps songs with 700M+ streams.
+      </p>
+      <button type="button" className="sl-link" onClick={() => onChange({ ...DEFAULT_SONG_OPTIONS })}>
+        Reset options
       </button>
-    </fieldset>
+    </details>
   )
 }
 export function SonglessRoomSetup({
@@ -260,7 +319,7 @@ export function SonglessRoomSetup({
     </section>
   )
 }
-function useExcerptAudio(url, identity, phase) {
+function useExcerptAudio(url, identity, phase, duration = 30) {
   const context = useRef(null),
     source = useRef(null),
     generation = useRef(0),
@@ -317,7 +376,7 @@ function useExcerptAudio(url, identity, phase) {
           setPlaying(false)
         }
       }
-      node.start()
+      node.start(0, 0, Math.min(duration, buffer.duration))
       setPlaying(true)
     } catch (e) {
       if (e.name !== 'AbortError' && version === generation.current) {
@@ -358,6 +417,17 @@ function useExcerptAudio(url, identity, phase) {
   }
   return { playing, error, play, stop, volume, setVolume: changeVolume }
 }
+function waveformBars(seed, count = 96) {
+  let state = 2166136261
+  for (const char of String(seed)) state = Math.imul(state ^ char.charCodeAt(0), 16777619) >>> 0
+  return Array.from({ length: count }, () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0
+    return 18 + (state / 2 ** 32) * 62
+  })
+}
+const toPosition = (seconds) => Math.log(Math.max(seconds, 0.1) / 0.1) / Math.log(300)
+const fromPosition = (position) =>
+  Math.round(0.1 * Math.pow(300, Math.min(1, Math.max(0, position))) * 10) / 10
 function SongRound({
   game,
   phase,
@@ -368,9 +438,12 @@ function SongRound({
   stage,
   audio,
   cooperative = false,
+  stageIndex = null,
+  score = null,
+  position = '',
+  onBack,
 }) {
   const [query, setQuery] = useState(''),
-    [selected, setSelected] = useState(''),
     [draft, setDraft] = useState(game.unlocked),
     [message, setMessage] = useState('')
   const reveal = phase === 'reveal' || game.done,
@@ -378,215 +451,232 @@ function SongRound({
   const currentDraft = Math.max(draft, game.unlocked)
   const matches = query.trim()
     ? game.catalog
-        .filter((t) => (t.name + ' ' + t.artist).toLowerCase().includes(query.toLowerCase()))
-        .slice(0, 20)
+        .filter((t) => (t.name + ' ' + t.artist).toLowerCase().includes(query.trim().toLowerCase()))
+        .slice(0, 8)
     : []
+  const bars = waveformBars(game.roundId)
   function unlock(seconds) {
     audio.stop()
     dispatch({ type: 'unlock', seconds, roundId: game.roundId })
   }
-  function guess(e) {
-    e.preventDefault()
-    if (!selected) {
-      setMessage('Choose a song from the results first.')
-      return
-    }
+  function choose(trackId) {
     audio.stop()
-    dispatch({ type: 'guess', trackId: selected, roundId: game.roundId })
+    dispatch({ type: 'guess', trackId, roundId: game.roundId })
     setQuery('')
-    setSelected('')
     setMessage('')
   }
   const amount = Math.max(0, clipPoints(game.unlocked) - (live ? 0 : 500 * game.wrong.length))
+  const label = (n) => (n < 1 ? n.toFixed(2) : n.toFixed(1)) + 's'
   return (
-    <div className="song-round">
-      <div className="song-round-heading">
-        <div>
-          <div className="eyebrow">{stage || 'SAME SONG · SHARED CLOCK'}</div>
-          <h2>
-            {phase === 'countdown'
-              ? 'Get your ears ready.'
-              : reveal
-                ? game.answer?.name
-                : 'How little do you need?'}
-          </h2>
-          {reveal && <p>{game.answer?.artist}</p>}
+    <div className="sl-round">
+      {stageIndex !== null ? (
+        <ol className="sl-stages" aria-label="Difficulty stages">
+          {STAGES.map((name, i) => (
+            <li key={name} aria-current={i === stageIndex ? 'step' : undefined} data-done={i < stageIndex}>
+              <span />
+              {name}
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <div className="sl-live-bar">
+          <span>{stage}</span>
+          {clockLabel && (
+            <span className="sl-timer" role="timer" aria-label="Song round time remaining">
+              {clockLabel}
+            </span>
+          )}
         </div>
-        {clockLabel && (
-          <span className="pill" role="timer" aria-label="Song round time remaining">
-            {clockLabel}
+      )}
+      {score !== null && (
+        <div className="sl-topline">
+          <span className="sl-score">
+            <AnimatedNumber value={score} /> <small>/ 50,000</small>
           </span>
-        )}
-      </div>
+          <span className="sl-position">{position}</span>
+          {onBack && (
+            <button type="button" className="sl-pill" onClick={onBack}>
+              ← Back
+            </button>
+          )}
+        </div>
+      )}
       {live && phase === 'playing' && !game.eligible && (
-        <p className="notice">
+        <p className="sl-note">
           Warm-up song. Fewer than 10 seconds remained when you joined. Listen now; your score
           starts next song.
         </p>
       )}
-      <div className={'song-console ' + (audio.playing ? 'is-playing' : '')}>
-        <div className="song-record" aria-hidden="true">
-          <span>♪</span>
+      {reveal ? (
+        <div className="sl-reveal">
+          <span>{game.done === 'skipped' ? 'The answer was' : phase === 'countdown' ? '' : 'It was'}</span>
+          <h2>{game.answer?.name}</h2>
+          <p>{game.answer?.artist}</p>
         </div>
-        <div className="song-transport">
-          <div className="eyebrow">{reveal ? 'THE REVEAL' : 'YOUR LISTENING WINDOW'}</div>
-          <strong>
-            {reveal ? '30' : game.unlocked.toFixed(1)}
-            <small>seconds</small>
-          </strong>
-          <button
-            className="primary"
-            disabled={!game.clip || disabled}
-            onClick={() => (audio.playing ? audio.stop() : audio.play())}
-          >
-            {audio.playing ? 'Pause clip' : reveal ? 'Play answer clip' : 'Play clip'}
-          </button>
-          <label>
-            Clip volume
+      ) : (
+        <div className="sl-worth">
+          <span>{phase === 'countdown' ? 'Get your ears ready' : 'Worth now'}</span>
+          <strong>{amount.toLocaleString()}</strong>
+        </div>
+      )}
+      <div className={'sl-wave ' + (audio.playing ? 'is-playing' : '')}>
+        <div className="sl-bars" aria-hidden="true">
+          {bars.map((height, i) => (
+            <i
+              key={i}
+              style={{ height: height + '%' }}
+              data-open={reveal || i / bars.length <= toPosition(currentDraft) + 0.001}
+            />
+          ))}
+        </div>
+        {!reveal && (
+          <>
+            <span className="sl-playhead" style={{ left: toPosition(currentDraft) * 100 + '%' }}>
+              <b>{label(currentDraft)}</b>
+            </span>
             <input
-              aria-label="Song clip volume"
+              className="sl-scrub"
+              aria-label="Unlock song audio"
+              aria-valuetext={label(currentDraft)}
               type="range"
               min="0"
-              max="1"
-              step="0.05"
-              value={audio.volume}
-              onChange={(e) => audio.setVolume(Number(e.target.value))}
+              max="1000"
+              step="1"
+              value={toPosition(currentDraft) * 1000}
+              disabled={!canGuess}
+              onChange={(e) => setDraft(Math.max(game.unlocked, fromPosition(Number(e.target.value) / 1000)))}
+              onPointerUp={() => unlock(currentDraft)}
+              onKeyUp={() => unlock(currentDraft)}
+              onBlur={() => {
+                if (currentDraft > game.unlocked) unlock(currentDraft)
+              }}
             />
-          </label>
-        </div>
+          </>
+        )}
+        <span className="sl-end">30s</span>
       </div>
       {audio.error && (
-        <p className="error" role="alert">
+        <p className="sl-error" role="alert">
           {audio.error}
         </p>
       )}
-      {phase === 'playing' && !reveal && (
-        <>
-          <div className="song-unlock">
-            <label>
-              Unlock more audio · {currentDraft.toFixed(1)}s
-              <input
-                aria-label="Unlock song audio"
-                type="range"
-                min="0"
-                max="1000"
-                step="1"
-                value={(Math.log(currentDraft / 0.1) / Math.log(300)) * 1000}
-                disabled={!canGuess}
-                onChange={(e) =>
-                  setDraft(
-                    Math.max(
-                      game.unlocked,
-                      Math.round(0.1 * Math.pow(300, Number(e.target.value) / 1000) * 10) / 10,
-                    ),
-                  )
-                }
-                onPointerUp={() => unlock(currentDraft)}
-                onKeyUp={() => unlock(currentDraft)}
-                onBlur={() => {
-                  if (currentDraft > game.unlocked) unlock(currentDraft)
-                }}
-              />
-            </label>
-            <div className="song-presets">
-              {[0.1, 0.5, 1, 3].map((n) => (
-                <button
-                  key={n}
-                  disabled={!canGuess || n <= game.unlocked}
-                  onClick={() => unlock(n)}
-                >
-                  {n}s
-                </button>
-              ))}
-              <button
-                disabled={!canGuess || game.unlocked >= 30}
-                onClick={() => unlock(Math.min(30, Math.round((game.unlocked + 1) * 10) / 10))}
-              >
-                +1s
-              </button>
-              <button disabled={!canGuess || game.unlocked === 30} onClick={() => unlock(30)}>
-                30s
-              </button>
-            </div>
-            <p>
-              <b>{amount.toLocaleString()}</b> points available
-              {live ? ' + up to 2,500 for speed' : ''} · wrong guess −500
-            </p>
-          </div>
-          <form className="song-guess" onSubmit={guess}>
-            <label htmlFor="song-search">Name the recording</label>
-            <input
-              id="song-search"
-              autoComplete="off"
-              disabled={!canGuess}
-              placeholder="Search a title or artist…"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value)
-                setSelected('')
-              }}
-              aria-describedby="song-search-help"
-            />
-            <p id="song-search-help" className="hint">
-              Search, choose a result, then submit. Wrong answers keep the song going.
-            </p>
-            <div className="song-results" role="group" aria-label="Song search results">
-              {matches.map((t) => (
-                <button
-                  type="button"
-                  key={t.id}
-                  aria-pressed={selected === t.id}
-                  disabled={!canGuess || game.wrong.includes(t.id)}
-                  onClick={() => {
-                    setSelected(t.id)
-                    setMessage('')
-                  }}
-                >
-                  <b>{t.name}</b>
-                  <span>
-                    {t.artist}
-                    {game.wrong.includes(t.id) ? ' · Already tried' : ''}
-                  </span>
-                </button>
-              ))}
-              {query && !matches.length && <p>No matching club recording.</p>}
-            </div>
-            <div className="game-controls">
-              <button className="primary" disabled={!canGuess || !selected}>
-                Submit guess
-              </button>
-              <button
-                type="button"
-                disabled={!canGuess}
-                onClick={() => {
-                  audio.stop()
-                  dispatch({ type: 'skip', roundId: game.roundId })
-                }}
-              >
-                {cooperative ? 'Skip for the whole team' : 'Skip song'}
-              </button>
-            </div>
-          </form>
-        </>
+      {!reveal && (
+        <div className="sl-presets" role="group" aria-label="Clip length">
+          {[0.1, 0.5, 1, 3].map((n) => (
+            <button
+              type="button"
+              key={n}
+              aria-pressed={game.unlocked === n}
+              disabled={!canGuess || n < game.unlocked}
+              onClick={() => unlock(n)}
+            >
+              {n.toFixed(n < 1 ? 2 : 1)}s
+            </button>
+          ))}
+        </div>
       )}
+      <div className="sl-actions">
+        <button
+          type="button"
+          className="sl-play"
+          disabled={!game.clip || disabled}
+          onClick={() => (audio.playing ? audio.stop() : audio.play())}
+        >
+          <span aria-hidden="true">{audio.playing ? '❚❚' : '▶'}</span>
+          {audio.playing ? 'Pause' : reveal ? 'Play answer' : `Play ${label(game.unlocked)}`}
+        </button>
+        {!reveal && (
+          <>
+            <button
+              type="button"
+              className="sl-pill sl-more"
+              aria-label="Hear 1s more, continuing from where the last clip stopped"
+              disabled={!canGuess || game.unlocked >= 30}
+              onClick={() => unlock(Math.min(30, Math.round((game.unlocked + 1) * 10) / 10))}
+            >
+              + 1s
+            </button>
+            <button
+              type="button"
+              className="sl-pill sl-skip"
+              aria-label={cooperative ? 'Skip this song for the whole team' : 'Skip this song'}
+              disabled={!canGuess}
+              onClick={() => {
+                audio.stop()
+                dispatch({ type: 'skip', roundId: game.roundId })
+              }}
+            >
+              ⏭
+            </button>
+          </>
+        )}
+      </div>
+      {phase === 'playing' && !reveal && (
+        <div className="sl-search">
+          <input
+            aria-label="Search songs"
+            role="combobox"
+            aria-expanded={matches.length > 0}
+            aria-controls="sl-results"
+            autoComplete="off"
+            disabled={!canGuess}
+            placeholder="Search songs…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          {query && (
+            <ul id="sl-results" role="listbox" aria-label="Song search results">
+              {matches.map((t) => (
+                <li key={t.id} role="option" aria-selected="false">
+                  <button
+                    type="button"
+                    disabled={!canGuess || game.wrong.includes(t.id)}
+                    onClick={() => choose(t.id)}
+                  >
+                    <b>{t.name}</b>
+                    <span>
+                      {t.artist}
+                      {game.wrong.includes(t.id) ? ' · Already tried' : ''}
+                    </span>
+                  </button>
+                </li>
+              ))}
+              {!matches.length && <li className="sl-empty">No matching song.</li>}
+            </ul>
+          )}
+        </div>
+      )}
+      <label className="sl-volume">
+        Volume
+        <input
+          aria-label="Song clip volume"
+          type="range"
+          min="0"
+          max="1"
+          step="0.05"
+          value={audio.volume}
+          onChange={(e) => audio.setVolume(Number(e.target.value))}
+        />
+      </label>
       {(message || game.wrong.length > 0 || game.done) && (
-        <p role="status" className="notice">
+        <p role="status" className="sl-note">
           {message ||
             (game.done === 'correct'
-              ? (cooperative ? 'Your team named it!' : 'You named it!')
+              ? cooperative
+                ? 'Your team named it!'
+                : 'You named it!'
               : game.done === 'skipped'
                 ? 'Song skipped.'
-                : `${game.wrong.length} wrong guess${game.wrong.length === 1 ? '' : 'es'} · ${500 * game.wrong.length} points in penalties.`)}
+                : `${game.wrong.length} wrong guess${game.wrong.length === 1 ? '' : 'es'} · −${500 * game.wrong.length} points.`)}
           {game.done && live
             ? ` This round: ${game.delta >= 0 ? '+' : ''}${game.delta.toLocaleString()} points.`
             : ''}
         </p>
       )}
       {live && (
-        <p className="hint">
-          Rounds run continuously: 20 seconds to guess, 6 seconds to reveal. Audio needs one
-          Play click before automatic rounds can play; hidden tabs stay silent. Background music
-          is paused.
+        <p className="sl-fine">
+          20 seconds to guess, 6 to reveal. Audio needs one Play click before automatic rounds
+          can play; hidden tabs stay silent.
         </p>
       )}
     </div>
@@ -603,19 +693,19 @@ function audioURL(game, phase) {
     (phase === 'reveal' || game.done ? '&reveal=1' : '')
   )
 }
-export default function SonglessSolo() {
+export default function SonglessSolo({ onMultiplayer }) {
   const { tracks, error } = useCatalog()
   return error ? (
     <p className="error" role="alert">
       {error}
     </p>
   ) : tracks.length ? (
-    <SonglessSoloReady tracks={tracks} />
+    <SonglessSoloReady tracks={tracks} onMultiplayer={onMultiplayer} />
   ) : (
     <p role="status">Loading club recordings…</p>
   )
 }
-function SonglessSoloReady({ tracks }) {
+function SonglessSoloReady({ tracks, onMultiplayer }) {
   const [run, setRun] = useState(() => restoreSoloRun(saved(storageKey), tracks)),
     [options, setOptions] = useState(
       () => restoreSoloRun(saved(storageKey), tracks)?.settings || { ...DEFAULT_SONG_OPTIONS },
@@ -670,43 +760,44 @@ function SonglessSoloReady({ tracks }) {
     !showOptions && run?.phase !== 'finished' ? audioURL(game, run?.phase) : null,
     game?.roundId,
     showOptions ? 'options' : run?.phase,
+    reveal ? 30 : run?.unlocked || 0.1,
   )
+  const onStart = !run || showOptions
   return (
-    <div className="songless-game">
-      <div className="eyebrow">SONGLESS · FIVE SONGS, ONE RUN</div>
-      <h1>Trust your first listen.</h1>
-      <p>
-        Start at 0.1 seconds. Unlock more to hear more; every wrong guess costs 500. Skip for
-        zero. Your run saves on this device, with no daily limit.
-      </p>
+    <div className="songless-game sl">
       {message && (
-        <p role="alert" className="error">
+        <p role="alert" className="sl-error">
           {message}
         </p>
       )}
-      {run && (
-        <div className="song-run-stats">
-          <strong>
-            <AnimatedNumber value={soloScore(run)} />
-            <small> / 50,000</small>
-          </strong>
-          <span>Song {run.index + 1} / 5</span>
-          <span>Best {best.toLocaleString()}</span>
-        </div>
-      )}
-      {!run || showOptions ? (
-        <>
-          <SongOptions tracks={tracks} value={options} onChange={setOptions} />
-          <button className="primary" onClick={start} disabled={!matchingCount}>
-            Start five-song run →
+      {onStart ? (
+        <div className="sl-start">
+          <h1>Guess the Song</h1>
+          <p className="sl-sub">Hear as little as you dare, then name the track.</p>
+          <button type="button" className="sl-play sl-solo" onClick={start} disabled={!matchingCount}>
+            <span aria-hidden="true">▶</span>Play solo
           </button>
-          {run && <button onClick={() => setShowOptions(false)}>Keep current run</button>}
-        </>
+          {onMultiplayer && (
+            <button type="button" className="sl-multi" onClick={onMultiplayer}>
+              Play multiplayer <span aria-hidden="true">›</span>
+            </button>
+          )}
+          <p className="sl-pool">
+            {matchingCount === null ? '…' : matchingCount.toLocaleString()} songs in the pool
+          </p>
+          <SongOptions tracks={tracks} value={options} onChange={setOptions} />
+          {run && (
+            <button type="button" className="sl-link" onClick={() => setShowOptions(false)}>
+              Keep current run
+            </button>
+          )}
+          {best > 0 && <p className="sl-fine">Best run {best.toLocaleString()} / 50,000</p>}
+        </div>
       ) : run.phase === 'finished' ? (
-        <div className="song-summary">
+        <div className="sl-summary">
           <h2>That’s your five.</h2>
-          <p>
-            <AnimatedNumber value={soloScore(run)} /> / 50,000 points
+          <p className="sl-final">
+            <AnimatedNumber value={soloScore(run)} /> <small>/ 50,000</small>
           </p>
           <ol>
             {run.results.map((r, i) => (
@@ -714,15 +805,17 @@ function SonglessSoloReady({ tracks }) {
                 <b>{tracks.find((t) => t.id === r.trackId)?.name}</b>
                 <span>
                   {r.skipped ? 'Skipped' : `${r.unlocked}s · ${r.wrong} wrong`} ·{' '}
-                  {r.points.toLocaleString()} points
+                  {r.points.toLocaleString()}
                 </span>
               </li>
             ))}
           </ol>
-          <button className="primary" onClick={start}>
-            Play another run →
+          <button type="button" className="sl-play" onClick={start}>
+            <span aria-hidden="true">▶</span>Play another run
           </button>
-          <button onClick={() => setShowOptions(true)}>Run options</button>
+          <button type="button" className="sl-link" onClick={() => setShowOptions(true)}>
+            Run options
+          </button>
         </div>
       ) : (
         <>
@@ -732,31 +825,22 @@ function SonglessSoloReady({ tracks }) {
             audio={audio}
             phase={run.phase}
             dispatch={dispatch}
-            stage={`SONG ${run.index + 1} / 5 · ${STAGES[run.index]}`}
+            stageIndex={run.index}
+            score={soloScore(run)}
+            position={`${run.index + 1} / 5`}
+            onBack={() => {
+              setOptions(run.settings)
+              setShowOptions(true)
+            }}
           />
           {reveal && (
-            <div className="song-reveal-next">
+            <div className="sl-next">
               <p>{run.results.at(-1).points.toLocaleString()} points for this song.</p>
-              <button className="primary" onClick={() => dispatch({ type: 'next' })}>
+              <button type="button" className="sl-play" onClick={() => dispatch({ type: 'next' })}>
                 {run.index === 4 ? 'See run results' : 'Next song →'}
               </button>
             </div>
           )}
-          <details>
-            <summary>Run options / start over</summary>
-            <p>
-              Changing filters begins a new five-song run. Your current run stays saved until
-              you start again.
-            </p>
-            <button
-              onClick={() => {
-                setOptions(run.settings)
-                setShowOptions(true)
-              }}
-            >
-              Choose run options
-            </button>
-          </details>
         </>
       )}
     </div>
@@ -774,7 +858,12 @@ export function SonglessLive({ room, action, connected }) {
     const timer = setInterval(() => setClock({ now: Date.now(), offset: offset.current }), 100)
     return () => clearInterval(timer)
   }, [])
-  const audio = useExcerptAudio(audioURL(g, room.phase), g.roundId, room.phase)
+  const audio = useExcerptAudio(
+    audioURL(g, room.phase),
+    g.roundId,
+    room.phase,
+    room.phase === 'reveal' || g.done ? 30 : g.unlocked,
+  )
   const seconds = Math.max(0, Math.ceil((g.deadline - clock.now - clock.offset) / 1000))
   return (
     <>

@@ -50,7 +50,7 @@ The **Club library** now uses copied recordings served through the private backe
 
 # Songless solo, competitive and cooperative
 
-Solo: choose filters, start5songs, Play clip for0.1s, unlock a longer window with the logarithmic slider, presets or+1s. Unlocking never reverses. Search title/artist, choose a recording, then Submit. Wrong guesses cost500from that song's remaining points; duplicate wrong guesses are rejected. Skip reveals for zero. Continue through five reveals/results. Current run and best save locally; reload/reopen Songless to recover. No daily limit. Narrow pools may repeat tracks.
+Solo: press Play solo (or open Run options to choose genre chips, artists, era, Hits only/Explicit), 5 songs per run, Play clip for0.1s, unlock a longer window with the logarithmic slider, presets or+1s. Unlocking never reverses. Search title/artist and pick a recording to submit the guess. Wrong guesses cost500from that song's remaining points; duplicate wrong guesses are rejected. Skip reveals for zero. Continue through five reveals/results. Current run and best save locally; reload/reopen Songless to recover. No daily limit. Narrow pools may repeat tracks.
 
 Scoring matches the published anchor values:0.1s10,000;0.5s7,388;1s6,417;3s5,093;10s4,006;30s3,500. Between anchors the implementation uses log interpolation; the hidden upstream curve is not claimed exact. Solo song scores floor at zero.
 

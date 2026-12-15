@@ -51,6 +51,7 @@ import {
   songlessAction,
   registerSongless,
   songCatalog,
+  initializeExternalSonglessCatalog,
 } from './games/songless.js'
 import { normalizeSongOptions, filterSongs } from '../shared/songless-rules.mjs'
 import { roomTypes } from '../shared/catalog.mjs'
@@ -784,4 +785,6 @@ tick.unref()
 const port = Number(process.env.PORT) || 3001
 const host =
   process.env.HOST || (process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1')
+if (process.env.SONGLESS_EXTERNAL_CATALOG !== '0')
+  await initializeExternalSonglessCatalog()
 http.listen(port, host, () => console.log(`Game server listening on ${host}:${port}`))

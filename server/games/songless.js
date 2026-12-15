@@ -12,12 +12,95 @@ import { sendBuffer } from '../media-response.js'
 import { originAllowed } from '../../shared/origin-rules.mjs'
 import { defaultMusicLibrary, resolveMusicPath } from './music-library.js'
 import { renderWavExcerpt } from './audio-render.js'
+import {
+  bucketGenres,
+  fetchExternalSonglessCatalog,
+  loadBundledSonglessCatalog,
+  normalizeCatalogText,
+  refreshExternalPreview,
+} from './songless-external.js'
 const key = () => randomBytes(24).toString('hex')
 const rng = () => randomInt(0, 2 ** 32) / 2 ** 32
-export const songCatalog = defaultMusicLibrary.map(({ id, name, artist, year, genres, cleanVerified, hit, difficulty }) => ({
-  id, name, artist, year, genres, cleanVerified, hit, difficulty,
+const localCatalog = defaultMusicLibrary.map(({ id, name, artist, year, genres, cleanVerified, hit, difficulty }) => ({
+  id, name, artist, year, genres: bucketGenres(genres), cleanVerified, hit, difficulty,
 }))
-const sourcesById = new Map(defaultMusicLibrary.map((track) => [track.id, track]))
+export let songCatalog = localCatalog
+let sourcesById = new Map(defaultMusicLibrary.map((track) => [track.id, track]))
+const externalPreviewCache = new Map()
+
+export async function initializeExternalSonglessCatalog(options = {}) {
+  try {
+    let externalTracks
+    try {
+      externalTracks = await fetchExternalSonglessCatalog(options)
+    } catch (error) {
+      console.warn(`Live Songless catalog unavailable (${error.message}); using bundled snapshot.`)
+      externalTracks = loadBundledSonglessCatalog()
+    }
+    const seen = new Set(
+      localCatalog.map((track) => `${normalizeCatalogText(track.name)}:${normalizeCatalogText(track.artist)}`),
+    )
+    const uniqueExternal = externalTracks.filter((track) => {
+      const pair = `${normalizeCatalogText(track.name)}:${normalizeCatalogText(track.artist)}`
+      if (seen.has(pair)) return false
+      seen.add(pair)
+      return true
+    })
+    songCatalog = [
+      ...localCatalog,
+      ...uniqueExternal.map((track) => ({
+        id: track.id,
+        name: track.name,
+        artist: track.artist,
+        year: track.year,
+        genres: track.genres,
+        cleanVerified: track.cleanVerified,
+        hit: track.hit,
+        difficulty: track.difficulty,
+      })),
+    ]
+    sourcesById = new Map([
+      ...defaultMusicLibrary.map((track) => [track.id, track]),
+      ...uniqueExternal.map((track) => [track.id, track]),
+    ])
+    return songCatalog.length
+  } catch (error) {
+    console.error(`Songless external catalog failed: ${error.message}`)
+    songCatalog = localCatalog
+    sourcesById = new Map(defaultMusicLibrary.map((track) => [track.id, track]))
+    return localCatalog.length
+  }
+}
+
+async function fetchPreviewBuffer(track) {
+  const cached = externalPreviewCache.get(track.id)
+  if (cached && cached.expires > Date.now()) return cached.buffer
+  let url = track.previewUrl
+  let response
+  if (url) {
+    try {
+      response = await fetch(url, { headers: { 'accept': 'audio/*' } })
+      if (!response.ok) response = null
+    } catch {
+      response = null
+    }
+  }
+  if (!response) {
+    url = await refreshExternalPreview(track)
+    if (!url) throw Error('Preview unavailable.')
+    track.previewUrl = url
+    response = await fetch(url, { headers: { 'accept': 'audio/*' } })
+  }
+  if (!response.ok) throw Error('Preview unavailable.')
+  const buffer = Buffer.from(await response.arrayBuffer())
+  if (!buffer.length) throw Error('Preview unavailable.')
+  if (externalPreviewCache.size >= 64) {
+    const oldest = externalPreviewCache.keys().next().value
+    externalPreviewCache.delete(oldest)
+  }
+  externalPreviewCache.set(track.id, { buffer, expires: Date.now() + 30 * 60 * 1000 })
+  return buffer
+}
 export const SONG_MS = 20000,
   REVEAL_MS = 6000,
   COUNTDOWN_MS = 3000
@@ -62,6 +145,7 @@ export function prefixWav(id, seconds) {
 export async function renderSonglessTrack(track, seconds) {
   const duration = clipLength(seconds)
   if (!track?.id) throw Error('Recording not found.')
+  if (track.source === 'external') return fetchPreviewBuffer(track)
   if (samples.has(track.id)) return prefixWav(track.id, duration)
   return renderWavExcerpt(resolveMusicPath(track), duration, 0, 22050)
 }
@@ -230,7 +314,12 @@ export function registerSongless(app, rooms, { allowedOrigins = [] } = {}) {
   app.get('/api/songless/catalog', (_req, res) => res.json({ tracks: songCatalog }))
   app.get('/api/songless/solo/:id', async (req, res) => {
     try {
-      sendBuffer(req, res, await renderSonglessWav(req.params.id, Number(req.query.seconds)), 'audio/wav')
+      const track = sourcesById.get(req.params.id)
+      if (!track) return res.status(404).end()
+      const seconds = Number(req.query.seconds)
+      const data = await renderSonglessWav(req.params.id, seconds)
+      const contentType = track.source === 'external' ? 'audio/mp4' : 'audio/wav'
+      sendBuffer(req, res, data, contentType)
     } catch {
       res.status(400).json({ error: 'Invalid song or clip length.' })
     }
@@ -245,7 +334,9 @@ export function registerSongless(app, rooms, { allowedOrigins = [] } = {}) {
       const seconds = room.phase === 'reveal' || s.done ? 30 : s.unlocked
       // Query strings cannot request more than this player's authoritative unlock.
       try {
-        return sendBuffer(req, res, await renderSonglessWav(g.trackId, seconds), 'audio/wav')
+        const track = sourcesById.get(g.trackId)
+        const data = await renderSonglessWav(g.trackId, seconds)
+        return sendBuffer(req, res, data, track?.source === 'external' ? 'audio/mp4' : 'audio/wav')
       } catch {
         return res.status(404).end()
       }
