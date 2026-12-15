@@ -1,5 +1,5 @@
 import AnimatedNumber from '../club/AnimatedNumber'
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import './songless-ui.css'
 import {
   DEFAULT_SONG_OPTIONS,
@@ -7,6 +7,7 @@ import {
   clipPoints,
   createSoloRun,
   filterSongs,
+  rankSongMatches,
   restoreSoloRun,
   soloAction,
   soloScore,
@@ -79,12 +80,9 @@ export function SongOptions({ tracks, value, onChange }) {
   for (const t of artistPool) artistCounts.set(t.artist, (artistCounts.get(t.artist) || 0) + 1)
   const needle = artistQuery.trim().toLowerCase()
   const ranked = [...artistCounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-  const visible = [
-    ...value.artists.map((name) => [name, artistCounts.get(name) || 0]),
-    ...ranked.filter(
-      ([name]) => !value.artists.includes(name) && (!needle || name.toLowerCase().includes(needle)),
-    ),
-  ].slice(0, needle ? 60 : 40)
+  const visible = ranked
+    .filter(([name]) => !needle || name.toLowerCase().includes(needle))
+    .slice(0, needle ? 60 : 40)
   const artistTotal = new Set(tracks.map((t) => t.artist)).size
   const matchingCount = matchingTrackCount(tracks, value)
   const toggle = (list, item, max = Infinity) =>
@@ -324,11 +322,11 @@ function useExcerptAudio(url, identity, phase, duration = 30) {
     source = useRef(null),
     generation = useRef(0),
     abort = useRef(null),
-    gainNode = useRef(null),
     [playing, setPlaying] = useState(false),
     [error, setError] = useState(''),
     [enabled, setEnabled] = useState(false),
-    [volume, setVolume] = useState(0.7)
+    [elapsed, setElapsed] = useState(0),
+    startedAt = useRef(0)
   function stopPlayback() {
     generation.current++
     abort.current?.abort()
@@ -365,8 +363,6 @@ function useExcerptAudio(url, identity, phase, duration = 30) {
       const node = context.current.createBufferSource(),
         gain = context.current.createGain()
       node.buffer = buffer
-      gain.gain.value = volume
-      gainNode.current = gain
       node.connect(gain)
       gain.connect(context.current.destination)
       source.current = node
@@ -377,6 +373,8 @@ function useExcerptAudio(url, identity, phase, duration = 30) {
         }
       }
       node.start(0, 0, Math.min(duration, buffer.duration))
+      startedAt.current = context.current.currentTime
+      setElapsed(0)
       setPlaying(true)
     } catch (e) {
       if (e.name !== 'AbortError' && version === generation.current) {
@@ -411,11 +409,17 @@ function useExcerptAudio(url, identity, phase, duration = 30) {
       onCleanup()
     }
   }, [])
-  function changeVolume(value) {
-    setVolume(value)
-    if (gainNode.current) gainNode.current.gain.value = value
-  }
-  return { playing, error, play, stop, volume, setVolume: changeVolume }
+  useEffect(() => {
+    if (!playing) return
+    let frame
+    const tick = () => {
+      if (context.current) setElapsed(Math.min(duration, context.current.currentTime - startedAt.current))
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [playing, duration])
+  return { playing, error, play, stop, elapsed }
 }
 function waveformBars(seed, count = 96) {
   let state = 2166136261
@@ -449,11 +453,7 @@ function SongRound({
   const reveal = phase === 'reveal' || game.done,
     canGuess = phase === 'playing' && !game.done && (!live || game.eligible) && !disabled
   const currentDraft = Math.max(draft, game.unlocked)
-  const matches = query.trim()
-    ? game.catalog
-        .filter((t) => (t.name + ' ' + t.artist).toLowerCase().includes(query.trim().toLowerCase()))
-        .slice(0, 8)
-    : []
+  const matches = rankSongMatches(game.catalog, query)
   const bars = waveformBars(game.roundId)
   function unlock(seconds) {
     audio.stop()
@@ -468,7 +468,7 @@ function SongRound({
   const amount = Math.max(0, clipPoints(game.unlocked) - (live ? 0 : 500 * game.wrong.length))
   const label = (n) => (n < 1 ? n.toFixed(2) : n.toFixed(1)) + 's'
   return (
-    <div className="sl-round">
+    <div className="sl-round" data-stage={stageIndex ?? Math.max(0, STAGES.indexOf(stage))}>
       {stageIndex !== null ? (
         <ol className="sl-stages" aria-label="Difficulty stages">
           {STAGES.map((name, i) => (
@@ -529,6 +529,13 @@ function SongRound({
             />
           ))}
         </div>
+        {audio.playing && (
+          <span
+            className="sl-progress"
+            aria-hidden="true"
+            style={{ left: Math.min(1, toPosition(Math.max(audio.elapsed, 0.1))) * 100 + '%' }}
+          />
+        )}
         {!reveal && (
           <>
             <span className="sl-playhead" style={{ left: toPosition(currentDraft) * 100 + '%' }}>
@@ -546,6 +553,7 @@ function SongRound({
               disabled={!canGuess}
               onChange={(e) => setDraft(Math.max(game.unlocked, fromPosition(Number(e.target.value) / 1000)))}
               onPointerUp={() => unlock(currentDraft)}
+              onPointerCancel={() => unlock(currentDraft)}
               onKeyUp={() => unlock(currentDraft)}
               onBlur={() => {
                 if (currentDraft > game.unlocked) unlock(currentDraft)
@@ -646,18 +654,6 @@ function SongRound({
           )}
         </div>
       )}
-      <label className="sl-volume">
-        Volume
-        <input
-          aria-label="Song clip volume"
-          type="range"
-          min="0"
-          max="1"
-          step="0.05"
-          value={audio.volume}
-          onChange={(e) => audio.setVolume(Number(e.target.value))}
-        />
-      </label>
       {(message || game.wrong.length > 0 || game.done) && (
         <p role="status" className="sl-note">
           {message ||
@@ -742,6 +738,8 @@ function SonglessSoloReady({ tracks, onMultiplayer }) {
       setMessage(e.message)
     }
   }
+  const settings = run?.settings,
+    pool = useMemo(() => (settings ? filterSongs(tracks, settings) : []), [tracks, settings])
   const song = run && tracks.find((t) => t.id === run.plan[run.index]),
     reveal = run && run.phase !== 'playing'
   const game =
@@ -752,7 +750,7 @@ function SonglessSoloReady({ tracks, onMultiplayer }) {
           wrong: run.wrong,
           done: reveal ? (run.results.at(-1).skipped ? 'skipped' : 'correct') : false,
           answer: reveal ? song : null,
-          catalog: tracks,
+          catalog: pool,
           clip: `/api/songless/solo/${song.id}?seconds=${reveal ? 30 : run.unlocked}`,
         }
       : null
@@ -764,7 +762,7 @@ function SonglessSoloReady({ tracks, onMultiplayer }) {
   )
   const onStart = !run || showOptions
   return (
-    <div className="songless-game sl">
+    <div className="songless-game sl" data-stage={onStart ? undefined : run.index}>
       {message && (
         <p role="alert" className="sl-error">
           {message}

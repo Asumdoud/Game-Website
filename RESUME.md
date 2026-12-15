@@ -1,5 +1,11 @@
 # Resume checkpoint — main integration
 
+# Songless UI refinements — 2026-12-14
+
+PR #19 merged. Follow-up on this branch: stronger highlight for toggled chips/presets/artists; artist list keeps a stable order (selected artists only highlight); volume bar removed; accent colour follows stage (green, yellow, orange, red, dark red); song search limited to the run's filtered pool (solo client-side, live via server-filtered catalog) and ranked artist-first via `rankSongMatches` in `shared/songless-rules.mjs`; drag scrub sets custom clip length (touch-action/pointercancel hardened); a progress marker travels the waveform while a clip plays.
+
+Verification: songless tests 11/11, lint and build pass. NOT verified: Safari/390px visual and drag/playback behaviour (Safari automation was blocked by the active-user guard). Next: Safari check of these controls, then open a new PR (previous one is merged).
+
 # Songless reference UI and roster — 2026-12-15
 
 Songless client restyled to match Play Daily (dark card, stage bar, Worth now, waveform/scrub, presets, Play/+1s/Skip, search-to-guess, collapsible Run options with genre chips+counts, artist list, era sliders, Hits only/Explicit allowed). New `client/src/games/songless-ui.css`. Genres normalised to Pop, Hip-Hop, Alternative, Rock, Dance, R&B, Country, Other; `hitsOnly` defaults to true like the reference. A gzipped snapshot of the 6,637-track corpus (`server/games/data/songless-corpus.json.gz`) is the fallback when the live fetch fails, so a failed startup fetch no longer leaves only the 8 club songs. Restart/redeploy the server to see the full roster.

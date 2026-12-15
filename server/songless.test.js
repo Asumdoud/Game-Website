@@ -273,3 +273,14 @@ test('bundled snapshot and genre buckets give the full Play Daily roster', async
   assert.deepEqual([...found].sort(), [...SONGLESS_GENRES].sort())
   assert.deepEqual(bucketGenres(['Soft Rock', 'Pop/Rock', 'Disco']), ['Pop', 'Rock', 'Dance'])
 })
+
+test('song search ranks artist matches before title matches', async () => {
+  const { rankSongMatches } = await import('../shared/songless-rules.mjs')
+  const catalog = [
+    { id: 1, name: '21 Guns', artist: 'Green Day' },
+    { id: 2, name: 'Sweet Child O’ Mine', artist: "Guns N' Roses" },
+    { id: 3, name: 'Other', artist: 'Someone' },
+  ]
+  assert.deepEqual(rankSongMatches(catalog, 'guns').map((t) => t.id), [2, 1])
+  assert.deepEqual(rankSongMatches(catalog, ''), [])
+})
