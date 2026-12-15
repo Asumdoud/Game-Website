@@ -2,7 +2,7 @@
 
 ## Block Blast desktop revision — 2026-12-14
 
-The former Tile Fit is presented as **Block Blast** for new runs. It remains desktop-first, and the owner prohibited Safari/CUA checks. Local `main` now contains the merged tree for implementation commit `b14697b` and fetched `origin/main` at `1dc9641`; post-merge checks passed. The merge commit and normal push are still pending. Do not deploy or publish.
+The former Tile Fit is presented as **Block Blast** for new runs. It remains desktop-first, and the owner prohibited Safari/CUA checks. The Block Blast implementation commit `b14697b` was merged with fetched `origin/main` at `1dc9641` by merge commit `bb64c30775cb32ebe20d6ba26de7f93c64d618a3`, then pushed normally to `origin/main`. `git ls-remote` confirmed the remote ref and local `main` match at that hash. No deployment or publication was performed.
 
 **Research and fidelity boundary:** Apple’s official [Block Blast App Store listing](https://apps.apple.com/us/app/block-blast/id1617391485) confirms an 8×8 board, clearing rows or columns, combos and planning ahead, but not exact scoring, refill timing or piece-generation probabilities. [Block-Blast.gg’s how-to-play guide](https://block-blast.gg/how-to-play) is independent and unaffiliated, so its detailed mechanics are secondary guidance only. This is a desktop adaptation, not an exact clone.
 
@@ -10,7 +10,7 @@ The former Tile Fit is presented as **Block Blast** for new runs. It remains des
 
 **Merged-tree verification:** `npm test` passed 258, failed 0, skipped 2; `npm run lint` passed with 0 warnings/errors; `npm run build` passed with the existing Word Hunt chunk warning; `git diff --cached --check` and `git diff --check` passed. The archive integration fixture now reflects the current `Hits only` default and explicitly disables it when checking incomplete non-hit archive eligibility; no production Songless code changed. Do not infer live gameplay from these checks. No Safari, CUA, mobile, physical-device or hosted gameplay testing was performed.
 
-**Next:** finalize the verified merge commit, then push `main` normally as requested. Do not force-push or deploy; if direct push is rejected, stop and report. Preserve unrelated untracked files. The next game implementation remains Play Daily `/fermi`. If CloudDocs/FileProvider offloads assets again, restore coordinated access without changing contents.
+**Next:** Play Daily `/fermi` remains the next game implementation. Keep the site undeployed and preserve unrelated untracked work. If CloudDocs/FileProvider offloads assets again, restore coordinated access without changing contents.
 
 # Songless UI refinements — 2026-12-14
 
