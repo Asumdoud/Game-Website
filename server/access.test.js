@@ -46,6 +46,17 @@ test('private gate protects app/media, creates an HttpOnly session and revokes l
     body: new URLSearchParams({ password: 'wrong' }),
   })
   assert.equal(previewWrong.status, 401)
+  const previewLogin = await fetch(base + '/login', {
+    method: 'POST',
+    headers: {
+      Origin: 'https://codex-mobile-cards.game-website-ez4.pages.dev',
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: new URLSearchParams({ password: 'test-only-password', next: '/?room=ABCDEF' }),
+    redirect: 'manual',
+  })
+  assert.equal(previewLogin.status, 303)
+  assert.equal(previewLogin.headers.get('location'), '/?room=ABCDEF')
   const externalOrigin = await fetch(base + '/login', {
     method: 'POST',
     headers: {

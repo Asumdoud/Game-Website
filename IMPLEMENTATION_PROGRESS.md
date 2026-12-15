@@ -15,6 +15,13 @@
 - Unit rules: 7/7 passed. Real-client multiplayer integration: 1/1 passed with external loading disabled by test fixture. Live startup smoke test returned a valid 967,485-byte Arctic Monkeys AAC preview and the merged catalog counts above.
 - `npm run lint` passed; `npm run build` passed with existing chunk advisories; `git diff --check` passed. Physical 390px touch, hosted playback, Safari AAC decode and exact 6637-song gameplay remain unverified. No deployment or push performed.
 
+## Cloudflare Pages branch-preview sign-in fix — 2026-12-14
+- Shared origin parsing now normalizes HTTPS origin entries and Cloudflare Pages/Workers project roots. A branch-preview or sibling preview remains approved when `CLIENT_ORIGIN` contains either the production or any branch host for the same project.
+- Login POSTs from approved branch previews now get normal 401/redirect behavior instead of origin rejection. Valid sessions and cookies continue through the Pages proxy.
+- The Pages Function rewrites absolute backend login redirects back to the current branch-preview origin, preventing a successful login or logout from escaping to the backend hostname.
+- Focused origin/access/Pages verification: 22 passed, including valid and invalid preview-origin logins, project-root matching and absolute redirect rewriting. Lint and build pass. Full suite reached 243 passed, 2 skipped and 2 environment-fixture failures: missing Bandle private-media byte range and unavailable `ffmpeg`.
+- No live deployment or hosted browser verification was performed.
+
 ## Security hardening — 2026-12-14
 - Private Socket.IO connections now retain the authenticated club-session handle and are disconnected on logout or session expiry; room actions remain server-authoritative.
 - Room codes now use 96 random bits and the client accepts 24 uppercase hexadecimal characters. Unauthenticated joins are limited to 30 attempts per session/IP per minute.

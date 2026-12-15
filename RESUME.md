@@ -45,6 +45,14 @@ Untested: exact 390px physical-device touch/audio, hosted HTTPS/Cloudflare playb
 
 Next: run a hosted or real-Safari 390px check for external previews and the new decade/genre controls. If Apple preview availability or catalog freshness regresses, add a curated/hosted fallback list or owner-supplied list. Do not deploy or push. Preserve Umbrel/Jellyfin originals and private-media contents.
 
+# Cloudflare Pages branch-preview sign-in fix — 2026-12-14
+
+Updated the shared origin rules and Pages proxy for branch-preview logins. Cloudflare Pages/Workers project roots now accept production and sibling branch-preview HTTPS origins even if `CLIENT_ORIGIN` was configured with one branch host. The sign-in gate returns password validation or creates the normal 14-day session for approved branch origins instead of a 403. The Pages proxy rewrites absolute backend redirects back onto the active preview hostname, preserving the post-login route and room query.
+
+Verification: focused `origin-rules/access/pages` tests passed 22/22, including valid and invalid preview logins and absolute redirect rewriting. `npm run lint` passed and `npm run build` passed. Full `npm test`: 243 passed, 2 skipped, 2 failed; the failures remain environment fixtures, with no private-media Bandle byte range at the test path and `ffmpeg` unavailable for the Songless archive renderer. Existing source changes are not deployed or pushed. Hosted branch-preview login, post-login API, Socket.IO, audio and 390px touch behavior remain unverified.
+
+Next: deploy/push only with separate authorization, configure `CLIENT_ORIGIN` if needed for the actual Cloudflare project, then verify a real branch preview from sign-in through API/media/Socket.IO and 390px touch interactions. Do not deploy or alter Jellyfin/Umbrel originals.
+
 # Security hardening — 2026-12-14
 
 Reviewed the private access and multiplayer security paths and applied the applicable fixes. Established Socket.IO connections now retain their club-session handle, are disconnected on logout, and are closed by the server when the session expires. Room identifiers now use 96 bits of randomness (24 uppercase hex characters), client validation accepts the new format, unauthenticated room joins are limited to 30 attempts per session/IP per minute, and the lockfile updates Engine.IO, Socket.IO adapter and `ws` to patched versions. No deployment or push was performed.

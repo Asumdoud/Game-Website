@@ -132,6 +132,25 @@ function rateLimitedStatus(response) {
   return Response.json({ state: 'rate-limited' }, { status: 429, headers })
 }
 
+function keepPagesLocation(response, incoming, backend) {
+  const location = response.headers.get('Location')
+  if (!location) return response
+  let target
+  try {
+    target = new URL(location, backend.origin)
+  } catch {
+    return response
+  }
+  if (target.origin !== backend.origin) return response
+  const headers = new Headers(response.headers)
+  headers.set('Location', incoming.origin + target.pathname + target.search + target.hash)
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  })
+}
+
 export function createPagesHandler(fetcher = fetch) {
   return async function onRequest(context) {
     const { request, env } = context
@@ -237,7 +256,7 @@ export function createPagesHandler(fetcher = fetch) {
         )
         if (incoming.pathname === '/login' && navigation && response.status >= 500)
           return waitingResponse(backend, Boolean(env.WAKE_COORDINATOR))
-        return response
+        return keepPagesLocation(response, incoming, backend)
       }
       const check = await fetcher(
         new Request(new URL('/api/access', backend), {
