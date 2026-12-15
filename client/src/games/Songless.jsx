@@ -1,6 +1,7 @@
 import AnimatedNumber from '../club/AnimatedNumber'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import './songless-ui.css'
+import { clampSonglessUnlockTarget, songlessPlayIntent, songlessPositionToSeconds } from './songless-scrub.mjs'
 import {
   DEFAULT_SONG_OPTIONS,
   STAGES,
@@ -430,8 +431,6 @@ function waveformBars(seed, count = 96) {
   })
 }
 const toPosition = (seconds) => Math.log(Math.max(seconds, 0.1) / 0.1) / Math.log(300)
-const fromPosition = (position) =>
-  Math.round(0.1 * Math.pow(300, Math.min(1, Math.max(0, position))) * 10) / 10
 function SongRound({
   game,
   phase,
@@ -448,15 +447,44 @@ function SongRound({
   onBack,
 }) {
   const [query, setQuery] = useState(''),
-    [draft, setDraft] = useState(game.unlocked),
+    [draftSelection, setDraftSelection] = useState(() => ({
+      roundId: game.roundId,
+      seconds: game.unlocked,
+    })),
     [message, setMessage] = useState('')
+  const playAfterUnlock = useRef(null)
   const reveal = phase === 'reveal' || game.done,
     canGuess = phase === 'playing' && !game.done && (!live || game.eligible) && !disabled
-  const currentDraft = Math.max(draft, game.unlocked)
+  const draft = draftSelection.roundId === game.roundId ? draftSelection.seconds : game.unlocked
+  const currentDraft = clampSonglessUnlockTarget(draft, game.unlocked)
+  const playIntent = songlessPlayIntent({
+    playing: audio.playing,
+    selectedSeconds: reveal ? game.unlocked : currentDraft,
+    unlockedSeconds: game.unlocked,
+  })
   const matches = rankSongMatches(game.catalog, query)
   const bars = waveformBars(game.roundId)
-  function unlock(seconds) {
+  function setDraft(seconds) {
+    setDraftSelection({ roundId: game.roundId, seconds })
+  }
+  const resumeAfterUnlock = useEffectEvent(() => {
+    const pending = playAfterUnlock.current
+    if (!pending) return
+    if (pending.roundId !== game.roundId || phase !== 'playing' || game.done) {
+      playAfterUnlock.current = null
+      return
+    }
+    if (game.unlocked + 1e-6 < pending.seconds) return
+    playAfterUnlock.current = null
+    audio.play()
+  })
+  useEffect(() => {
+    resumeAfterUnlock()
+  }, [game.roundId, game.unlocked, phase, game.done])
+  function unlock(seconds, shouldPlay = false) {
     audio.stop()
+    setDraft(seconds)
+    playAfterUnlock.current = shouldPlay ? { roundId: game.roundId, seconds } : null
     dispatch({ type: 'unlock', seconds, roundId: game.roundId })
   }
   function choose(trackId) {
@@ -466,7 +494,17 @@ function SongRound({
     setMessage('')
   }
   const amount = Math.max(0, clipPoints(game.unlocked) - (live ? 0 : 500 * game.wrong.length))
-  const label = (n) => (n < 1 ? n.toFixed(2) : n.toFixed(1)) + 's'
+  const label = (n) => n.toFixed(2) + 's'
+  function togglePlayback() {
+    const intent = songlessPlayIntent({
+      playing: audio.playing,
+      selectedSeconds: reveal ? game.unlocked : currentDraft,
+      unlockedSeconds: game.unlocked,
+    })
+    if (intent.type === 'pause') audio.stop()
+    else if (intent.type === 'unlock-and-play') unlock(intent.seconds, true)
+    else audio.play()
+  }
   return (
     <div className="sl-round" data-stage={stageIndex ?? Math.max(0, STAGES.indexOf(stage))}>
       {stageIndex !== null ? (
@@ -525,7 +563,13 @@ function SongRound({
             <i
               key={i}
               style={{ height: height + '%' }}
-              data-open={reveal || i / bars.length <= toPosition(currentDraft) + 0.001}
+              data-open={reveal || i / bars.length <= toPosition(game.unlocked) + 0.001}
+              data-pending={
+                !reveal &&
+                currentDraft - game.unlocked > 1e-6 &&
+                i / bars.length > toPosition(game.unlocked) + 0.001 &&
+                i / bars.length <= toPosition(currentDraft) + 0.001
+              }
             />
           ))}
         </div>
@@ -543,21 +587,21 @@ function SongRound({
             </span>
             <input
               className="sl-scrub"
-              aria-label="Unlock song audio"
-              aria-valuetext={label(currentDraft)}
+              aria-label="Select clip length to unlock"
+              aria-valuetext={
+                currentDraft - game.unlocked > 1e-6
+                  ? label(currentDraft) + '; press Play to unlock'
+                  : label(game.unlocked) + ' already unlocked'
+              }
               type="range"
               min="0"
               max="1000"
               step="1"
               value={toPosition(currentDraft) * 1000}
               disabled={!canGuess}
-              onChange={(e) => setDraft(Math.max(game.unlocked, fromPosition(Number(e.target.value) / 1000)))}
-              onPointerUp={() => unlock(currentDraft)}
-              onPointerCancel={() => unlock(currentDraft)}
-              onKeyUp={() => unlock(currentDraft)}
-              onBlur={() => {
-                if (currentDraft > game.unlocked) unlock(currentDraft)
-              }}
+              onChange={(e) =>
+                setDraft(clampSonglessUnlockTarget(songlessPositionToSeconds(Number(e.target.value) / 1000), game.unlocked))
+              }
             />
           </>
         )}
@@ -588,10 +632,16 @@ function SongRound({
           type="button"
           className="sl-play"
           disabled={!game.clip || disabled}
-          onClick={() => (audio.playing ? audio.stop() : audio.play())}
+          onClick={togglePlayback}
         >
           <span aria-hidden="true">{audio.playing ? '❚❚' : '▶'}</span>
-          {audio.playing ? 'Pause' : reveal ? 'Play answer' : `Play ${label(game.unlocked)}`}
+          {audio.playing
+            ? 'Pause'
+            : reveal
+              ? 'Play answer'
+              : playIntent.type === 'unlock-and-play'
+                ? `Play to unlock ${label(currentDraft)}`
+                : `Play ${label(game.unlocked)}`}
         </button>
         {!reveal && (
           <>
@@ -600,7 +650,7 @@ function SongRound({
               className="sl-pill sl-more"
               aria-label="Hear 1s more, continuing from where the last clip stopped"
               disabled={!canGuess || game.unlocked >= 30}
-              onClick={() => unlock(Math.min(30, Math.round((game.unlocked + 1) * 10) / 10))}
+              onClick={() => unlock(Math.min(30, game.unlocked + 1))}
             >
               + 1s
             </button>

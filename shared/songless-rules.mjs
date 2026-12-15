@@ -20,7 +20,7 @@ export const DEFAULT_SONG_OPTIONS = {
 export function clipLength(value) {
   if (!Number.isFinite(value) || value < 0.1 || value > 30)
     throw Error('Choose between 0.1 and 30 seconds.')
-  return Math.round(value * 10) / 10
+  return Math.round(value * 1000) / 1000
 }
 // Published reference anchors; log interpolation between them, not a claim about its hidden curve.
 export function clipPoints(seconds) {

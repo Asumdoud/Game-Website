@@ -367,6 +367,9 @@
 .sl-wave.is-playing .sl-bars i[data-open='true'] {
   background: var(--sl-green);
 }
+.sl-bars i[data-pending='true'] {
+  background: #667d6b;
+}
 .sl-playhead {
   position: absolute;
   top: -10px;
