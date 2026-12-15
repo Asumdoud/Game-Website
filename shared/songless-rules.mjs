@@ -197,3 +197,33 @@ export function restoreSoloRun(value, tracks) {
     return null
   }
 }
+
+const plain = (text) =>
+  String(text)
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+// Artist matches outrank title matches, so "Guns" lists Guns N' Roses before 21 Guns.
+export function rankSongMatches(catalog, query, limit = 30) {
+  const q = plain(query)
+  if (!q) return []
+  const ranked = []
+  for (const t of catalog) {
+    const artist = plain(t.artist),
+      name = plain(t.name)
+    let tier = 9
+    if (artist.startsWith(q)) tier = 0
+    else if ((' ' + artist).includes(' ' + q)) tier = 1
+    else if (artist.includes(q)) tier = 2
+    else if (name.startsWith(q)) tier = 3
+    else if ((' ' + name).includes(' ' + q)) tier = 4
+    else if (q.split(' ').every((w) => (artist + ' ' + name).includes(w))) tier = 5
+    if (tier < 9) ranked.push([tier, t])
+  }
+  return ranked
+    .sort((a, b) => a[0] - b[0] || a[1].artist.localeCompare(b[1].artist) || a[1].name.localeCompare(b[1].name))
+    .slice(0, limit)
+    .map(([, t]) => t)
+}

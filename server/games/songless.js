@@ -236,7 +236,8 @@ export function songlessView(room, player, now = Date.now()) {
     answer: shown ? answer(room) : null,
     solved: room.players.filter((p) => g.slots[p.id]?.done === 'correct').map((p) => p.id),
     messages: g.messages.slice(-40),
-    catalog: songCatalog.map(({ id, name, artist }) => ({ id, name, artist })),
+    catalog: filterSongs(songCatalog, room.songOptions)
+      .map(({ id, name, artist }) => ({ id, name, artist })),
   }
 }
 const normalize = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '')

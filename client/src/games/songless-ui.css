@@ -141,8 +141,48 @@
 }
 .sl-chips button[aria-pressed='true'],
 .sl-artists button[aria-pressed='true'] {
-  background: var(--sl-green-soft);
-  color: #e9fff0;
+  background: var(--sl-green);
+  color: var(--sl-green-ink);
+  font-weight: 600;
+}
+.sl-chips button[aria-pressed='true'] small,
+.sl-artists button[aria-pressed='true'] small {
+  color: inherit;
+  opacity: 0.75;
+}
+.sl-artists button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--sl-green-ink);
+}
+.sl[data-stage='1'],
+.sl-round[data-stage='1'] {
+  --sl-green: #f2d84b;
+  --sl-green-ink: #2e2700;
+}
+.sl[data-stage='2'],
+.sl-round[data-stage='2'] {
+  --sl-green: #f5a04a;
+  --sl-green-ink: #301a00;
+}
+.sl[data-stage='3'],
+.sl-round[data-stage='3'] {
+  --sl-green: #ee5d50;
+  --sl-green-ink: #2c0703;
+}
+.sl[data-stage='4'],
+.sl-round[data-stage='4'] {
+  --sl-green: #b3262f;
+  --sl-green-ink: #fff;
+}
+.sl-progress {
+  position: absolute;
+  top: -10px;
+  bottom: 28px;
+  width: 3px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: var(--sl-green);
+  box-shadow: 0 0 0 1px #000;
+  pointer-events: none;
 }
 .sl-artist-search {
   box-sizing: border-box;
@@ -365,6 +405,7 @@
   margin: 0;
   opacity: 0;
   cursor: ew-resize;
+  touch-action: none;
 }
 .sl-end {
   position: absolute;
@@ -387,8 +428,9 @@
   color: var(--sl-muted);
 }
 .sl-presets button[aria-pressed='true'] {
-  background: #3c3c3c;
-  color: var(--sl-text);
+  background: var(--sl-green);
+  color: var(--sl-green-ink);
+  font-weight: 600;
 }
 .sl-presets button:disabled {
   opacity: 0.35;
@@ -454,17 +496,6 @@
 .sl-search li span {
   color: var(--sl-muted);
   font-size: 13px;
-}
-.sl-volume {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--sl-muted);
-  font-size: 13px;
-}
-.sl-volume input {
-  flex: 1;
-  accent-color: var(--sl-green);
 }
 .sl-note,
 .sl-error {
@@ -543,4 +574,14 @@
   .sl-multi:active {
     transform: scale(0.98);
   }
+}
+
+.sl-stages li:nth-child(1) span { --seg: #84d79a; }
+.sl-stages li:nth-child(2) span { --seg: #f2d84b; }
+.sl-stages li:nth-child(3) span { --seg: #f5a04a; }
+.sl-stages li:nth-child(4) span { --seg: #ee5d50; }
+.sl-stages li:nth-child(5) span { --seg: #b3262f; }
+.sl-stages [data-done='true'] span,
+.sl-stages [aria-current='step'] span {
+  background: var(--seg);
 }
