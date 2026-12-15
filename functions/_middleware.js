@@ -8,10 +8,11 @@ function startupPage(backend, serverWake) {
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Starting the club</title>
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#2b2041,#111018 65%);color:#f5f2fb;font:16px system-ui,sans-serif}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:#111018;color:#f5f2fb;font:16px system-ui,sans-serif}
 main{box-sizing:border-box;width:min(430px,calc(100% - 32px));padding:35px;border:1px solid #454052;border-radius:16px;background:#201d29;box-shadow:0 25px 90px #0003}
 small{letter-spacing:.15em;color:#b89aff}h1{font-size:32px;letter-spacing:-.05em}p{color:#b2aabd;line-height:1.6}
-button{font:inherit;border:0;border-radius:8px;padding:13px;background:#b89aff;color:#211939;font-weight:700;cursor:pointer}
+button{min-height:48px;font:inherit;border:0;border-radius:8px;padding:13px 16px;background:#b89aff;color:#211939;font-weight:700;cursor:pointer}
+@media(max-width:600px){body{padding:16px}main{width:100%;padding:24px}h1{font-size:28px}button{width:100%;font-size:16px}}
 </style>
 <main><small>✳ AFTERHOURS GAME CLUB</small><h1 id="title">Waking up the club</h1>
 <p id="message" role="status" aria-live="polite">The server is starting. This can take a minute or two; we'll bring you to sign-in when it's ready.</p>
@@ -131,6 +132,25 @@ function rateLimitedStatus(response) {
   return Response.json({ state: 'rate-limited' }, { status: 429, headers })
 }
 
+function keepPagesLocation(response, incoming, backend) {
+  const location = response.headers.get('Location')
+  if (!location) return response
+  let target
+  try {
+    target = new URL(location, backend.origin)
+  } catch {
+    return response
+  }
+  if (target.origin !== backend.origin) return response
+  const headers = new Headers(response.headers)
+  headers.set('Location', incoming.origin + target.pathname + target.search + target.hash)
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  })
+}
+
 export function createPagesHandler(fetcher = fetch) {
   return async function onRequest(context) {
     const { request, env } = context
@@ -236,7 +256,7 @@ export function createPagesHandler(fetcher = fetch) {
         )
         if (incoming.pathname === '/login' && navigation && response.status >= 500)
           return waitingResponse(backend, Boolean(env.WAKE_COORDINATOR))
-        return response
+        return keepPagesLocation(response, incoming, backend)
       }
       const check = await fetcher(
         new Request(new URL('/api/access', backend), {

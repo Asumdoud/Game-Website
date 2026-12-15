@@ -18,6 +18,7 @@ import {
   scoreBreakdown,
 } from '../../shared/bandle-rules.mjs'
 import { sendBuffer } from '../media-response.js'
+import { originAllowed } from '../../shared/origin-rules.mjs'
 import { renderWavExcerpt } from './audio-render.js'
 import { defaultMusicLibrary, safeArchivePath } from './music-library.js'
 
@@ -408,7 +409,7 @@ export function registerBandle(app, rooms, {
   app.use('/api/bandle', express.json({ limit: '16kb', type: 'application/json' }))
   app.use('/api/bandle', (req, res, next) => {
     const origin = req.headers.origin
-    if (origin && !allowedOrigins.includes(origin)) return res.status(403).end()
+    if (!originAllowed(origin, allowedOrigins)) return res.status(403).end()
     if (origin) {
       res.setHeader('Access-Control-Allow-Origin', origin)
       res.setHeader('Access-Control-Allow-Credentials', 'true')

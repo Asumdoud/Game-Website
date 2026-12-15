@@ -10,6 +10,8 @@ test('private gate protects app/media, creates an HttpOnly session and revokes l
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   const app = express(),
     gate = createAccessGate({ password: 'test-only-password', production: false, sessionFile: join(dir, 'sessions') })
+  const revoked = []
+  gate.onSessionRevoked((key) => revoked.push(key))
   app.use(gate.middleware)
   app.get('/', (_req, res) => res.send('private app'))
   app.get('/api/library/audio/test', (_req, res) => res.send('private audio'))
@@ -32,6 +34,40 @@ test('private gate protects app/media, creates an HttpOnly session and revokes l
     await (await fetch(base + '/login?next=%2F%3Froom%3DABCDEF')).text(),
     /name="next" value="\/\?room=ABCDEF"/,
   )
+
+  const previousClientOrigin = process.env.CLIENT_ORIGIN
+  process.env.CLIENT_ORIGIN = 'https://game-website-ez4.pages.dev'
+  const previewWrong = await fetch(base + '/login', {
+    method: 'POST',
+    headers: {
+      Origin: 'https://codex-mobile-cards.game-website-ez4.pages.dev',
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: new URLSearchParams({ password: 'wrong' }),
+  })
+  assert.equal(previewWrong.status, 401)
+  const previewLogin = await fetch(base + '/login', {
+    method: 'POST',
+    headers: {
+      Origin: 'https://codex-mobile-cards.game-website-ez4.pages.dev',
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: new URLSearchParams({ password: 'test-only-password', next: '/?room=ABCDEF' }),
+    redirect: 'manual',
+  })
+  assert.equal(previewLogin.status, 303)
+  assert.equal(previewLogin.headers.get('location'), '/?room=ABCDEF')
+  const externalOrigin = await fetch(base + '/login', {
+    method: 'POST',
+    headers: {
+      Origin: 'https://attacker.example',
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: new URLSearchParams({ password: 'wrong' }),
+  })
+  assert.equal(externalOrigin.status, 403)
+  if (previousClientOrigin === undefined) delete process.env.CLIENT_ORIGIN
+  else process.env.CLIENT_ORIGIN = previousClientOrigin
 
   assert.equal(
     (
@@ -56,6 +92,7 @@ test('private gate protects app/media, creates an HttpOnly session and revokes l
   assert.equal(await (await fetch(base, { headers: { cookie } })).text(), 'private app')
   await fetch(base + '/logout', { method: 'POST', headers: { cookie }, redirect: 'manual' })
   assert.equal(gate.authorized({ headers: { cookie } }), false)
+  assert.equal(revoked.length, 1)
   assert.throws(() => createAccessGate({ password: 'short', production: true }))
   assert.throws(() => createAccessGate({ password: '', production: true }))
 })

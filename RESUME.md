@@ -2,29 +2,126 @@
 
 ## Block Blast desktop revision — 2026-12-14
 
-The former Tile Fit is now presented as **Block Blast** for new runs. The owner specifically clarified this is desktop-first and not a mobile game, and requested no Safari/CUA checks. The requested integration target is the currently checked-out `main` branch and this is a local-only integration. Keep unrelated/concurrent files outside the Block Blast change; no push, deployment or publication is included.
+The former Tile Fit is presented as **Block Blast** for new runs. It remains desktop-first, and the owner prohibited Safari/CUA checks. Local `main` now contains the merged tree for implementation commit `b14697b` and fetched `origin/main` at `1dc9641`; post-merge checks passed. The merge commit and normal push are still pending. Do not deploy or publish.
 
-**Research and fidelity boundary:** Apple’s official [Block Blast App Store listing](https://apps.apple.com/us/app/block-blast/id1617391485) confirms an 8×8 board, clearing rows or columns, combos and planning ahead. It does not publish exact scoring, tray refill timing or piece-generation probabilities. [Block-Blast.gg’s how-to-play guide](https://block-blast.gg/how-to-play) gives useful secondary detail but explicitly says its game is independently written and unaffiliated, so those mechanics are not treated as official. The implementation deliberately keeps Tile Fit’s immediate one-piece tray refill, combo/perfect-clear scoring and seeded generator; it is a desktop adaptation, not an exact Block Blast clone.
+**Research and fidelity boundary:** Apple’s official [Block Blast App Store listing](https://apps.apple.com/us/app/block-blast/id1617391485) confirms an 8×8 board, clearing rows or columns, combos and planning ahead, but not exact scoring, refill timing or piece-generation probabilities. [Block-Blast.gg’s how-to-play guide](https://block-blast.gg/how-to-play) is independent and unaffiliated, so its detailed mechanics are secondary guidance only. This is a desktop adaptation, not an exact clone.
 
-**Implemented:** new rules-version-2 runs use an 8×8 board with simultaneous row/column clears. Original version-1 saved Tile Fit runs still restore as 9×9 with box clears and their old oversized-piece schedule. Large pieces are reduced to 6–10 connected cells and arrive every 20 placements. The mouse preview centers on the cursor without a mobile lift; moving to placement controls restores the last fit-valid board target from hover or a valid board-cell click. Arrow movement clamps to the selected shape’s dimensions, and the oversized fallback remains connected. Click-to-place and `1`–`3`/arrow/Enter/Space/Escape controls remain available. Landing, line-clear, score/combo and tray/result animations respect reduced-motion preferences. New Block Blast best scores use a separate local-storage key from legacy Tile Fit records.
+**Implemented:** new rules-version-2 runs use an 8×8 board with simultaneous row/column clears; v1 saved Tile Fit runs retain 9×9 box clears and their original large-piece cadence. Large pieces are connected 6–10-cell shapes and arrive every 20 placements. Mouse placement centers on the cursor; the last fit-valid target remains usable when moving to controls. Arrow navigation respects the selected shape’s bounds. Click-to-place and `1`–`3`/arrow/Enter/Space/Escape controls remain. Landing, line-clear, score/combo and tray/result motion respect reduced-motion preferences. New Block Blast best scores are separate from legacy Tile Fit records.
 
-**Verification:**
-- `node --test server/tile-fit.test.js` — passed 17/17, including cursor targeting, fit-valid hover/click fallback, shape-aware arrow bounds, oversized-piece connectivity, legacy box clears/cadence, saves and room rules.
-- `node --test client/src/games/tile-fit-storage.test.js` — passed 2/2.
-- `node --test server/tile-fit.integration.test.js` — passed 1/1 real-client race/co-op test.
-- GPT-6-Luna read-only reviews found edge cases around shape-aware arrow bounds, fit-valid pointer/click target retention, connected fallback pieces and clicked-target feedback; each was fixed and tested. The mounted UI event sequence itself was not browser-tested, per owner instruction.
-- `npm run lint` — 0 errors, one unrelated `unicorn(no-empty-file)` warning in `server/songless.test 2.js`.
-- `git diff --check` — passed. Diagnostics for the changed UI/rules/catalog files are clean.
-- `npm test` — passed: 138 passed, 0 failed, 2 skipped (140 total), including the private-library size/hash/route test. A preceding full-suite attempt exposed a Songless integration test race: it sampled a late client before that client received the new-round state; the predicate now waits until both clients report the same round ID. `node --test server/songless.integration.test.js` then passed 1/1; no Songless production code changed.
-- `npm run build` — passed with Vite 8.3.7; 2,293 modules transformed and built in 327 ms. Vite retains its existing warning that the Word Hunt chunk is larger than 500 kB.
-- Root cause of the earlier failures: macOS CloudDocs/FileProvider had offloaded tracked files in `client/public`, `private-media/audio`, and `private-media/charts` as `dataless` placeholders. Direct Node reads returned zero bytes, timed out, or were cancelled; Vite stalled in native `fs.copyFile`/`pread` while copying public assets. The Git blobs were intact. Coordinated reads and byte-identical restores from the Git index materialized the assets; all eight charts and the full suite now validate, and no asset content changes appear in Git status.
-- Focused tests: Tile Fit rules 17/17, storage 2/2, real-client integration 1/1; targeted diagnostics clean. `git diff --check` passes after this checkpoint update.
+**Merged-tree verification:** `npm test` passed 258, failed 0, skipped 2; `npm run lint` passed with 0 warnings/errors; `npm run build` passed with the existing Word Hunt chunk warning; `git diff --cached --check` and `git diff --check` passed. The archive integration fixture now reflects the current `Hits only` default and explicitly disables it when checking incomplete non-hit archive eligibility; no production Songless code changed. Do not infer live gameplay from these checks. No Safari, CUA, mobile, physical-device or hosted gameplay testing was performed.
 
-**Next project stage:** Play Daily /fermi remains the next unfinished game, as recorded below. This Block Blast integration is local-only on `main`; no push, deployment or publication is included. If CloudDocs/FileProvider offloads tracked assets again, restore coordinated access without changing their contents. No Safari/CUA/browser, mobile, physical-device, or hosted gameplay was tested; do not infer those checks from the build.
+**Next:** finalize the verified merge commit, then push `main` normally as requested. Do not force-push or deploy; if direct push is rejected, stop and report. Preserve unrelated untracked files. The next game implementation remains Play Daily `/fermi`. If CloudDocs/FileProvider offloads assets again, restore coordinated access without changing contents.
+
+# Songless UI refinements — 2026-12-14
+
+PR #19 merged. Follow-up on this branch: stronger highlight for toggled chips/presets/artists; artist list keeps a stable order (selected artists only highlight); volume bar removed; accent colour follows stage (green, yellow, orange, red, dark red); song search limited to the run's filtered pool (solo client-side, live via server-filtered catalog) and ranked artist-first via `rankSongMatches` in `shared/songless-rules.mjs`; drag scrub sets custom clip length (touch-action/pointercancel hardened); a progress marker travels the waveform while a clip plays.
+
+Verification: songless tests 11/11, lint and build pass. NOT verified: Safari/390px visual and drag/playback behaviour (Safari automation was blocked by the active-user guard). Next: Safari check of these controls, then open a new PR (previous one is merged).
+
+# Songless reference UI and roster — 2026-12-15
+
+Songless client restyled to match Play Daily (dark card, stage bar, Worth now, waveform/scrub, presets, Play/+1s/Skip, search-to-guess, collapsible Run options with genre chips+counts, artist list, era sliders, Hits only/Explicit allowed). New `client/src/games/songless-ui.css`. Genres normalised to Pop, Hip-Hop, Alternative, Rock, Dance, R&B, Country, Other; `hitsOnly` defaults to true like the reference. A gzipped snapshot of the 6,637-track corpus (`server/games/data/songless-corpus.json.gz`) is the fallback when the live fetch fails, so a failed startup fetch no longer leaves only the 8 club songs. Restart/redeploy the server to see the full roster.
+
+Verification: songless unit+integration tests 10/10, lint and build pass. NOT verified: visual Safari comparison of the new UI (Safari would not navigate to the local dev server in this session), gameplay, 390px layout, hosted/device checks. Not matched: "N playing now" count, dark-mode toggle/site chrome, SEO/FAQ sections.
+
+Next: Safari 390px check of start, options, round, reveal, summary and live setup.
+
+# Complete Songless lineup — 2026-12-14
+
+The external Songless catalog now exposes the complete public lineup rather than prioritizing only Rock and Alternative. The live corpus contains 6,637 tracks across Pop, Hip-Hop/Rap, Alternative, Rock, R&B/Soul, Dance, Country and Other. Startup discovers the current `/songless/corpus.*.json` URL from the Play Daily page, with the known 6,637-track URL as a safe fallback. Local club recordings remain preferred and the catalog merge de-duplicates title/artist pairs.
+
+The Songless default run options now include the full lineup instead of starting with Hits only. Hits only remains available as an explicit optional filter. Genre, artist, year, content and decade controls cover the complete lineup, and Run options state that all featured genre buckets are available.
+
+Verification:
+- Live corpus probe: 6,637 tracks; Pop=1,901, Hip-Hop/Rap=1,424, Alternative=967, Rock=703, R&B/Soul=460, Dance=544, Country=324, Other=314.
+- Live server startup merged 6,640 tracks; Rock=706, Alternative=968, Pop=1,903, Hip-Hop/Rap=1,424, R&B/Soul=461, Dance=544, Country=324 and Other=314. The small increases over the corpus include local club tracks and genre overlap.
+- Representative Country and Pop previews both returned 200 with valid Apple AAC/M4A data; Country 1,028,585 bytes and Pop 977,645 bytes.
+- `node --test server/songless.test.js` — 8/8 passed, including all featured genre mappings and current-corpus URL discovery.
+- `node --test server/songless.integration.test.js` — 1/1 passed with external loading disabled for the fixture.
+- `npm run lint` — passed.
+- `npm run build` — passed with the existing index and Word Hunt chunk advisories.
+- `git diff --check` — passed.
+- Hosted, physical 390px and live Safari AAC playback remain unverified.
+
+Next: commit this lineup-completion stage locally. Do not deploy or push. Preserve Umbrel/Jellyfin originals and private media.
+
+# Songless reference catalog and preview upgrade — 2026-12-14
+
+Expanded Songless beyond the eight authorized copied recordings. The server now fetches the live public Songless 6,637-track Apple-preview corpus at startup, merges it with the club catalog, keeps local club recordings preferred, and streams external 30-second AAC/M4A previews through the signed-in server route. Rock and Alternative are now covered in the same live filter, including more than 700 Rock and 960 Alternative entries in the smoke-tested merged catalog. Public preview URLs are resolved server-side and not stored in repository code; direct Apple/iTunes URLs can expire and the server falls back to the iTunes Search API for an exact title/artist match.
+
+The rules keep the reference 0.1–30-second unlock curve and five-song structure. Default options now begin at 1980 and use Hits only, with decade shortcuts, combined genre/artist/year/content filters, and a visible combined catalog count. External audio is capped by the existing Web Audio clip duration, so 0.1/0.5/1/3/30-second unlocks remain client-stop exact while the server proxy returns the full preview. Apple attribution is shown in Run options.
+
+Verified:
+- `node --test server/songless.test.js` — 7/7 passed.
+- `node --test server/songless.integration.test.js` — passed 1/1 in 32.676 seconds with external catalog loading disabled for the fixture.
+- Live server startup smoke test — merged catalog returned 6,640 tracks; Rock=706, Alternative=968. An external Arctic Monkeys/I Wanna Be Yours preview returned 200 as a valid 967,485-byte Apple AAC/M4A file.
+- `npm run lint` — passed.
+- `npm run build` — passed with the existing index and Word Hunt chunk advisories.
+- `git diff --check` — passed.
+
+Untested: exact 390px physical-device touch/audio, hosted HTTPS/Cloudflare playback, Safari decoding of external AAC previews, Apple terms display requirements, exact reference hidden difficulty/stream ranking, and full 6,637-track gameplay breadth. A passing build/unit/integration check does not establish live external-preview reliability.
+
+Next: run a hosted or real-Safari 390px check for external previews and the new decade/genre controls. If Apple preview availability or catalog freshness regresses, add a curated/hosted fallback list or owner-supplied list. Do not deploy or push. Preserve Umbrel/Jellyfin originals and private-media contents.
+
+# Cloudflare Pages branch-preview sign-in fix — 2026-12-14
+
+Updated the shared origin rules and Pages proxy for branch-preview logins. Cloudflare Pages/Workers project roots now accept production and sibling branch-preview HTTPS origins even if `CLIENT_ORIGIN` was configured with one branch host. The sign-in gate returns password validation or creates the normal 14-day session for approved branch origins instead of a 403. The Pages proxy rewrites absolute backend redirects back onto the active preview hostname, preserving the post-login route and room query.
+
+Verification: focused `origin-rules/access/pages` tests passed 22/22, including valid and invalid preview logins and absolute redirect rewriting. `npm run lint` passed and `npm run build` passed. Full `npm test`: 243 passed, 2 skipped, 2 failed; the failures remain environment fixtures, with no private-media Bandle byte range at the test path and `ffmpeg` unavailable for the Songless archive renderer. Existing source changes are not deployed or pushed. Hosted branch-preview login, post-login API, Socket.IO, audio and 390px touch behavior remain unverified.
+
+Next: deploy/push only with separate authorization, configure `CLIENT_ORIGIN` if needed for the actual Cloudflare project, then verify a real branch preview from sign-in through API/media/Socket.IO and 390px touch interactions. Do not deploy or alter Jellyfin/Umbrel originals.
+
+# Security hardening — 2026-12-14
+
+Reviewed the private access and multiplayer security paths and applied the applicable fixes. Established Socket.IO connections now retain their club-session handle, are disconnected on logout, and are closed by the server when the session expires. Room identifiers now use 96 bits of randomness (24 uppercase hex characters), client validation accepts the new format, unauthenticated room joins are limited to 30 attempts per session/IP per minute, and the lockfile updates Engine.IO, Socket.IO adapter and `ws` to patched versions. No deployment or push was performed.
+
+Verification: targeted access/socket security tests passed; `npm run lint` passed; `npm run build` passed with the existing large-chunk advisory; `npm audit --omit=dev` reports 0 vulnerabilities; `git diff --check` passed. The full `npm test --workspace server` run reached 239 passed, 2 skipped and 2 unrelated environment-dependent failures: Bandle media returned 404 without the expected fixture, and Songless archive rendering could not start because `ffmpeg` is unavailable. The security-focused tests pass independently.
+
+Next: finish post-merge validation and commit this merge. Do not deploy. Preserve the existing game/media work and do not alter Jellyfin or Umbrel originals.
+
+## Cloudflare preview and mobile UI pass — 2026-12-14
+
+Fixed the preview-branch login blocker in source: the server now has a shared origin rule that accepts exact configured origins plus subdomains of an approved Cloudflare Pages or Workers origin. The login gate, Socket.IO/CORS, card catalog, media/library, Songless/Bandle routes and OpenFront ticket route now use that rule consistently. An invalid password from a sample Pages preview origin now reaches the normal 401 password validation instead of the previous 403 origin rejection. Local direct probe: `POST /login` from `https://codex-mobile-cards.game-website-ez4.pages.dev` returned 401 for an intentionally wrong password. The live preview alias still points at the previously deployed backend, so an actual hosted sign-in was not established and no deployment or push was performed.
+
+Adapted the shared game shell and Cards Against Humanity for narrow screens. The 390px CSS rules now use a two-column hand at 390–361px, a one-column hand at 360px and below, 44px controls, full-width card lobby decisions and pack controls, a sticky submit/clear action row, compact prompt cards, ordered-answer move targets, and a scroll-safe one-column card catalog dialog. The login and backend startup pages also gain explicit 600px/dynamic-viewport sizing and 48px controls.
+
+Verified:
+- Focused preview, access, Pages and Card UI tests: 25 passed.
+- Additional origin/OpenFront regressions: 6 passed.
+- `npm run lint` — passed.
+- `npm run build` — passed with the existing Word Hunt and index chunk advisories.
+- Safari was rendered at a 574px CSS-content view with the connected/connected-mobile shell and card shelf; exact 390px physical/hosted interaction remains unverified.
+- Final `npm test`: 241 passed, 2 failed, 2 skipped. The two failures remain environment/media fixtures: `bandle-media.test.js:114` receives 404 instead of 206 for the absent private-media byte range; `songless-archive.integration.test.js` cannot start `ffmpeg` (`ENOENT`). OpenFront origin rejection was corrected and passed focused re-testing.
+
+**Next:** deploy/push only with separate authorization, then verify a real branch-preview login and post-login Socket.IO/API flow. After hosted preview works, test Cards Against Humanity at 390px with a real touch device and complete lobby, hand, judge/result and card-catalog interactions. No media was copied or modified and no Jellyfin data was changed.
+
+## Unslop pass — 2026-12-14
+
+Polished the first-screen hero in `client/src/club/unslop.css` at the 600px mobile breakpoint. The pass keeps the existing Afterhours copy and card-art moment, but replaces the scaled 260×220 desktop-art treatment with a fixed 240×176 composition and 112×152 cards positioned on the 4px rhythm. Direction: a private, warm, competitive game night; late-night living room and printed game cards; the card pair is the visual moment and the asterisk/smile glyph pair is the consistent signature. Audit signs remaining on the old source are presentation-only and already overridden by the final Unslop stylesheet: no interface emoji, hue gradients, gradient text, glow, or extra badge treatment is used in the live hub.
+
+Verified in the live local Safari page with the game server running: the desktop hub rendered with the room-directory state connected, and Safari resized to a 574px CSS-content view showed the mobile breakpoint and the updated card composition. This is CSS/mobile-breakpoint evidence only. A 390px physical-device or hosted check remains unperformed, and no gameplay claim is made.
+
+Verification:
+- `npm run lint` — passed.
+- `npm run build` — passed; existing Word Hunt and index chunk advisories remain.
+- `git diff --check` — passed.
+- `npm test` — 239 passed, 2 failed, 2 skipped; `bandle-media.test.js:114` received 404 instead of 206 for private media byte-range access, and `songless-archive.integration.test.js` could not start the audio renderer because `ffmpeg` is missing (`ENOENT`). The remaining private-media fixtures and ffmpeg environment are outside this CSS change.
+
+**Next:** If this stage should continue, inspect and test the 390px Safari/physical layout and join-bar target states. The source change is confined to `client/src/club/unslop.css`; no deployment, media copy, or push was performed.
+
+## Google Snake modes — implementation checkpoint — 2026-12-11
+
+Tasks 1–9 are implemented and passed task-level review; the consolidated final-review fix wave also passed scoped re-review with all eight findings addressed and no new breakage. Implementation commit `0cdfddd` (`feat(snake): add Google Snake modes and Blender rules`) was fast-forward merged and pushed to `origin/main` from `6a29416`; final integration-checkpoint commit `83085cc` was also pushed. The remote includes both commits, and no game source changed after validation. The [approved spec](docs/superpowers/specs/2026-12-10-google-snake-modes-design.md) covers 23 entries: Classic, Wall, Portal, Cheese, Borderless, Twin, Winged, Yin Yang, Key, Sokoban, Poison, Dimension, Minesweeper, Statue, Light, Shield, Arrow, Hotdog, Magnet, Gate, Bridge, and Peaceful, plus Blender (a composition selector, not a rule). Removed Multi and mod-only Chess/Candy are excluded. The UI retains keyboard/direction-pad controls and 1/3/5 fruit choices (default 3) and per-configuration best scores.
+
+The final-review fix wave makes Peaceful block invalid Key/Sokoban/Arrow/Hotdog moves without ending the run; models Gate as a directed half-cell boundary crossing distinct from Bridge tile entry; scopes Winged/Magnet occupancy by layer only in Dimension; keeps Portal pairs unavailable until both endpoints are exposed and unshielded; and seeds 1–3 distinct Shield placements capped by free neighbors. Key/Lock tiles now share a visible number with accessible labels. The wrapped-Wall terminal test checks body/layer alignment, score, fruit, and entities. A deterministic Poison+Winged snapshot-order test passes against existing code; no production ordering fix was needed. Project interpretations: a rejected Peaceful move leaves the entire state/timers unchanged; Gate crossing is one-way and maps to its paired exit; locked Portal pairs cannot be consumed until the partner is available. These details are not verified Google parity. The 210-pair smoke matrix remains non-exhaustive.
+
+**Fresh final verification (2026-12-11):** `node --test server/snake-rules.test.js server/solo-rules.test.js` — 119 passed, 0 failed; `npm test` — 241 passed, 0 failed, 2 skipped; `npm run lint` — 0 warnings/errors; `npm run build` — succeeded with Vite chunk advisories (`index` 509.12 kB, `WordHunt` 2,062.73 kB minified). The earlier Songless timing failure did not recur on the fresh full-suite run, and no unrelated Songless change was made. No browser, Safari, CUA, live keyboard/pad or high-score persistence checks, physical-device/hosted gameplay, or Google parity checks were performed. A successful build does not establish live gameplay. Final-review fix RED/GREEN and focused validation: `.superpowers/sdd/2026-12-10-google-snake-modes/final-review-fix-report.md`; the logged earlier full-suite run is `.superpowers/sdd/2026-12-10-google-snake-modes/final-npm-test.log`.
+
+**Next:** No additional Snake implementation, merge, or push is planned. The separate local `main` checkout remains at `6a29416` with two modified tracked files and 3,133 untracked files; it was left untouched. Preserve all of that work, including unrelated OpenFront files and the CAH draft. Do not deploy. Broader Blender gameplay, live gameplay/persistence, physical-device/hosted checks, and exact Google parity remain unverified; browser checks remain forbidden. Board/speed presets remain out of scope.
 
 ## Google Snake fruit behavior — 2026-12-10
 
-The solo Snake game now starts with **3 apples** and offers 1/3/5 fruit-count choices; changing the count starts a new game. Each eaten apple is removed, adds one point and one body segment, and is immediately replaced on a free cell, avoiding the snake and all remaining apples. Refill is capped by available cells, and filling the board still wins. Food is rendered as coordinate-keyed elements with a short pop-in animation instead of transitioning the old apple across the board. This change is limited to the classic fruit loop; board sizes, speeds and special modes remain open.
+The solo Snake game now starts with **3 apples** and offers 1/3/5 fruit-count choices; changing the count starts a new game. Each eaten apple is removed, adds one point and one body segment, and is immediately replaced on a free cell, avoiding the snake and all remaining apples. Refill is capped by available cells, and filling the board still wins. Food is rendered as coordinate-keyed elements with a short pop-in animation instead of transitioning the old apple across the board. The later Tasks 1–5 add rules for 13 special modes in the shared engine; mode selection/rendering remains pending Task 8, and board-size/speed presets remain out of scope.
 
 Research: the user-provided [Google Snake Fandom all-pages index](https://google-snake.fandom.com/wiki/Special:AllPages) was blocked by Cloudflare during direct access. Its indexed [Multi Mode summary](https://google-snake.fandom.com/wiki/Multi_Mode) reports 1/3/5 fruits and a default of 1. The user-provided [NeuraPlus guide](https://neuraplus-ai.github.io/blog/google-snake-game-tricks.html) explicitly describes its reference list as third-party and subject to change. The requested implementation uses the 1/3/5 count setting but defaults to 3 per the owner's choice.
 
@@ -383,3 +480,23 @@ Next continue from step1 (/fermi reference inspection and full solo/race/co-op).
 - Safari verified Private badge,0open PRs, both Frontier/OpenFront shelf entries, OpenFront search and light/dark display, actual390px embedded shelf. This is layout QA, not full OpenFront gameplay or a physical touch test. The default link explicitly says Open official OpenFront; it is not represented as a completed local clone.
 - Logs: /private/tmp/gameclub-main-merge-tests.log, gameclub-main-merge-lint.log, gameclub-main-merge-build.log. Current Vite session88723/5173; backend last66835/3001. Verify processes on resume. Old Vite held the pre-merge page after branch switch; restarting the preview fixed it.
 - Read docs/MAIN_INTEGRATION.md for the integration record and next work. No deployment.
+
+### Google Snake modes — Task 1 checkpoint (2026-12-10)
+
+Classic Snake rules were extracted to `shared/snake-rules.mjs`; the existing UI consumes typed apple records and Minesweeper remains in `shared/solo-rules.mjs`. Focused Snake/Minesweeper tests pass (7/7); `npm test` passes (129 passed, 2 skipped); lint and build pass (build reports a large-chunk warning). Browser and physical-device gameplay were not tested per owner instruction; a successful build does not establish gameplay. No special modes or selection validation have been implemented. Next: approved plan Task 2, mode registry and selection validation, using TDD. No deployment, push, merge, or commit. Details and RED/GREEN output are in `.superpowers/sdd/2026-12-10-google-snake-modes/task-1-report.md`.
+
+### Google Snake modes — Task 6 checkpoint (2026-12-11)
+
+Task 6 implements Key, Sokoban, Shield, and Arrow rules. The independent task review found that Arrow turns were not recorded on traversable Sokoban targets in Blender. Fix round 1 records/replays those turns, permits a crate to solve the marked target, and verifies released fruit clears the arrow; scoped re-review marked the finding ADDRESSED with no new breakage. The candidate staged tree is `afc2d7f1dcea9386c6e714809b23161f5ac9b858`; branch HEAD remains `6a29416f` and no commit was created.
+
+**Verification:** `node --test server/snake-rules.test.js` passed 74/74 after the fix. `npm run lint` passed with 0 warnings and 0 errors. `npm run build` passed with the existing WordHunt chunk-size advisory (~2,063 kB minified). The last full `npm test` is still the pre-Tasks 4–6 run (151 passed, 2 skipped); full validation remains pending. Placement and blend coverage are selected rather than exhaustive; Sokoban placement does not search for global solvability. No browser, Safari, CUA, hosted, physical-device, or gameplay parity checks were run.
+
+**Next:** Task 7 (Dimension, Minesweeper, Statue), then Task 8 (Light, mode controls/rendering; verify Twin input via keyboard and direction pad), then Task 9 (Blender composition and project notes). No commit, push, merge, deploy, Safari, or CUA.
+
+### Google Snake modes — Task 7 checkpoint (2026-12-11)
+
+Task 7 implements Dimension, the Snake Minesweeper mode, and Statue. Independent review found that inactive-layer occupancy could block active-layer fruit refill and coordinate-union completion could end a run while a layer still had open cells. Fix round 1 makes spawn occupancy active-layer-specific and requires every coordinate to be occupied independently on both layers before a Dimension win. That completion rule is a documented project interpretation, not verified Google parity. The fix passed scoped re-review with no new breakage.
+
+**Verification:** `node --test server/snake-rules.test.js` passed 86/86; `node --test server/snake-rules.test.js server/solo-rules.test.js` passed 87/87; `npm run lint` passed with 0 warnings and 0 errors; `npm run build` passed with Vite's chunk-size warnings (`index` 502.12 kB and `WordHunt` 2,062.73 kB minified). The candidate staged tree is `e93bccb318f4785ad3f35eefadb87638a79ef486`; branch HEAD remains `6a29416f`, no commit was created. The full test suite is still pending final validation. Statue's cracked state is not yet rendered; Task 8 must show it. No browser, Safari, CUA, hosted, physical-device, or gameplay parity checks were performed.
+
+**Next:** Task 9 (Blender composition checks and project notes); Task 8 is complete and independently reviewed after its Light + Poison fix.

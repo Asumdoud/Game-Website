@@ -1,5 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
-import { createSnakeState, mineBoard, neighbors, uncover, snakeStep } from '../../../shared/solo-rules.mjs'
+import { useEffect, useId, useRef, useState } from 'react'
+import { mineBoard, neighbors, uncover } from '../../../shared/solo-rules.mjs'
+import { createSnakeState, snakeBestScoreKey, stepSnakeInput } from '../../../shared/snake-rules.mjs'
+import { isSnakeCellVisible, SNAKE_BLEND_MODE_IDS, SNAKE_MODE_META } from '../../../shared/snake-modes.mjs'
+import './snake.css'
 import { ClubIcon } from '../club/ClubIcon'
 function read(key, fallback) {
   try {
@@ -15,39 +18,158 @@ function save(key, data) {
     /* Private mode can disable storage. */
   }
 }
-export function Snake() {
-  const [game, setGame] = useState(createSnakeState),
-    [running, setRunning] = useState(false),
-    [best, setBest] = useState(() => read('snake-best', 0)),
-    direction = useRef([1, 0]),
-    queued = useRef(null),
-    board = useRef(null)
-  function turn(next) {
-    if (next[0] !== -direction.current[0] || next[1] !== -direction.current[1])
-      queued.current = next
+const snakeDirections = [
+  ['↑', 'up', 'ArrowUp', 'w', [0, -1]],
+  ['←', 'left', 'ArrowLeft', 'a', [-1, 0]],
+  ['↓', 'down', 'ArrowDown', 's', [0, 1]],
+  ['→', 'right', 'ArrowRight', 'd', [1, 0]],
+]
+const snakeKeys = new Map(snakeDirections.flatMap(([, , key, letter, direction]) => [
+  [key, direction], [letter, direction],
+]))
+const snakeEntityStyles = {
+  walls: ['wall'], hotdogBlockers: ['blocker'], targets: ['target'],
+  crates: ['crate', '×'], keys: ['key', '⚿'], locks: ['lock', '▣'],
+  shields: ['shield', '◇'], arrows: ['arrow'], statues: ['statue'], mines: ['mine', '✹'],
+}
+
+function keyLockMarker(entity) {
+  const identifier = entity.lockId ?? entity.id ?? ''
+  const suffix = identifier.match(/\d+$/)?.[0]
+  return suffix ? String(Number(suffix) + 1) : identifier.slice(-2).toUpperCase() || '?'
+}
+
+function SnakeTiles({ game }) {
+  const light = game.activeModes.includes('light')
+  const layer = game.activeDimension ?? 0
+  const tile = (key, position, cellLayer, classes, glyph, ariaLabel) => {
+    const [x, y] = position
+    return (
+      <span
+        key={key}
+        aria-hidden={ariaLabel ? undefined : 'true'}
+        role={ariaLabel ? 'img' : undefined}
+        aria-label={ariaLabel}
+        className={`snake-tile ${classes}${cellLayer !== layer ? ' is-inactive-layer' : ''}${
+          !isSnakeCellVisible(game, position, cellLayer) ? ' is-unlit' : ''}`}
+        style={{ left: `${x * 100 / game.size}%`, top: `${y * 100 / game.size}%` }}
+      >{glyph}</span>
+    )
   }
-  function reset(foodCount = game.foodCount) {
-    setBest((v) => Math.max(v, game.score))
+  const dangerCells = (mine, index) => {
+    const [x, y] = mine.position
+    const cells = []
+    for (let dy = -mine.radius; dy <= mine.radius; dy++) {
+      for (let dx = -mine.radius + Math.abs(dy); dx <= mine.radius - Math.abs(dy); dx++) {
+        const col = x + dx, row = y + dy
+        if ((dx || dy) && col >= 0 && row >= 0 && col < game.size && row < game.size) {
+          cells.push(tile(`danger-${index}-${dx}-${dy}`, [col, row], mine.layer ?? 0,
+            `snake-danger${mine.remainingTicks != null ? ' is-armed' : ''}`))
+        }
+      }
+    }
+    return cells
+  }
+  const bodyTiles = (body, layers, solid, mirror = false) => body?.map((position, index) =>
+    tile(`${mirror ? 'mirror' : 'body'}-${index}`, position, layers?.[index] ?? 0,
+      `${index ? 'snake-body' : 'snake-head'}${mirror ? ' snake-mirror' : ''}${
+        index && solid && !solid[index] ? ' is-passable' : ''}`))
+  return (
+    <>
+      {light && Array.from({ length: game.size ** 2 }, (_, i) => {
+        const position = [i % game.size, Math.floor(i / game.size)]
+        return isSnakeCellVisible(game, position, layer) && tile(`lit-${i}`, position, layer, 'snake-lit')
+      })}
+      {game.entities.mines?.flatMap(dangerCells)}
+      {game.entities.gates.flatMap(({ entry, exit, line, layer = 0 }, i) => {
+        const position = line?.position ?? [(entry[0] + exit[0]) / 2, (entry[1] + exit[1]) / 2]
+        const direction = line?.direction ?? [Math.sign(exit[0] - entry[0]), Math.sign(exit[1] - entry[1])]
+        const directionGlyph = snakeDirections.find(([, , , , d]) => d.every((n, index) => n === direction[index]))?.[0] ?? ''
+        return [
+          tile(`gates-${i}-line`, position, layer,
+            `snake-gates snake-gate-line ${direction[0] ? 'is-vertical' : 'is-horizontal'}`, `${i + 1}${directionGlyph}`),
+          tile(`gates-${i}-exit`, exit, layer, 'snake-gates is-exit', i + 1),
+        ]
+      })}
+      {game.entities.bridges.flatMap(({ entry, exit, layer = 0 }, i) => [
+        tile(`bridges-${i}-entry`, entry, layer, 'snake-bridges is-entry', i + 1),
+        tile(`bridges-${i}-exit`, exit, layer, 'snake-bridges', i + 1),
+      ])}
+      {Object.entries(snakeEntityStyles).flatMap(([type, [style, glyph]]) =>
+        (game.entities[type] ?? []).map((entity) => {
+          const isKeyLock = type === 'keys' || type === 'locks'
+          const marker = isKeyLock ? keyLockMarker(entity) : null
+          const symbol = marker ?? (entity.direction
+            ? snakeDirections.find(([, , , , d]) => d.every((n, i) => n === entity.direction[i]))?.[0]
+            : entity.remainingTicks ?? glyph)
+          return tile(
+            `${type}-${entity.id ?? entity.position ?? entity}-${entity.layer ?? 0}`,
+            entity.position ?? entity, entity.layer ?? 0,
+            `snake-${style}${entity.cracked ? ' is-cracked' : ''}${entity.remainingTicks != null ? ' is-armed' : ''}`,
+            symbol, isKeyLock ? `${type === 'keys' ? 'Key' : 'Lock'} ${marker}` : undefined,
+          )
+        }),
+      )}
+      {game.foods.map((food) => {
+        const protectedFruit = game.entities.shields?.some(({ fruitIds }) => fruitIds.includes(food.id))
+        return tile(food.id, food.position, food.layer ?? 0,
+          `snake-food snake-food-${food.type}${food.pairId != null ? ' is-portal' : ''}${protectedFruit ? ' is-protected' : ''}`,
+          food.pairId?.split('-').at(-1))
+      })}
+      {bodyTiles(game.body, game.bodyLayers, game.bodySolid)}
+      {bodyTiles(game.mirrorBody, game.mirrorBodyLayers, game.mirrorBodySolid, true)}
+    </>
+  )
+}
+
+export function Snake() {
+  const [game, setGame] = useState(createSnakeState)
+  const [running, setRunning] = useState(false)
+  const [mode, setMode] = useState('classic')
+  const [modifiers, setModifiers] = useState([])
+  const [best, setBest] = useState(() => read('snake-best', 0))
+  const queued = useRef(null)
+  const board = useRef(null)
+  const helpId = useId()
+  const controlsId = useId()
+  const bestKey = snakeBestScoreKey(game.selection)
+  const incomplete = mode === 'blender' && modifiers.length < 2
+  const playing = running && !game.over && !incomplete
+
+  function turn(next) {
+    if (!game.over && !incomplete && next.some((n, i) => n !== -game.direction[i])) queued.current = next
+  }
+  function reset(selection = game.selection, foodCount = game.foodCount) {
+    const next = createSnakeState({ selection, foodCount })
+    setBest(read(snakeBestScoreKey(next.selection), 0))
     setRunning(false)
-    setGame(createSnakeState(foodCount))
-    direction.current = [1, 0]
+    setGame(next)
     queued.current = null
-    board.current?.focus()
+  }
+  function selectMode(next) {
+    setMode(next)
+    if (next !== 'blender') reset({ kind: 'single', mode: next })
+    else if (modifiers.length >= 2) reset({ kind: 'blend', modes: modifiers })
+    else setRunning(false)
+  }
+  function toggleModifier(id) {
+    const next = modifiers.includes(id) ? modifiers.filter((item) => item !== id) : [...modifiers, id]
+    setModifiers(next)
+    if (next.length >= 2) reset({ kind: 'blend', modes: next })
+    else setRunning(false)
   }
   useEffect(() => {
-    if (!running || game.over) return
+    if (!playing) return
     const id = setInterval(() => {
-      if (queued.current) {
-        direction.current = queued.current
-        queued.current = null
-      }
-      setGame((g) => snakeStep(g, direction.current))
+      const input = queued.current
+      queued.current = null
+      setGame((g) => stepSnakeInput(g, input))
     }, 130)
     return () => clearInterval(id)
-  }, [running, game.over])
+  }, [playing])
   useEffect(() => {
-    save('snake-best', Math.max(best, game.score))
-  }, [game.score, best])
+    if (game.score > best) save(bestKey, Math.max(read(bestKey, 0), game.score))
+  }, [game.score, best, bestKey])
   useEffect(() => {
     const pause = () => {
       if (document.hidden) setRunning(false)
@@ -55,108 +177,98 @@ export function Snake() {
     document.addEventListener('visibilitychange', pause)
     return () => document.removeEventListener('visibilitychange', pause)
   }, [])
-  const keys = {
-    ArrowUp: [0, -1],
-    w: [0, -1],
-    ArrowDown: [0, 1],
-    s: [0, 1],
-    ArrowLeft: [-1, 0],
-    a: [-1, 0],
-    ArrowRight: [1, 0],
-    d: [1, 0],
-  }
   return (
-    <>
+    <section className="snake-game" aria-label="Snake">
       <h2>Snake</h2>
-      <p>
-        Arrow keys / WASD, or the direction pad. Eat the coral apples to grow; each eaten apple is
-        replaced on a free tile. Choose 1, 3, or 5 apples; changing the count starts a new game.
-        Avoid walls and your tail. Space pauses. Best score stays on this device.
+      <p id={controlsId}>
+        Steer with arrow keys, WASD, or the direction pad. Press Space on the board to play or pause.
+        Changing modes or the apple count starts a new game. Best scores stay on this device.
       </p>
-      <div className="game-stats">
-        Score <b>{game.score}</b> Best <b>{Math.max(best, game.score)}</b>
-      </div>
-      <div
-        ref={board}
-        className="snake-board"
-        tabIndex="0"
-        role="application"
-        aria-label="Snake game. Use arrow keys to steer."
-        onKeyDown={(e) => {
-          if (keys[e.key]) {
-            e.preventDefault()
-            turn(keys[e.key])
-          }
-          if (e.code === 'Space') {
-            e.preventDefault()
-            setRunning((v) => !v)
-          }
-        }}
-      >
-        {game.body.map(([x, y], i) => (
-          <span
-            key={i}
-            className={i ? 'snake-body' : 'snake-head'}
-            style={{ left: `${x * 5}%`, top: `${y * 5}%` }}
-          />
-        ))}
-        {game.foods.map(([x, y]) => (
-          <span
-            key={`${x},${y}`}
-            className="snake-food"
-            style={{ left: `${x * 5}%`, top: `${y * 5}%` }}
-          />
-        ))}
-        {(!running || game.over) && (
-          <div className="board-overlay">
-            {game.over
-              ? game.won
-                ? 'You filled the board!'
-                : 'Game over'
-              : running
-                ? ''
-                : 'Ready when you are'}
-          </div>
-        )}
-      </div>
       <div className="game-controls">
-        <button
-          className="primary"
-          disabled={game.over}
-          onClick={() => {
-            setRunning((v) => !v)
-            board.current?.focus()
-          }}
-        >
-          {running ? 'Pause' : 'Play'}
-        </button>
-        <button onClick={() => reset()}>New game</button>
+        <label>
+          Mode
+          <select value={mode} aria-describedby={helpId} onChange={(e) => selectMode(e.target.value)}>
+            {Object.entries(SNAKE_MODE_META).map(([id, { label }]) => <option key={id} value={id}>{label}</option>)}
+          </select>
+        </label>
         <label>
           Apples
-          <select
-            aria-label="Number of apples"
-            value={game.foodCount}
-            onChange={(e) => reset(Number(e.target.value))}
-          >
+          <select aria-label="Number of apples" value={game.foodCount} onChange={(e) => reset(game.selection, Number(e.target.value))}>
             <option value={1}>1</option>
             <option value={3}>3</option>
             <option value={5}>5</option>
           </select>
         </label>
       </div>
-      <div className="direction-pad">
-        {[
-          ['↑', [0, -1]],
-          ['←', [-1, 0]],
-          ['↓', [0, 1]],
-          ['→', [1, 0]],
-        ].map(([label, d]) => (
-          <button key={label} aria-label={`Move ${label}`} onClick={() => turn(d)}>
-            {label}
-          </button>
-        ))}
+      <div id={helpId} className="snake-help" role="group" aria-label="Mode instructions">
+        <p>{SNAKE_MODE_META[mode].description}</p>
+        {mode === 'blender' && modifiers.length > 0 && (
+          <ul>{modifiers.map((id) => <li key={id}><strong>{SNAKE_MODE_META[id].label}:</strong> {SNAKE_MODE_META[id].description}</li>)}</ul>
+        )}
       </div>
-    </>
+      {mode === 'blender' && (
+        <fieldset className="snake-modifiers" aria-describedby={helpId}>
+          <legend>Blender modifiers</legend>
+          <div>
+            {SNAKE_BLEND_MODE_IDS.map((id) => (
+              <label key={id}>
+                <input type="checkbox" checked={modifiers.includes(id)} onChange={() => toggleModifier(id)} />
+                {SNAKE_MODE_META[id].label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
+      {incomplete ? <p role="status">Choose at least two modifiers to start a Blender game.</p> : (
+        <>
+          <div className="game-stats">
+            Score <b>{game.score}</b> Best <b>{Math.max(best, game.score)}</b>
+            {game.activeDimension != null && <span>Layer {game.activeDimension + 1} of 2</span>}
+          </div>
+          <div
+            ref={board}
+            className={`snake-board${game.activeModes.includes('light') ? ' is-light-mode' : ''}`}
+            style={{ '--snake-cell': `${100 / game.size}%` }}
+            tabIndex={0}
+            role="application"
+            aria-label="Snake game board"
+            aria-describedby={`${controlsId} ${helpId}`}
+            onKeyDown={(e) => {
+              const next = snakeKeys.get(e.key)
+              if (next) {
+                e.preventDefault()
+                turn(next)
+              } else if (e.code === 'Space') {
+                e.preventDefault()
+                if (!e.repeat && !game.over) setRunning((value) => !value)
+              }
+            }}
+          >
+            <SnakeTiles game={game} />
+            {!playing && (
+              <div className="board-overlay" role="status">
+                {game.won ? 'You filled the board!' : game.over ? 'Game over' : game.tick ? 'Paused' : 'Ready when you are'}
+              </div>
+            )}
+          </div>
+          <div className="game-controls">
+            <button className="primary" disabled={game.over} onClick={() => {
+              setRunning((value) => !value)
+              board.current?.focus()
+            }}>{playing ? 'Pause' : 'Play'}</button>
+            <button onClick={() => {
+              reset()
+              board.current?.focus()
+            }}>New game</button>
+          </div>
+          <div className="direction-pad" role="group" aria-label="Direction pad">
+            {snakeDirections.map(([glyph, label, , , direction]) => (
+              <button key={label} aria-label={`Move ${label}`} disabled={game.over} onClick={() => turn(direction)}>{glyph}</button>
+            ))}
+          </div>
+        </>
+      )}
+    </section>
   )
 }
 const emptyMines = () => ({

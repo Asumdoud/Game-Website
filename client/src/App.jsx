@@ -360,8 +360,8 @@ function App() {
       document.getElementById('nickname')?.focus()
       return
     }
-    if (event === 'join' && !/^[A-F0-9]{6}$/.test(data.code || '')) {
-      setError('Enter the six-character room code.')
+    if (event === 'join' && !/^[A-F0-9]{24}$/.test(data.code || '')) {
+      setError('Enter the 24-character room code.')
       return
     }
     writeStorage(localStorage, 'nickname', nickname.trim())
@@ -506,7 +506,7 @@ function App() {
               <ClubIcon name="arrow-right" size={16} className="icon-back" /> Back to hub
             </button>
             {page === 'tile-solo' ? <Suspense fallback={<p role="status">Loading Block Blast…</p>}><TileFit /></Suspense> : page === 'hunt-solo' ? <Suspense fallback={<p role="status">Loading Word Hunt…</p>}><WordHunt /></Suspense> : page === 'coin-solo' ? <CoinSolo /> : page === 'air-solo' ? <AirSolo /> : page === 'traffic-solo' ? <TrafficSolo /> : page === 'songless' ? (
-              <SonglessSolo />
+              <SonglessSolo onMultiplayer={() => setPage('songless-setup')} />
             ) : page === 'rhythm-plus' ? (
               <RhythmPlus />
             ) : page === 'snake' ? (
@@ -863,7 +863,7 @@ function App() {
                 Have a room code?
                 <div className="join-input">
                   <input
-                    maxLength="6"
+                    maxLength="24"
                     value={code}
                     onChange={(event) => setCode(event.target.value.toUpperCase())}
                     placeholder="Room code"

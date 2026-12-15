@@ -20,6 +20,13 @@ import {
   songlessView,
   prefixWav,
 } from './games/songless.js'
+import {
+  EXTERNAL_GENRE_LABELS,
+  discoverExternalSonglessCorpusUrl,
+  externalDifficulty,
+  mapExternalSonglessCorpus,
+  normalizeCatalogText,
+} from './games/songless-external.js'
 const player = (id) => ({ id, name: id, socketId: id, score: 0 })
 const room = () => ({ type: 'songless-multiplayer', players: [player('a'), player('b')] })
 test('Songless clip scoring preserves published anchors, monotonic unlock costs and speed bounds', () => {
@@ -37,6 +44,57 @@ test('Songless clip scoring preserves published anchors, monotonic unlock costs 
   assert.equal(speedBonus(1), 2500)
   assert.equal(speedBonus(20), 0)
   assert.equal(speedBonus(10), 1316)
+})
+test('external Songless corpus maps every featured genre and its previews', () => {
+  const tracks = mapExternalSonglessCorpus({
+    count: 9,
+    tracks: [
+      { i: 'dz1', t: 'Smells Like Teen Spirit', a: 'Nirvana', y: 1991, r: 3000000000, e: 0, k: 'rock', u: 'https://example.test/preview.m4a' },
+      { i: 'dz2', t: 'Creep', a: 'Radiohead', y: null, r: 800000000, e: 0, k: 'alt', u: 'https://example.test/creep.m4a' },
+      { i: 'dz3', t: 'Explicit Track', a: 'Test Artist', y: 2026, r: 100000, e: 1, k: 'other', u: 'https://example.test/explicit.m4a' },
+      { i: 'dz4', t: 'Pop Track', a: 'Pop Artist', y: 2024, r: 900000000, e: 0, k: 'pop', u: 'https://example.test/pop.m4a' },
+      { i: 'dz5', t: 'Country Track', a: 'Country Artist', y: 2023, r: 900000000, e: 0, k: 'country', u: 'https://example.test/country.m4a' },
+      { i: 'dz6', t: 'Dance Track', a: 'Dance Artist', y: 2022, r: 900000000, e: 0, k: 'dance', u: 'https://example.test/dance.m4a' },
+      { i: 'dz7', t: 'Hip-Hop Track', a: 'Hip-Hop Artist', y: 2021, r: 900000000, e: 0, k: 'hiphop', u: 'https://example.test/hiphop.m4a' },
+      { i: 'dz8', t: 'R&B Track', a: 'R&B Artist', y: 2020, r: 900000000, e: 0, k: 'rnb', u: 'https://example.test/rnb.m4a' },
+      { i: 'dz9', t: 'Unknown Track', a: 'Unknown Artist', y: null, r: 100, e: 0, k: 'unlisted', u: 'https://example.test/unknown.m4a' },
+    ],
+  })
+  assert.equal(tracks.length, 9)
+  assert.deepEqual(tracks[0].genres, ['Rock'])
+  assert.deepEqual(tracks[1].genres, ['Alternative'])
+  assert.deepEqual(tracks[2].genres, ['Other'])
+  assert.deepEqual(tracks[3].genres, ['Pop'])
+  assert.deepEqual(tracks[4].genres, ['Country'])
+  assert.deepEqual(tracks[5].genres, ['Dance'])
+  assert.deepEqual(tracks[6].genres, ['Hip-Hop'])
+  assert.deepEqual(tracks[7].genres, ['R&B'])
+  assert.deepEqual(tracks[8].genres, ['Other'])
+  assert.equal(tracks[0].hit, true)
+  assert.equal(tracks[0].difficulty, 1)
+  assert.equal(tracks[1].difficulty, 2)
+  assert.equal(tracks[2].cleanVerified, false)
+  assert.equal(externalDifficulty(350000000), 4)
+  assert.equal(normalizeCatalogText("Why'd You Only Call"), 'whydyouonlycall')
+  assert.deepEqual(
+    Object.values(EXTERNAL_GENRE_LABELS).sort(),
+    ['Alternative', 'Country', 'Dance', 'Hip-Hop', 'Pop', 'R&B', 'Rock'].sort(),
+  )
+})
+
+test('external Songless corpus discovery resolves the current corpus and falls back safely', async () => {
+  const currentUrl = 'https://playdaily.org/songless/corpus.v20261214.json'
+  const discovered = await discoverExternalSonglessCorpusUrl({
+    fetchImpl: async () => ({
+      ok: true,
+      text: async () => `<script>"/songless/corpus.v20261214.json"</script>`,
+    }),
+  })
+  assert.equal(discovered, currentUrl)
+  const fallback = await discoverExternalSonglessCorpusUrl({
+    fetchImpl: async () => ({ ok: false }),
+  })
+  assert.equal(fallback, 'https://playdaily.org/songless/corpus.v9dc83610d909.json')
 })
 test('solo five-song run handles wrong guesses, irreversible unlocks, skips, finish and validated local resume', () => {
   let run = createSoloRun(songCatalog, {}, () => 0.5)
@@ -72,9 +130,10 @@ test('solo five-song run handles wrong guesses, irreversible unlocks, skips, fin
   assert.equal(restoreSoloRun({ version: 1 }, songCatalog), null)
 })
 test('music filters enforce metadata, ranges, clean verification and artist caps without fabricated clean edits', () => {
-  assert.equal(filterSongs(songCatalog, { artists: ['Queen'] }).length, 2)
-  assert.equal(filterSongs(songCatalog, { yearFrom: 2000 }).length, 3)
-  assert.equal(filterSongs(songCatalog, { cleanOnly: true }).length, 0)
+  assert.equal(normalizeSongOptions({}).hitsOnly, true)
+  assert.equal(filterSongs(songCatalog, { artists: ['Queen'], yearFrom: 1900, yearTo: 2100, hitsOnly: false }).length, 2)
+  assert.equal(filterSongs(songCatalog, { yearFrom: 2000, hitsOnly: false }).length, 3)
+  assert.equal(filterSongs(songCatalog, { cleanOnly: true, hitsOnly: false }).length, 0)
   const tracks = [
     { id: 'one', artist: 'Queen', genres: ['Rock'] },
     { id: 'two', artist: 'ABBA', genres: ['Pop'] },
@@ -82,15 +141,19 @@ test('music filters enforce metadata, ranges, clean verification and artist caps
     { id: 'four', artist: 'Sol', genres: ['Rock'] },
   ]
   assert.deepEqual(
-    filterSongs(tracks, { artists: ['Queen', 'ABBA'], genres: ['Pop', 'Rock'] }).map((track) => track.id),
+    filterSongs(tracks, { artists: ['Queen', 'ABBA'], genres: ['Pop', 'Rock'], hitsOnly: false }).map((track) => track.id),
     ['one', 'two', 'three'],
   )
-  assert.equal(filterSongs(tracks, { artists: [], genres: [] }).length, tracks.length)
+  assert.equal(filterSongs(tracks, { artists: [], genres: [], hitsOnly: false }).length, tracks.length)
   assert.equal(normalizeSongOptions({ artists: ['A', 'B', 'C', 'D', 'E'] }).artists.length, 5)
   assert.throws(() => createSoloRun(songCatalog, { cleanOnly: true }))
   assert.throws(() => normalizeSongOptions({ artists: ['a', 'b', 'c', 'd', 'e'] }, 4))
   assert.throws(() => normalizeSongOptions({ yearFrom: 2020, yearTo: 2000 }))
-  const narrow = createSoloRun(songCatalog, { artists: ['Queen'] }, () => 0.5)
+  const narrow = createSoloRun(
+    songCatalog,
+    { artists: ['Queen'], yearFrom: 1900, yearTo: 2100, hitsOnly: false },
+    () => 0.5,
+  )
   assert.equal(narrow.plan.length, 5)
 })
 test('live room has private unlocks, server-clock scoring, late-join warmups, independent answers and continuous transitions', () => {
@@ -201,4 +264,23 @@ test('co-op shares unlocks, attempts and one team result without duplicate-score
   assert.equal(songlessView(r, b).unlocked, 0.1)
   assert.equal(songlessView(r, b).done, false)
   assert.equal(g.teamScore, 7093)
+})
+test('bundled snapshot and genre buckets give the full Play Daily roster', async () => {
+  const { loadBundledSonglessCatalog, bucketGenres, SONGLESS_GENRES } = await import('./games/songless-external.js')
+  const tracks = loadBundledSonglessCatalog()
+  assert.ok(tracks.length > 6000)
+  const found = new Set(tracks.flatMap((track) => track.genres))
+  assert.deepEqual([...found].sort(), [...SONGLESS_GENRES].sort())
+  assert.deepEqual(bucketGenres(['Soft Rock', 'Pop/Rock', 'Disco']), ['Pop', 'Rock', 'Dance'])
+})
+
+test('song search ranks artist matches before title matches', async () => {
+  const { rankSongMatches } = await import('../shared/songless-rules.mjs')
+  const catalog = [
+    { id: 1, name: '21 Guns', artist: 'Green Day' },
+    { id: 2, name: 'Sweet Child O’ Mine', artist: "Guns N' Roses" },
+    { id: 3, name: 'Other', artist: 'Someone' },
+  ]
+  assert.deepEqual(rankSongMatches(catalog, 'guns').map((t) => t.id), [2, 1])
+  assert.deepEqual(rankSongMatches(catalog, ''), [])
 })

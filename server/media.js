@@ -1,4 +1,5 @@
 import { Readable } from 'node:stream'
+import { originAllowed } from '../shared/origin-rules.mjs'
 export function registerMediaRoutes(
   app,
   { allowedOrigins = [], url = process.env.JELLYFIN_URL, key = process.env.JELLYFIN_API_KEY } = {},
@@ -11,7 +12,7 @@ export function registerMediaRoutes(
   const headers = () => ({ 'X-Emby-Token': key })
   app.use('/api/media', (req, res, next) => {
     const origin = req.headers.origin
-    if (origin && !allowedOrigins.includes(origin))
+    if (!originAllowed(origin, allowedOrigins))
       return res.status(403).json({ error: 'This origin is not allowed.' })
     if (origin) {
       res.setHeader('Access-Control-Allow-Origin', origin)

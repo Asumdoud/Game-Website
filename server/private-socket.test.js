@@ -55,5 +55,12 @@ test('production socket handshake requires the same friend-access session as HTT
     client.emit('create', { name: 'Friend', type: 'cards' }, r),
   )
   assert.ok(result.token)
-  assert.match(result.code, /^[A-F0-9]{6}$/)
+  assert.match(result.code, /^[A-F0-9]{24}$/)
+  const closed = new Promise((resolve) => client.once('disconnect', resolve))
+  await fetch(base + '/logout', {
+    method: 'POST',
+    headers: { Cookie: cookie },
+    redirect: 'manual',
+  })
+  assert.equal(await closed, 'io server disconnect')
 })
