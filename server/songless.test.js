@@ -67,8 +67,8 @@ test('external Songless corpus maps every featured genre and its previews', () =
   assert.deepEqual(tracks[3].genres, ['Pop'])
   assert.deepEqual(tracks[4].genres, ['Country'])
   assert.deepEqual(tracks[5].genres, ['Dance'])
-  assert.deepEqual(tracks[6].genres, ['Hip-Hop/Rap'])
-  assert.deepEqual(tracks[7].genres, ['R&B/Soul'])
+  assert.deepEqual(tracks[6].genres, ['Hip-Hop'])
+  assert.deepEqual(tracks[7].genres, ['R&B'])
   assert.deepEqual(tracks[8].genres, ['Other'])
   assert.equal(tracks[0].hit, true)
   assert.equal(tracks[0].difficulty, 1)
@@ -78,7 +78,7 @@ test('external Songless corpus maps every featured genre and its previews', () =
   assert.equal(normalizeCatalogText("Why'd You Only Call"), 'whydyouonlycall')
   assert.deepEqual(
     Object.values(EXTERNAL_GENRE_LABELS).sort(),
-    ['Alternative', 'Country', 'Dance', 'Hip-Hop/Rap', 'Pop', 'R&B/Soul', 'Rock'].sort(),
+    ['Alternative', 'Country', 'Dance', 'Hip-Hop', 'Pop', 'R&B', 'Rock'].sort(),
   )
 })
 
@@ -130,10 +130,10 @@ test('solo five-song run handles wrong guesses, irreversible unlocks, skips, fin
   assert.equal(restoreSoloRun({ version: 1 }, songCatalog), null)
 })
 test('music filters enforce metadata, ranges, clean verification and artist caps without fabricated clean edits', () => {
-  assert.equal(normalizeSongOptions({}).hitsOnly, false)
-  assert.equal(filterSongs(songCatalog, { artists: ['Queen'], yearFrom: 1900, yearTo: 2100 }).length, 2)
-  assert.equal(filterSongs(songCatalog, { yearFrom: 2000 }).length, 3)
-  assert.equal(filterSongs(songCatalog, { cleanOnly: true }).length, 0)
+  assert.equal(normalizeSongOptions({}).hitsOnly, true)
+  assert.equal(filterSongs(songCatalog, { artists: ['Queen'], yearFrom: 1900, yearTo: 2100, hitsOnly: false }).length, 2)
+  assert.equal(filterSongs(songCatalog, { yearFrom: 2000, hitsOnly: false }).length, 3)
+  assert.equal(filterSongs(songCatalog, { cleanOnly: true, hitsOnly: false }).length, 0)
   const tracks = [
     { id: 'one', artist: 'Queen', genres: ['Rock'] },
     { id: 'two', artist: 'ABBA', genres: ['Pop'] },
@@ -151,7 +151,7 @@ test('music filters enforce metadata, ranges, clean verification and artist caps
   assert.throws(() => normalizeSongOptions({ yearFrom: 2020, yearTo: 2000 }))
   const narrow = createSoloRun(
     songCatalog,
-    { artists: ['Queen'], yearFrom: 1900, yearTo: 2100 },
+    { artists: ['Queen'], yearFrom: 1900, yearTo: 2100, hitsOnly: false },
     () => 0.5,
   )
   assert.equal(narrow.plan.length, 5)
@@ -264,4 +264,12 @@ test('co-op shares unlocks, attempts and one team result without duplicate-score
   assert.equal(songlessView(r, b).unlocked, 0.1)
   assert.equal(songlessView(r, b).done, false)
   assert.equal(g.teamScore, 7093)
+})
+test('bundled snapshot and genre buckets give the full Play Daily roster', async () => {
+  const { loadBundledSonglessCatalog, bucketGenres, SONGLESS_GENRES } = await import('./games/songless-external.js')
+  const tracks = loadBundledSonglessCatalog()
+  assert.ok(tracks.length > 6000)
+  const found = new Set(tracks.flatMap((track) => track.genres))
+  assert.deepEqual([...found].sort(), [...SONGLESS_GENRES].sort())
+  assert.deepEqual(bucketGenres(['Soft Rock', 'Pop/Rock', 'Disco']), ['Pop', 'Rock', 'Dance'])
 })

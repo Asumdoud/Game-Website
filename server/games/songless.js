@@ -13,14 +13,16 @@ import { originAllowed } from '../../shared/origin-rules.mjs'
 import { defaultMusicLibrary, resolveMusicPath } from './music-library.js'
 import { renderWavExcerpt } from './audio-render.js'
 import {
+  bucketGenres,
   fetchExternalSonglessCatalog,
+  loadBundledSonglessCatalog,
   normalizeCatalogText,
   refreshExternalPreview,
 } from './songless-external.js'
 const key = () => randomBytes(24).toString('hex')
 const rng = () => randomInt(0, 2 ** 32) / 2 ** 32
 const localCatalog = defaultMusicLibrary.map(({ id, name, artist, year, genres, cleanVerified, hit, difficulty }) => ({
-  id, name, artist, year, genres, cleanVerified, hit, difficulty,
+  id, name, artist, year, genres: bucketGenres(genres), cleanVerified, hit, difficulty,
 }))
 export let songCatalog = localCatalog
 let sourcesById = new Map(defaultMusicLibrary.map((track) => [track.id, track]))
@@ -28,7 +30,13 @@ const externalPreviewCache = new Map()
 
 export async function initializeExternalSonglessCatalog(options = {}) {
   try {
-    const externalTracks = await fetchExternalSonglessCatalog(options)
+    let externalTracks
+    try {
+      externalTracks = await fetchExternalSonglessCatalog(options)
+    } catch (error) {
+      console.warn(`Live Songless catalog unavailable (${error.message}); using bundled snapshot.`)
+      externalTracks = loadBundledSonglessCatalog()
+    }
     const seen = new Set(
       localCatalog.map((track) => `${normalizeCatalogText(track.name)}:${normalizeCatalogText(track.artist)}`),
     )
@@ -56,7 +64,8 @@ export async function initializeExternalSonglessCatalog(options = {}) {
       ...uniqueExternal.map((track) => [track.id, track]),
     ])
     return songCatalog.length
-  } catch {
+  } catch (error) {
+    console.error(`Songless external catalog failed: ${error.message}`)
     songCatalog = localCatalog
     sourcesById = new Map(defaultMusicLibrary.map((track) => [track.id, track]))
     return localCatalog.length

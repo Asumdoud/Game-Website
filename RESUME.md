@@ -1,5 +1,13 @@
 # Resume checkpoint — main integration
 
+# Songless reference UI and roster — 2026-12-15
+
+Songless client restyled to match Play Daily (dark card, stage bar, Worth now, waveform/scrub, presets, Play/+1s/Skip, search-to-guess, collapsible Run options with genre chips+counts, artist list, era sliders, Hits only/Explicit allowed). New `client/src/games/songless-ui.css`. Genres normalised to Pop, Hip-Hop, Alternative, Rock, Dance, R&B, Country, Other; `hitsOnly` defaults to true like the reference. A gzipped snapshot of the 6,637-track corpus (`server/games/data/songless-corpus.json.gz`) is the fallback when the live fetch fails, so a failed startup fetch no longer leaves only the 8 club songs. Restart/redeploy the server to see the full roster.
+
+Verification: songless unit+integration tests 10/10, lint and build pass. NOT verified: visual Safari comparison of the new UI (Safari would not navigate to the local dev server in this session), gameplay, 390px layout, hosted/device checks. Not matched: "N playing now" count, dark-mode toggle/site chrome, SEO/FAQ sections.
+
+Next: Safari 390px check of start, options, round, reveal, summary and live setup.
+
 # Complete Songless lineup — 2026-12-14
 
 The external Songless catalog now exposes the complete public lineup rather than prioritizing only Rock and Alternative. The live corpus contains 6,637 tracks across Pop, Hip-Hop/Rap, Alternative, Rock, R&B/Soul, Dance, Country and Other. Startup discovers the current `/songless/corpus.*.json` URL from the Play Daily page, with the known 6,637-track URL as a safe fallback. Local club recordings remain preferred and the catalog merge de-duplicates title/artist pairs.

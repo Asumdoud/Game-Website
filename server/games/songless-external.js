@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
+
 const CORPUS_PAGE_URL = 'https://playdaily.org/songless'
 const FALLBACK_CORPUS_URL = 'https://playdaily.org/songless/corpus.v9dc83610d909.json'
 const ITUNES_SEARCH_URL = 'https://itunes.apple.com/search'
@@ -6,8 +9,8 @@ export const EXTERNAL_GENRE_LABELS = Object.freeze({
   alt: 'Alternative',
   rock: 'Rock',
   pop: 'Pop',
-  hiphop: 'Hip-Hop/Rap',
-  rnb: 'R&B/Soul',
+  hiphop: 'Hip-Hop',
+  rnb: 'R&B',
   dance: 'Dance',
   country: 'Country',
 })
@@ -26,6 +29,42 @@ export function externalDifficulty(streams) {
   if (streams >= 500000000) return 3
   if (streams >= 350000000) return 4
   return 5
+}
+
+export const SONGLESS_GENRES = Object.freeze([
+  'Pop',
+  'Hip-Hop',
+  'Alternative',
+  'Rock',
+  'Dance',
+  'R&B',
+  'Country',
+  'Other',
+])
+
+const GENRE_PATTERNS = [
+  ['Hip-Hop', /hip|rap|trap/],
+  ['R&B', /r&b|rnb|soul|funk/],
+  ['Country', /country|bluegrass/],
+  ['Dance', /dance|disco|house|edm|electro|techno|club/],
+  ['Alternative', /alt|indie|grunge|new wave|emo/],
+  ['Rock', /rock|metal|punk/],
+  ['Pop', /pop/],
+]
+
+export function bucketGenres(genres = []) {
+  const buckets = new Set()
+  for (const genre of genres) {
+    const text = String(genre).toLowerCase()
+    for (const [bucket, pattern] of GENRE_PATTERNS) if (pattern.test(text)) buckets.add(bucket)
+  }
+  return SONGLESS_GENRES.filter((genre) => buckets.has(genre))
+}
+
+export function loadBundledSonglessCatalog(
+  file = new URL('./data/songless-corpus.json.gz', import.meta.url),
+) {
+  return mapExternalSonglessCorpus(JSON.parse(gunzipSync(readFileSync(file)).toString('utf8')))
 }
 
 function externalGenres(key) {
