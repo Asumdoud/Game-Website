@@ -360,8 +360,8 @@ function App() {
       document.getElementById('nickname')?.focus()
       return
     }
-    if (event === 'join' && !/^[A-F0-9]{24}$/.test(data.code || '')) {
-      setError('Enter the 24-character room code.')
+    if (event === 'join' && !/^[A-Z0-9]{6}$/.test(data.code || '')) {
+      setError('Enter the 6-character room code.')
       return
     }
     writeStorage(localStorage, 'nickname', nickname.trim())
@@ -863,7 +863,7 @@ function App() {
                 Have a room code?
                 <div className="join-input">
                   <input
-                    maxLength="24"
+                    maxLength="6"
                     value={code}
                     onChange={(event) => setCode(event.target.value.toUpperCase())}
                     placeholder="Room code"
