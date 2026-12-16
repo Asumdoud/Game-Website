@@ -4,6 +4,8 @@ import { multiplayer, solo } from '../../../shared/catalog.mjs'
 import MediaPlayer from './MediaPlayer'
 import { ClubContext, useClub } from './club-state'
 import { ClubIcon } from './ClubIcon'
+import Notifications from './Notifications'
+import './notifications.css'
 function savedTheme() {
   try {
     return localStorage.getItem('afterhours-theme') === 'light' ? 'light' : 'dark'
@@ -43,6 +45,7 @@ export function ClubControls() {
   const { theme, setTheme, setPlayerOpen, playerOpen, exclusive } = useClub()
   return (
     <div className="club-controls">
+      <Notifications />
       <button
         aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
         title="Change theme"

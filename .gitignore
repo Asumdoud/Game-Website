@@ -7,3 +7,4 @@ client/dist/
 output/
 .playwright-cli/
 .club-sessions.json*
+.club-push-subscriptions.json*

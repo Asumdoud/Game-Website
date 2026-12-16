@@ -27,6 +27,7 @@ import {
 } from '../shared/bandle-rules.mjs'
 import { fileURLToPath } from 'node:url'
 import { registerMediaRoutes } from './media.js'
+import { registerPush } from './push.js'
 import { createServer } from 'node:http'
 import { randomBytes, randomInt, randomUUID } from 'node:crypto'
 import { Server } from 'socket.io'
@@ -71,6 +72,7 @@ const allowedOrigins = parseAllowedOrigins(
 )
 app.use(createOpenFrontAccess({ access, origins: allowedOrigins, secret: process.env.OPENFRONT_BRIDGE_SECRET }))
 app.use(access.middleware)
+const push = registerPush(app, { access, allowedOrigins })
 registerOpenFrontLaunch(app, { gameOrigin: process.env.OPENFRONT_PUBLIC_ORIGIN })
 const http = createServer(app)
 const io = new Server(http, {
@@ -304,6 +306,9 @@ function listedRooms(type) {
 }
 
 io.on('connection', (socket) => {
+  if (socket.data.sessionKey && ![...io.sockets.sockets.values()].some(
+    (other) => other.id !== socket.id && other.data.sessionKey === socket.data.sessionKey,
+  )) push.notify({ title: 'Someone is online', body: 'A friend just opened Afterhours.' }, socket.data.sessionKey)
   socket.on('lobbies:list', (callback) => respond(callback, { rooms: listedRooms() }))
   socket.on('songless:list', (callback) =>
     respond(callback, { rooms: listedRooms('songless-multiplayer') }),
@@ -412,6 +417,7 @@ io.on('connection', (socket) => {
     rooms.set(room.code, room)
     join(socket, room, player)
     if (room.type === 'songless-multiplayer') beginSongless(room)
+    push.notify({ title: 'A room was created', body: `${name} started ${roomTypes[room.type].name || 'a game'}.` }, socket.data.sessionKey)
     respond(callback, { code: room.code, token: player.token })
     broadcast(room)
   })
@@ -459,7 +465,8 @@ io.on('connection', (socket) => {
     const { room, player } = playerFor(socket)
     if (!player) return
     socket.leave(room.code)
-    socket.data = {}
+    delete socket.data.code
+    delete socket.data.playerId
     removePlayer(room, player)
     respond(callback, { ok: true })
   })
@@ -511,6 +518,7 @@ io.on('connection', (socket) => {
         at: now,
       })
       room.chat = room.chat.slice(-80)
+      if (!reaction) push.notify({ title: `Message from ${player.name}`, body: text }, socket.data.sessionKey)
     } else if (
       data.type === 'visibility' &&
       room.hostId === player.id &&
