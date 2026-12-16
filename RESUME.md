@@ -1,5 +1,15 @@
 # Resume checkpoint — main integration
 
+## Songless player changes — 2026-12-16
+
+The solo Songless shell and game now expand to the available content width. The clip-length waveform uses a linear 0–30 second scale, with a draggable/keyboard-adjustable 0.1-second selector and playback marker. Solo selection is provisional: the scoring length increases only after the selected clip successfully starts, and the player can revise an unplayed selection in either direction down to the longest played length. Solo no longer auto-plays on round transitions. Multiplayer retains its existing server-side immediate-unlock scoring and autoplay behavior.
+
+Search submits the first result on Enter when it is eligible; an already-tried first result is not resubmitted. Catalog artwork is included for external tracks and locally matched recordings, and displayed alongside search results and revealed answers when available. Local tracks without a matching catalog cover have no artwork. Removed the multiplayer link from the solo start screen; the separate multiplayer game remains available.
+
+Verification: `node --test server/songless.test.js server/songless.integration.test.js` passed 12/12 after correcting a new artwork test fixture that initially excluded the local song's year. The archive integration still fails because `ffmpeg` is unavailable (`spawn ffmpeg ENOENT`). `npm run lint`, `npm run build`, and `git diff --check` passed; the build retains its existing large-chunk warnings. Dependencies were restored with `npm ci --no-audit --no-fund`.
+
+Safari opened to its Start Page, but computer-use continued to report a missing, unverified URL after re-observation; no browser action was attempted past that fail-closed boundary. Solo playback/scoring transitions, waveform pointer and keyboard interactions, artwork loading, Enter submission, wide layout, and 390px Safari gameplay remain unverified in a browser. Physical-device and hosted behavior are also unverified. Next: verify those flows in Safari at 390px and confirm full-width behavior, then run `node --test server/songless-archive.integration.test.js` when `ffmpeg` is available. Do not deploy or push without authorization; preserve Jellyfin originals.
+
 ## Block Blast desktop revision — 2026-12-14
 
 The former Tile Fit is presented as **Block Blast** for new runs. It remains desktop-first, and the owner prohibited Safari/CUA checks. The Block Blast implementation commit `b14697b` was merged with fetched `origin/main` at `1dc9641` by merge commit `bb64c30775cb32ebe20d6ba26de7f93c64d618a3`, then pushed normally to `origin/main`. `git ls-remote` confirmed the remote ref and local `main` match at that hash. No deployment or publication was performed.

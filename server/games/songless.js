@@ -37,6 +37,12 @@ export async function initializeExternalSonglessCatalog(options = {}) {
       console.warn(`Live Songless catalog unavailable (${error.message}); using bundled snapshot.`)
       externalTracks = loadBundledSonglessCatalog()
     }
+    const artworkBySong = new Map(
+      externalTracks.map((track) => [
+        `${normalizeCatalogText(track.name)}:${normalizeCatalogText(track.artist)}`,
+        track.artworkUrl,
+      ]),
+    )
     const seen = new Set(
       localCatalog.map((track) => `${normalizeCatalogText(track.name)}:${normalizeCatalogText(track.artist)}`),
     )
@@ -47,7 +53,10 @@ export async function initializeExternalSonglessCatalog(options = {}) {
       return true
     })
     songCatalog = [
-      ...localCatalog,
+      ...localCatalog.map((track) => ({
+        ...track,
+        artworkUrl: artworkBySong.get(`${normalizeCatalogText(track.name)}:${normalizeCatalogText(track.artist)}`) || '',
+      })),
       ...uniqueExternal.map((track) => ({
         id: track.id,
         name: track.name,
@@ -57,6 +66,7 @@ export async function initializeExternalSonglessCatalog(options = {}) {
         cleanVerified: track.cleanVerified,
         hit: track.hit,
         difficulty: track.difficulty,
+        artworkUrl: track.artworkUrl,
       })),
     ]
     sourcesById = new Map([
@@ -237,7 +247,7 @@ export function songlessView(room, player, now = Date.now()) {
     solved: room.players.filter((p) => g.slots[p.id]?.done === 'correct').map((p) => p.id),
     messages: g.messages.slice(-40),
     catalog: filterSongs(songCatalog, room.songOptions)
-      .map(({ id, name, artist }) => ({ id, name, artist })),
+      .map(({ id, name, artist, artworkUrl }) => ({ id, name, artist, artworkUrl })),
   }
 }
 const normalize = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
