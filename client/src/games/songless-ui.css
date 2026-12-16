@@ -139,19 +139,10 @@
   margin-left: 4px;
   color: var(--sl-muted);
 }
-.sl-chips button[aria-pressed='true'],
-.sl-artists button[aria-pressed='true'] {
-  background: var(--sl-green);
-  color: var(--sl-green-ink);
-  font-weight: 600;
-}
 .sl-chips button[aria-pressed='true'] small,
 .sl-artists button[aria-pressed='true'] small {
   color: inherit;
   opacity: 0.75;
-}
-.sl-artists button[aria-pressed='true'] {
-  box-shadow: inset 0 0 0 2px var(--sl-green-ink);
 }
 .sl[data-stage='1'],
 .sl-round[data-stage='1'] {
@@ -215,6 +206,16 @@
   background: transparent;
   color: var(--sl-text);
   cursor: pointer;
+}
+.app-shell .sl-options .sl-chips button[aria-pressed='true']:not(:disabled),
+.app-shell .sl-options .sl-artists button[aria-pressed='true']:not(:disabled) {
+  border-color: var(--club-accent);
+  background: var(--club-accent);
+  color: var(--club-accent-ink);
+  font-weight: 600;
+}
+.app-shell .sl-options .sl-artists button[aria-pressed='true']:not(:disabled) {
+  box-shadow: inset 0 0 0 2px var(--club-accent-ink);
 }
 .sl-artists small {
   color: var(--sl-muted);
@@ -375,20 +376,26 @@
   padding-bottom: 28px;
 }
 .sl-bars {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(240, minmax(0, 1fr));
   align-items: center;
-  gap: 2px;
+  gap: clamp(0px, 0.1vw, 1px);
   height: 100%;
 }
 .sl-bars i {
-  flex: 1;
   border-radius: 2px;
   background: #3b3b3b;
 }
-.sl-bars i[data-open='true'] {
+.sl-bars-open {
+  position: absolute;
+  inset: 0 0 28px;
+  height: auto;
+  pointer-events: none;
+}
+.sl-bars-open i {
   background: #8a8a8a;
 }
-.sl-wave.is-playing .sl-bars i[data-open='true'] {
+.sl-wave.is-playing .sl-bars-open i {
   background: var(--sl-green);
 }
 .sl-playhead {
