@@ -14,7 +14,7 @@
   font-family: inherit;
 }
 .sl {
-  max-width: 560px;
+  max-width: none;
   margin: 0 auto;
   padding: 20px 16px 28px;
   background: var(--sl-bg);
@@ -344,6 +344,30 @@
   color: var(--sl-text);
   font-size: 18px;
 }
+.sl-cover {
+  display: block;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.sl-answer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+}
+.sl-reveal .sl-cover {
+  width: 96px;
+  height: 96px;
+  flex-basis: 96px;
+}
+.solo-panel.songless-shell,
+.solo-panel.songless-shell .songless-game {
+  max-width: none;
+}
 .sl-wave {
   position: relative;
   height: 128px;
@@ -385,10 +409,10 @@
   border-radius: 50%;
   background: #fff;
 }
-.sl-playhead b {
+.sl-length {
   position: absolute;
   bottom: -2px;
-  left: 0;
+  transform: translateX(-50%);
   padding: 3px 10px;
   border-radius: 999px;
   background: var(--sl-green);
@@ -406,6 +430,22 @@
   opacity: 0;
   cursor: ew-resize;
   touch-action: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.sl-scrub::-webkit-slider-thumb {
+  width: 0;
+  height: 100%;
+  -webkit-appearance: none;
+}
+.sl-scrub::-moz-range-thumb {
+  width: 0;
+  height: 100%;
+  border: 0;
+}
+.sl-wave:has(.sl-scrub:focus-visible) {
+  outline: 2px solid var(--sl-green);
+  outline-offset: 4px;
 }
 .sl-end {
   position: absolute;
@@ -475,9 +515,10 @@
   border-radius: 18px;
 }
 .sl-search li button {
-  display: grid;
+  display: flex;
+  align-items: center;
   width: 100%;
-  gap: 2px;
+  gap: 12px;
   padding: 11px 14px;
   border: 0;
   border-radius: 12px;
@@ -485,6 +526,14 @@
   color: var(--sl-text);
   text-align: left;
   cursor: pointer;
+}
+.sl-result-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.sl-result-text b {
+  color: var(--sl-text);
 }
 .sl-search li button:hover:not(:disabled),
 .sl-search li button:focus-visible {

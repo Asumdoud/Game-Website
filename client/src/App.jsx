@@ -501,12 +501,12 @@ function App() {
             <BandleSolo />
           </section>
         ) : ['snake', 'mines', 'adarkroom', 'rhythm-plus', 'songless', 'traffic-solo', 'air-solo', 'coin-solo', 'hunt-solo', 'tile-solo'].includes(page) ? (
-          <section className={`panel solo-panel ${page === 'adarkroom' ? 'full-game' : ''}`}>
+          <section className={`panel solo-panel ${page === 'adarkroom' ? 'full-game' : ''} ${page === 'songless' ? 'songless-shell' : ''}`}>
             <button className="text-button" onClick={() => setPage('hub')}>
               <ClubIcon name="arrow-right" size={16} className="icon-back" /> Back to hub
             </button>
             {page === 'tile-solo' ? <Suspense fallback={<p role="status">Loading Block Blast…</p>}><TileFit /></Suspense> : page === 'hunt-solo' ? <Suspense fallback={<p role="status">Loading Word Hunt…</p>}><WordHunt /></Suspense> : page === 'coin-solo' ? <CoinSolo /> : page === 'air-solo' ? <AirSolo /> : page === 'traffic-solo' ? <TrafficSolo /> : page === 'songless' ? (
-              <SonglessSolo onMultiplayer={() => setPage('songless-setup')} />
+              <SonglessSolo />
             ) : page === 'rhythm-plus' ? (
               <RhythmPlus />
             ) : page === 'snake' ? (

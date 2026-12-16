@@ -19,6 +19,7 @@ import {
   songlessAction,
   songlessView,
   prefixWav,
+  initializeExternalSonglessCatalog,
 } from './games/songless.js'
 import {
   EXTERNAL_GENRE_LABELS,
@@ -283,4 +284,26 @@ test('song search ranks artist matches before title matches', async () => {
   ]
   assert.deepEqual(rankSongMatches(catalog, 'guns').map((t) => t.id), [2, 1])
   assert.deepEqual(rankSongMatches(catalog, ''), [])
+})
+
+test('Songless catalog exposes artwork for external tracks and matching local recordings', async () => {
+  const local = songCatalog[0]
+  const artworkUrl = 'https://example.test/cover.jpg'
+  await initializeExternalSonglessCatalog({
+    url: 'https://example.test/corpus.json',
+    fetchImpl: async () => ({
+      ok: true,
+      json: async () => ({ tracks: [
+        { i: 'local-match', t: local.name, a: local.artist, c: artworkUrl },
+        { i: 'new-track', t: 'Unique track', a: 'Unique artist', c: artworkUrl },
+      ] }),
+    }),
+  })
+  assert.equal(songCatalog.find((track) => track.id === local.id).artworkUrl, artworkUrl)
+  assert.equal(songCatalog.find((track) => track.id === 'external:new-track').artworkUrl, artworkUrl)
+  const r = room()
+  r.songOptions = { hitsOnly: false, yearFrom: 1900 }
+  beginSongless(r, 1000, () => 0.5)
+  songlessTick(r, 4000)
+  assert.equal(songlessView(r, r.players[0]).catalog.find((track) => track.id === local.id).artworkUrl, artworkUrl)
 })
