@@ -67,6 +67,28 @@ export function loadBundledSonglessCatalog(
   return mapExternalSonglessCorpus(JSON.parse(gunzipSync(readFileSync(file)).toString('utf8')))
 }
 
+export function loadHardSonglessCatalog(
+  file = new URL('./data/songless-hard-corpus.json.gz', import.meta.url),
+) {
+  const corpus = JSON.parse(gunzipSync(readFileSync(file)).toString('utf8'))
+  if (!Array.isArray(corpus.tracks)) throw Error('Invalid hard-mode Songless catalog.')
+  return corpus.tracks.map((track) => ({
+    id: `itunes:${track.id}`,
+    name: track.name,
+    artist: track.artist,
+    year: Number.isInteger(track.year) ? track.year : null,
+    genres: bucketGenres([track.genre]),
+    cleanVerified: track.explicit === 'notExplicit' || track.explicit === 'cleaned',
+    hit: false,
+    difficulty: 5,
+    hardModeEligible: true,
+    hardModeOnly: true,
+    artworkUrl: track.artworkUrl,
+    previewUrl: track.previewUrl,
+    source: 'external',
+  }))
+}
+
 function externalGenres(key) {
   return [EXTERNAL_GENRE_LABELS[key] || 'Other']
 }

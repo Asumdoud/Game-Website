@@ -1,5 +1,11 @@
 # Game Website progress — 2026-11-11
 
+## Songless hard mode — 2026-12-16
+- Solo and multiplayer have a hard-mode toggle. It removes the artist setup filter, searches answers by title only, and keeps solo best scores separate. Normal catalog filtering and artist search remain available outside hard mode.
+- A bundled iTunes search snapshot adds 2,316 candidate tracks from 1,825 artist names outside the standard bundled corpus. The hard pool also includes the existing lowest-stream tier. With the bundled fallback and default hard filters, the merged server exposed 4,035 tracks from 2,961 normalized artist names versus 6,640 tracks from 2,589 artists in the unrestricted standard pool. Numbers may change with the live catalog and filters; the server disables hard mode if its default pool no longer exceeds the standard artist count.
+- New candidate tracks lack stream counts. Their absence from the existing corpus and genre-oriented search queries are proxies for unfamiliarity, not proof that each song or artist is niche. The owner states that the existing integration may be used for this expansion; Apple's public Search API terms restrict previews to promotion, and any separate permission was not independently verified. Do not copy or modify Jellyfin originals.
+- Songless unit/room and existing multiplayer integration checks passed; a separate local Socket.IO hard-room smoke test started a round, and three candidate previews returned audio bytes. Safari gameplay, artist-filter and title-only interactions, physical-device and hosted playback remain unverified. A build does not verify playback.
+
 ## Block Blast desktop revision — 2026-12-14
 - New runs use an 8×8 board with simultaneous row/column clears; legacy v1 saves retain 9×9 box clears. Oversized pieces are connected 6–10-cell shapes, added every 20 placements. The existing one-piece refill, combo/perfect-clear scoring, seeded generator, and solo/private-race/shared-co-op modes remain intentional adaptation choices, not claims of exact official parity.
 - Added mouse-centered targeting, fit-valid target retention, shape-aware arrow bounds, click/keyboard placement feedback, and landing/clear/score/tray animations with reduced-motion support. Research and fidelity boundaries are recorded in `docs/requirements.md` and `docs/STAGE_10.md`.
