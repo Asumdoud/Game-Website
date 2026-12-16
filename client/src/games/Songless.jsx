@@ -423,7 +423,7 @@ function useExcerptAudio(url, identity, phase, duration = 30, autoplay = true) {
   }, [playing, duration])
   return { playing, error, play, stop, elapsed }
 }
-function waveformBars(seed, count = 96) {
+function waveformBars(seed, count = 240) {
   let state = 2166136261
   for (const char of String(seed)) state = Math.imul(state ^ char.charCodeAt(0), 16777619) >>> 0
   return Array.from({ length: count }, () => {
@@ -454,7 +454,10 @@ function SongRound({
     canGuess = phase === 'playing' && !game.done && (!live || game.eligible) && !disabled
   const currentDraft = Math.max(draft, game.unlocked)
   const matches = rankSongMatches(game.catalog, query)
-  const bars = waveformBars(game.roundId)
+  const bars = useMemo(
+    () => waveformBars(game.roundId).map((height, i) => <i key={i} style={{ height: height + '%' }} />),
+    [game.roundId],
+  )
   function selectLength(seconds) {
     audio.stop()
     setDraft(seconds)
@@ -532,13 +535,14 @@ function SongRound({
       )}
       <div className={'sl-wave ' + (audio.playing ? 'is-playing' : '')}>
         <div className="sl-bars" aria-hidden="true">
-          {bars.map((height, i) => (
-            <i
-              key={i}
-              style={{ height: height + '%' }}
-              data-open={reveal || i / bars.length <= toPosition(currentDraft) + 0.001}
-            />
-          ))}
+          {bars}
+        </div>
+        <div
+          className="sl-bars sl-bars-open"
+          aria-hidden="true"
+          style={{ clipPath: `inset(0 ${(1 - (reveal ? 1 : toPosition(currentDraft))) * 100}% 0 0)` }}
+        >
+          {bars}
         </div>
         {audio.playing && (
           <span

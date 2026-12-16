@@ -1,5 +1,11 @@
 # Resume checkpoint — main integration
 
+## Songless waveform and options follow-up — 2026-12-16
+
+The waveform now uses 240 bars and clips a full-width highlight layer at the exact same linear position as the clip-length selector, including on narrow screens. Selected genre, artist and content-filter buttons use the shared club accent and ink colors, with enough CSS specificity to retain the selected state under the global button and hover styles. These changes apply to solo and multiplayer options.
+
+Verification: `npm run lint`, `npm run build`, `node --test server/songless.test.js` (11/11), and `git diff --check` passed; the build retains its existing chunk-size warnings. The earlier Safari computer-use session stopped at an unverified Start Page URL; no 390px Safari interaction or visual check was performed for this follow-up. Next: verify slider alignment at several lengths and filter selection/hover states in Safari at 390px and on a physical device. No hosted verification, deployment or push was performed. PR #21 was merged before this follow-up.
+
 ## Songless player changes — 2026-12-16
 
 The solo Songless shell and game now expand to the available content width. The clip-length waveform uses a linear 0–30 second scale, with a draggable/keyboard-adjustable 0.1-second selector and playback marker. Solo selection is provisional: the scoring length increases only after the selected clip successfully starts, and the player can revise an unplayed selection in either direction down to the longest played length. Solo no longer auto-plays on round transitions. Multiplayer retains its existing server-side immediate-unlock scoring and autoplay behavior.
