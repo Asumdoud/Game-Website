@@ -28,7 +28,7 @@ import {
 import { fileURLToPath } from 'node:url'
 import { registerMediaRoutes } from './media.js'
 import { createServer } from 'node:http'
-import { randomBytes, randomUUID } from 'node:crypto'
+import { randomBytes, randomInt, randomUUID } from 'node:crypto'
 import { Server } from 'socket.io'
 import { packs } from './cards.js'
 import { registerCardCatalog } from './card-catalog.js'
@@ -124,8 +124,9 @@ app.use(express.static(fileURLToPath(new URL('../client/dist', import.meta.url))
 app.get('/health', (_req, res) => res.json({ ok: true }))
 
 function code() {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
   let value
-  do value = randomBytes(12).toString('hex').toUpperCase()
+  do value = Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join('')
   while (rooms.has(value))
   return value
 }
