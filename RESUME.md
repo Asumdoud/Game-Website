@@ -1,5 +1,13 @@
 # Resume checkpoint — main integration
 
+## Chrome web app and notifications — 2026-12-16
+
+Added a standalone web app manifest, PNG icons, and a no-cache service worker. Chrome can offer installation on a supported HTTPS origin after sign-in; this remains a Chrome web app, not an EXE/DMG. Added opt-in web push for online connections, room creation, and chat text. Per owner clarification, subscribers receive chat from all rooms, including private/unlisted rooms; the header explains this before enabling. Sender exclusion is by shared-password session, not a person. Session expiry/logout revokes delivery; fixed room leave retaining the session handle.
+
+Push needs a stable backend VAPID key pair, `VAPID_SUBJECT`, and a persistent `PUSH_SUBSCRIPTION_FILE` alongside persistent club sessions; setup and limitations are in README. Neither keys nor subscriptions were committed. Chrome/OS background permission and a running backend are required; events are not queued while the backend is offline.
+
+Verification: `node --test server/push.test.js server/push.integration.test.js server/service-worker.test.js server/private-socket.test.js server/access.test.js` passed 7/7, including socket-to-push events with the push transport mocked; `npm run lint`, `npm run build`, and `git diff --check` passed. Build retains existing chunk-size warnings. A local built server served health and the manifest. Safari opened to a Start Page with an unverified/missing URL twice; its computer-use guard prevented further interaction, so no 390px Safari UI check was performed. No real Chrome installation, browser push permission/delivery, closed-app delivery, physical-device, or hosted verification was performed; tests and build do not establish those. Next: configure stable keys and persistent storage only when authorized, then check Chrome installation and end-to-end closed-app push (including chat and logout/expiry), and Safari 390px layout. Do not deploy, push, or alter Jellyfin media without authorization.
+
 ## Songless waveform and options follow-up — 2026-12-16
 
 The waveform now uses 240 bars and clips a full-width highlight layer at the exact same linear position as the clip-length selector, including on narrow screens. Selected genre, artist and content-filter buttons use the shared club accent and ink colors, with enough CSS specificity to retain the selected state under the global button and hover styles. These changes apply to solo and multiplayer options.

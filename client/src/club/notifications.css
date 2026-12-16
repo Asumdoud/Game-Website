@@ -1,0 +1,66 @@
+.notification-control {
+  position: relative;
+}
+
+.notification-control summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  cursor: pointer;
+  padding: 8px 12px;
+  border: 1px solid var(--club-border);
+  border-radius: 9px;
+  background: var(--club-panel);
+  font-size: 13px;
+}
+
+.notification-control summary::-webkit-details-marker {
+  display: none;
+}
+
+.notification-panel {
+  position: absolute;
+  z-index: 20;
+  right: 0;
+  top: 100%;
+  width: min(320px, calc(100vw - 32px));
+  padding: 16px;
+  border: 1px solid var(--club-border);
+  border-radius: 12px;
+  background: var(--club-panel);
+  color: var(--club-text);
+  box-shadow: 0 12px 30px #0005;
+  font-size: 13px;
+}
+
+.notification-panel p {
+  line-height: 1.5;
+  margin: 0 0 12px;
+}
+
+.notification-panel p:last-child {
+  margin: 8px 0 0;
+}
+
+@media (max-width: 600px) {
+  .notification-control summary {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+
+  .notification-control summary span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .club-controls .notification-panel button {
+    width: auto;
+    padding: 8px 12px;
+  }
+}
