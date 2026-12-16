@@ -54,7 +54,6 @@ export default function MediaPlayer({ open, onToggle, exclusive }) {
           ...item,
           url: `${serverUrl}/api/library/audio/${encodeURIComponent(item.id)}`,
         }))
-        wantPlay.current = true
         setTracks(queue)
         setIndex(0)
         setSource('queue')
@@ -82,7 +81,7 @@ export default function MediaPlayer({ open, onToggle, exclusive }) {
     const a = audio.current
     if (!a) return
     if (track && wantPlay.current && !exclusiveRef.current)
-      a.play().catch(() => setMessage('Autoplay is blocked. Press Play to start lobby music.'))
+      a.play().catch(() => setMessage('Could not start lobby music. Check your browser audio settings and try again.'))
   }, [track])
   useEffect(() => () => blobUrls.current.forEach((url) => URL.revokeObjectURL(url)), [])
   async function play() {
@@ -93,7 +92,7 @@ export default function MediaPlayer({ open, onToggle, exclusive }) {
       if (exclusiveRef.current) audio.current.pause()
       else setMessage('')
     } catch {
-      setMessage('Autoplay is blocked. Press Play to start lobby music.')
+      setMessage('Could not start lobby music. Check your browser audio settings and try again.')
     }
   }
   function choose(i) {
