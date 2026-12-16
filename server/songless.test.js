@@ -10,6 +10,7 @@ import {
   restoreSoloRun,
   filterSongs,
   normalizeSongOptions,
+  rankSongMatches,
 } from '../shared/songless-rules.mjs'
 import {
   songCatalog,
@@ -27,6 +28,8 @@ import {
   externalDifficulty,
   mapExternalSonglessCorpus,
   normalizeCatalogText,
+  loadHardSonglessCatalog,
+  loadBundledSonglessCatalog,
 } from './games/songless-external.js'
 const player = (id) => ({ id, name: id, socketId: id, score: 0 })
 const room = () => ({ type: 'songless-multiplayer', players: [player('a'), player('b')] })
@@ -156,6 +159,39 @@ test('music filters enforce metadata, ranges, clean verification and artist caps
     () => 0.5,
   )
   assert.equal(narrow.plan.length, 5)
+})
+
+test('hard mode uses only designated tracks and rejects artist and hits filters', () => {
+  const tracks = [
+    { id: 'hard', name: 'Deep Cut', artist: 'Obscure Artist', genres: ['Rock'], difficulty: 5, hardModeEligible: true },
+    { id: 'extra', name: 'Another Cut', artist: 'Another Artist', genres: ['Rock'], difficulty: 5, hardModeEligible: true, hardModeOnly: true },
+    { id: 'normal', name: 'Hit', artist: 'Famous Artist', genres: ['Rock'], difficulty: 1, hit: true },
+  ]
+  const options = { hardMode: true, hitsOnly: false }
+  assert.deepEqual(filterSongs(tracks, options).map((track) => track.id), ['hard', 'extra'])
+  assert.deepEqual(filterSongs(tracks, { hitsOnly: false }).map((track) => track.id), ['hard', 'normal'])
+  const run = createSoloRun(tracks, options, () => 0)
+  assert.ok(run.plan.every((id) => id === 'hard' || id === 'extra'))
+  assert.equal(restoreSoloRun(run, tracks).settings.hardMode, true)
+  assert.throws(() => normalizeSongOptions({ ...options, artists: ['Obscure Artist'] }))
+  assert.throws(() => normalizeSongOptions({ hardMode: true }))
+  assert.deepEqual(rankSongMatches(tracks, 'obscure', 30, true), [])
+  assert.deepEqual(rankSongMatches(tracks, 'obscure deep', 30, true), [])
+  assert.deepEqual(rankSongMatches(tracks, 'deep cut', 30, true).map((track) => track.id), ['hard'])
+  assert.deepEqual(rankSongMatches(tracks, 'obscure').map((track) => track.id), ['hard'])
+})
+
+test('default hard-mode pool includes more distinct artists than the full standard corpus', () => {
+  const standard = loadBundledSonglessCatalog().map((track) => ({
+    ...track,
+    hardModeEligible: track.difficulty === 5 && track.streams > 0,
+  }))
+  const extra = loadHardSonglessCatalog()
+  const artistCount = (tracks) => new Set(tracks.map((track) => normalizeCatalogText(track.artist))).size
+  const standardArtists = artistCount(filterSongs(standard, { hitsOnly: false, yearFrom: 1900, yearTo: 2100 }))
+  const hardArtists = artistCount(filterSongs([...standard, ...extra], { hardMode: true, hitsOnly: false }))
+  assert.ok(hardArtists > standardArtists, `${hardArtists} hard artists vs ${standardArtists} standard artists`)
+  assert.ok(extra.every((track) => track.previewUrl && track.name && track.artist))
 })
 test('live room has private unlocks, server-clock scoring, late-join warmups, independent answers and continuous transitions', () => {
   const r = room()
@@ -306,4 +342,17 @@ test('Songless catalog exposes artwork for external tracks and matching local re
   beginSongless(r, 1000, () => 0.5)
   songlessTick(r, 4000)
   assert.equal(songlessView(r, r.players[0]).catalog.find((track) => track.id === local.id).artworkUrl, artworkUrl)
+})
+
+test('hard-mode room draws from the hard pool and reports title-only mode', () => {
+  const r = room()
+  r.songOptions = { hardMode: true, hitsOnly: false }
+  beginSongless(r, 1000, () => 0.5)
+  songlessTick(r, 4000)
+  const view = songlessView(r, r.players[0])
+  assert.equal(view.hardMode, true)
+  assert.ok(view.catalog.some((track) => track.id === r.game.trackId))
+  assert.ok(r.game.pool.every((id) => songCatalog.find((track) => track.id === id).hardModeEligible))
+  songlessAction(r, r.players[0], { type: 'guess', trackId: r.game.trackId, roundId: r.game.roundId }, 4500)
+  assert.equal(songlessView(r, r.players[0]).done, 'correct')
 })

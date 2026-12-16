@@ -16,15 +16,18 @@ import {
   bucketGenres,
   fetchExternalSonglessCatalog,
   loadBundledSonglessCatalog,
+  loadHardSonglessCatalog,
   normalizeCatalogText,
   refreshExternalPreview,
 } from './songless-external.js'
 const key = () => randomBytes(24).toString('hex')
 const rng = () => randomInt(0, 2 ** 32) / 2 ** 32
-const localCatalog = defaultMusicLibrary.map(({ id, name, artist, year, genres, cleanVerified, hit, difficulty }) => ({
+const localCatalog = defaultMusicLibrary.map(({ id, name, artist, year, genres, cleanVerified, hit, difficulty, hardModeEligible }) => ({
   id, name, artist, year, genres: bucketGenres(genres), cleanVerified, hit, difficulty,
+  hardModeEligible: hardModeEligible === true,
 }))
-export let songCatalog = localCatalog
+const withoutHardMode = () => localCatalog.map((track) => ({ ...track, hardModeEligible: false }))
+export let songCatalog = withoutHardMode()
 let sourcesById = new Map(defaultMusicLibrary.map((track) => [track.id, track]))
 const externalPreviewCache = new Map()
 
@@ -52,9 +55,35 @@ export async function initializeExternalSonglessCatalog(options = {}) {
       seen.add(pair)
       return true
     })
+    let hardTracks = []
+    try {
+      hardTracks = loadHardSonglessCatalog().filter((track) => {
+        const pair = `${normalizeCatalogText(track.name)}:${normalizeCatalogText(track.artist)}`
+        if (seen.has(pair)) return false
+        seen.add(pair)
+        return true
+      })
+    } catch (error) {
+      console.error(`Songless hard-mode catalog unavailable: ${error.message}`)
+    }
+    if (hardTracks.length) {
+      const countArtists = (tracks) =>
+        new Set(tracks.map((track) => normalizeCatalogText(track.artist))).size
+      const standard = [...localCatalog, ...uniqueExternal]
+      const hard = [
+        ...localCatalog.filter((track) => track.hardModeEligible),
+        ...uniqueExternal.filter((track) => track.difficulty === 5 && track.streams > 0),
+        ...hardTracks,
+      ].filter((track) => track.year == null || (track.year >= 1980 && track.year <= 2026))
+      if (countArtists(hard) <= countArtists(standard)) {
+        console.error('Songless hard-mode catalog has too few artists; hard mode is unavailable.')
+        hardTracks = []
+      }
+    }
     songCatalog = [
       ...localCatalog.map((track) => ({
         ...track,
+        hardModeEligible: hardTracks.length > 0 && track.hardModeEligible,
         artworkUrl: artworkBySong.get(`${normalizeCatalogText(track.name)}:${normalizeCatalogText(track.artist)}`) || '',
       })),
       ...uniqueExternal.map((track) => ({
@@ -66,17 +95,22 @@ export async function initializeExternalSonglessCatalog(options = {}) {
         cleanVerified: track.cleanVerified,
         hit: track.hit,
         difficulty: track.difficulty,
+        hardModeEligible: hardTracks.length > 0 && track.difficulty === 5 && track.streams > 0,
         artworkUrl: track.artworkUrl,
+      })),
+      ...hardTracks.map(({ id, name, artist, year, genres, cleanVerified, hit, difficulty, hardModeEligible, hardModeOnly, artworkUrl }) => ({
+        id, name, artist, year, genres, cleanVerified, hit, difficulty, hardModeEligible, hardModeOnly, artworkUrl,
       })),
     ]
     sourcesById = new Map([
       ...defaultMusicLibrary.map((track) => [track.id, track]),
       ...uniqueExternal.map((track) => [track.id, track]),
+      ...hardTracks.map((track) => [track.id, track]),
     ])
     return songCatalog.length
   } catch (error) {
     console.error(`Songless external catalog failed: ${error.message}`)
-    songCatalog = localCatalog
+    songCatalog = withoutHardMode()
     sourcesById = new Map(defaultMusicLibrary.map((track) => [track.id, track]))
     return localCatalog.length
   }
@@ -242,6 +276,7 @@ export function songlessView(room, player, now = Date.now()) {
     delta: s?.delta || 0,
     clip: slot && g.trackId ? `/api/songless/clip/${slot.key}` : null,
     mode: room.songMode || 'competitive',
+    hardMode: room.songOptions.hardMode,
     teamScore: g.teamScore,
     answer: shown ? answer(room) : null,
     solved: room.players.filter((p) => g.slots[p.id]?.done === 'correct').map((p) => p.id),

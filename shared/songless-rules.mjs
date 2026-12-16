@@ -14,6 +14,7 @@ export const DEFAULT_SONG_OPTIONS = {
   yearTo: 2026,
   cleanOnly: false,
   hitsOnly: true,
+  hardMode: false,
   includeUnknownYear: true,
   includeUnknownGenres: true,
 }
@@ -51,6 +52,8 @@ export function normalizeSongOptions(value = {}, maxArtists = 60) {
     o.yearFrom > o.yearTo ||
     typeof o.cleanOnly !== 'boolean' ||
     typeof o.hitsOnly !== 'boolean' ||
+    typeof o.hardMode !== 'boolean' ||
+    (o.hardMode && (o.artists.length > 0 || o.hitsOnly)) ||
     typeof o.includeUnknownYear !== 'boolean' ||
     typeof o.includeUnknownGenres !== 'boolean'
   )
@@ -62,6 +65,7 @@ export function normalizeSongOptions(value = {}, maxArtists = 60) {
     yearTo: o.yearTo,
     cleanOnly: o.cleanOnly,
     hitsOnly: o.hitsOnly,
+    hardMode: o.hardMode,
     includeUnknownYear: o.includeUnknownYear,
     includeUnknownGenres: o.includeUnknownGenres,
   }
@@ -78,7 +82,8 @@ export function filterSongs(tracks, options = {}) {
         ? o.includeUnknownYear
         : t.year >= o.yearFrom && t.year <= o.yearTo) &&
       (!o.cleanOnly || t.cleanVerified === true) &&
-      (!o.hitsOnly || t.hit === true),
+      (!o.hitsOnly || t.hit === true) &&
+      (o.hardMode ? t.hardModeEligible === true : t.hardModeOnly !== true),
   )
 }
 export function shuffled(items, random = Math.random) {
@@ -206,7 +211,7 @@ const plain = (text) =>
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
 // Artist matches outrank title matches, so "Guns" lists Guns N' Roses before 21 Guns.
-export function rankSongMatches(catalog, query, limit = 30) {
+export function rankSongMatches(catalog, query, limit = 30, titleOnly = false) {
   const q = plain(query)
   if (!q) return []
   const ranked = []
@@ -214,12 +219,12 @@ export function rankSongMatches(catalog, query, limit = 30) {
     const artist = plain(t.artist),
       name = plain(t.name)
     let tier = 9
-    if (artist.startsWith(q)) tier = 0
-    else if ((' ' + artist).includes(' ' + q)) tier = 1
-    else if (artist.includes(q)) tier = 2
+    if (!titleOnly && artist.startsWith(q)) tier = 0
+    else if (!titleOnly && (' ' + artist).includes(' ' + q)) tier = 1
+    else if (!titleOnly && artist.includes(q)) tier = 2
     else if (name.startsWith(q)) tier = 3
     else if ((' ' + name).includes(' ' + q)) tier = 4
-    else if (q.split(' ').every((w) => (artist + ' ' + name).includes(w))) tier = 5
+    else if (q.split(' ').every((w) => (titleOnly ? name : artist + ' ' + name).includes(w))) tier = 5
     if (tier < 9) ranked.push([tier, t])
   }
   return ranked
