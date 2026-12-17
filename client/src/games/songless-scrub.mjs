@@ -4,6 +4,16 @@ const MIN_CLIP_SECONDS = 0.1
 const MAX_CLIP_SECONDS = 30
 const TARGET_EPSILON = 1e-6
 
+export function shouldAutoplaySonglessTransition({
+  audioEnabled,
+  audioPrimed,
+  correctReveal,
+  hasClip,
+  hidden,
+}) {
+  return Boolean(hasClip && !hidden && (audioEnabled || (correctReveal && audioPrimed)))
+}
+
 function normalizeUnlockedSeconds(seconds) {
   const bounded = Number.isFinite(seconds)
     ? Math.min(MAX_CLIP_SECONDS, Math.max(MIN_CLIP_SECONDS, seconds))

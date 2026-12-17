@@ -2,9 +2,71 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   clampSonglessUnlockTarget,
+  shouldAutoplaySonglessTransition,
   songlessPlayIntent,
   songlessPositionToSeconds,
 } from './songless-scrub.mjs'
+
+test('a correct reveal autoplays after the guess click primes audio', () => {
+  assert.equal(
+    shouldAutoplaySonglessTransition({
+      audioEnabled: false,
+      audioPrimed: true,
+      correctReveal: true,
+      hasClip: true,
+      hidden: false,
+    }),
+    true,
+  )
+})
+
+test('a remote correct reveal waits for a local audio gesture when audio is unprimed', () => {
+  assert.equal(
+    shouldAutoplaySonglessTransition({
+      audioEnabled: false,
+      audioPrimed: false,
+      correctReveal: true,
+      hasClip: true,
+      hidden: false,
+    }),
+    false,
+  )
+})
+
+test('a reveal does not autoplay after a skip or timeout unless audio was enabled', () => {
+  assert.equal(
+    shouldAutoplaySonglessTransition({
+      audioEnabled: false,
+      audioPrimed: false,
+      correctReveal: false,
+      hasClip: true,
+      hidden: false,
+    }),
+    false,
+  )
+})
+
+test('an audio-enabled reveal keeps its existing autoplay behavior', () => {
+  assert.equal(
+    shouldAutoplaySonglessTransition({
+      audioEnabled: true,
+      audioPrimed: false,
+      correctReveal: false,
+      hasClip: true,
+      hidden: false,
+    }),
+    true,
+  )
+})
+
+test('Songless never autoplays without a clip or while the tab is hidden', () => {
+  for (const state of [
+    { audioEnabled: false, audioPrimed: true, correctReveal: true, hasClip: false, hidden: false },
+    { audioEnabled: false, audioPrimed: true, correctReveal: true, hasClip: true, hidden: true },
+  ]) {
+    assert.equal(shouldAutoplaySonglessTransition(state), false)
+  }
+})
 
 test('forward scrubbing records an exact pending unlock that Play commits', () => {
   const target = clampSonglessUnlockTarget(4.375, 3)

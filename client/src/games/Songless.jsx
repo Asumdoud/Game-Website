@@ -1,7 +1,12 @@
 import AnimatedNumber from '../club/AnimatedNumber'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import './songless-ui.css'
-import { clampSonglessUnlockTarget, songlessPlayIntent, songlessPositionToSeconds } from './songless-scrub.mjs'
+import {
+  clampSonglessUnlockTarget,
+  shouldAutoplaySonglessTransition,
+  songlessPlayIntent,
+  songlessPositionToSeconds,
+} from './songless-scrub.mjs'
 import {
   DEFAULT_SONG_OPTIONS,
   STAGES,
@@ -318,11 +323,12 @@ export function SonglessRoomSetup({
     </section>
   )
 }
-function useExcerptAudio(url, identity, phase, duration = 30) {
+function useExcerptAudio(url, identity, phase, duration = 30, correctReveal = false) {
   const context = useRef(null),
     source = useRef(null),
     generation = useRef(0),
     abort = useRef(null),
+    audioPrimed = useRef(false),
     [playing, setPlaying] = useState(false),
     [error, setError] = useState(''),
     [enabled, setEnabled] = useState(false),
@@ -342,6 +348,18 @@ function useExcerptAudio(url, identity, phase, duration = 30) {
   function stop() {
     stopPlayback()
     setPlaying(false)
+  }
+  function prime() {
+    try {
+      context.current ||= new AudioContext()
+      const resume = context.current.resume()
+      audioPrimed.current = true
+      resume.catch(() => {
+        audioPrimed.current = false
+      })
+    } catch {
+      audioPrimed.current = false
+    }
   }
   async function play() {
     stopPlayback()
@@ -386,7 +404,17 @@ function useExcerptAudio(url, identity, phase, duration = 30) {
   }
   const onTransition = useEffectEvent(() => {
     stopPlayback()
-    if (enabled && url && !document.hidden) play()
+    if (
+      shouldAutoplaySonglessTransition({
+        audioEnabled: enabled,
+        audioPrimed: audioPrimed.current,
+        correctReveal,
+        hasClip: Boolean(url),
+        hidden: document.hidden,
+      })
+    ) {
+      play()
+    }
   })
   const onHide = useEffectEvent(() => {
     if (document.hidden) stop()
@@ -397,11 +425,12 @@ function useExcerptAudio(url, identity, phase, duration = 30) {
     source.current?.stop()
     context.current?.close()
   })
+  const transitionKey = correctReveal ? 'correct-reveal' : phase
   useEffect(() => {
     // Cancel obsolete transitions before starting a decode/autoplay after a rapid round change.
     const task = setTimeout(() => onTransition(), 0)
     return () => clearTimeout(task)
-  }, [identity, phase])
+  }, [identity, transitionKey])
   useEffect(() => {
     const hide = () => onHide()
     document.addEventListener('visibilitychange', hide)
@@ -420,7 +449,7 @@ function useExcerptAudio(url, identity, phase, duration = 30) {
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
   }, [playing, duration])
-  return { playing, error, play, stop, elapsed }
+  return { playing, error, play, prime, stop, elapsed }
 }
 function waveformBars(seed, count = 96) {
   let state = 2166136261
@@ -489,6 +518,7 @@ function SongRound({
   }
   function choose(trackId) {
     audio.stop()
+    audio.prime()
     dispatch({ type: 'guess', trackId, roundId: game.roundId })
     setQuery('')
     setMessage('')
@@ -809,6 +839,7 @@ function SonglessSoloReady({ tracks, onMultiplayer }) {
     game?.roundId,
     showOptions ? 'options' : run?.phase,
     reveal ? 30 : run?.unlocked || 0.1,
+    game?.done === 'correct',
   )
   const onStart = !run || showOptions
   return (
@@ -911,6 +942,7 @@ export function SonglessLive({ room, action, connected }) {
     g.roundId,
     room.phase,
     room.phase === 'reveal' || g.done ? 30 : g.unlocked,
+    g.done === 'correct',
   )
   const seconds = Math.max(0, Math.ceil((g.deadline - clock.now - clock.offset) / 1000))
   return (
