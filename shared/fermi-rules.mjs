@@ -190,8 +190,8 @@ export function fermiGeometricMean(values) {
 
 function hashSeed(seed) {
   let hash = 2166136261
-  for (let index = 0; index < seed.length; index++) {
-    hash = Math.imul(hash ^ seed.charCodeAt(index), 16777619)
+  for (const byte of new TextEncoder().encode(seed)) {
+    hash = Math.imul(hash ^ byte, 16777619)
   }
   return hash >>> 0
 }
@@ -208,7 +208,7 @@ function seededRandom(seed) {
 
 function shuffledTierQuestions(questions, seed, tier, cycle) {
   const shuffled = [...questions]
-  const random = seededRandom(`${seed}:${tier}:${cycle}`)
+  const random = seededRandom(JSON.stringify([seed, tier, cycle]))
   for (let index = shuffled.length - 1; index > 0; index--) {
     const swapIndex = Math.floor(random() * (index + 1))
     ;[shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]]
@@ -217,8 +217,8 @@ function shuffledTierQuestions(questions, seed, tier, cycle) {
 }
 
 export function createFermiSequence(seed, count, questions) {
-  if (typeof seed !== 'string' || seed.length === 0 || seed.length > 64) throw Error('Invalid Fermi seed.')
-  if (!Number.isSafeInteger(count) || count < 0) throw Error('Sequence count must be a non-negative integer.')
+  if (typeof seed !== 'string' || seed.trim().length === 0 || seed.length > 64) throw Error('Invalid Fermi seed.')
+  if (!Number.isSafeInteger(count) || count < 1) throw Error('Sequence count must be a positive integer.')
   if (!Array.isArray(questions)) throw Error('Fermi questions must be an array.')
 
   const ids = new Set()
