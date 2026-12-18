@@ -23,10 +23,28 @@ for (const game of [
   await new Promise((r) => listener.listen(0, r))
   const port = listener.address().port
   await new Promise((r) => listener.close(r))
-  const child = spawn(process.execPath, ['index.js'], { cwd: import.meta.dirname, env: { ...process.env, PORT: String(port), RECONNECT_GRACE_MS: '1000' } })
+  const child = spawn(process.execPath, ['index.js'], {
+    cwd: import.meta.dirname,
+    env: {
+      ...process.env,
+      PORT: String(port),
+      RECONNECT_GRACE_MS: '1000',
+      SONGLESS_EXTERNAL_CATALOG: '0',
+    },
+  })
   t.after(() => child.kill())
   const base = `http://localhost:${port}`
-  for (let i = 0; i < 100; i++) { try { if ((await fetch(base + '/health')).ok) break } catch {} await delay(20) }
+  let healthy = false
+  for (let i = 0; i < 100; i++) {
+    try {
+      if ((await fetch(base + '/health')).ok) {
+        healthy = true
+        break
+      }
+    } catch {}
+    await delay(20)
+  }
+  assert.equal(healthy, true, 'traffic test server should be healthy before connecting clients')
   const sockets = []
   t.after(() => sockets.forEach((s) => s.disconnect()))
   async function connect() {
