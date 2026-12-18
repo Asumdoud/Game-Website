@@ -1,5 +1,6 @@
 import { originAllowed, parseAllowedOrigins } from '../shared/origin-rules.mjs'
 import { startTileFit, tileFitAction, tileFitView, tileFitLeave, tileFitTick } from './games/tile-fit.js'
+import { fermiAction, fermiLeave, fermiView, startFermi } from './games/fermi.js'
 import { startWordHunt, wordHuntAction, wordHuntView, wordHuntTick, wordHuntLeave } from './games/word-hunt.js'
 import express from 'express'
 import { startTraffic, trafficAction, trafficView, trafficLeave } from './games/traffic.js'
@@ -160,6 +161,7 @@ function snapshot(room, player) {
     coinMode: room.coinMode,
     huntMode: room.huntMode,
     tileMode: room.tileMode,
+    fermiMode: room.fermiMode,
     cardOptions: room.cardOptions,
     songOptions: room.songOptions,
     songMode: room.songMode,
@@ -184,6 +186,7 @@ function snapshot(room, player) {
   }
   if (room.type === 'cards' && room.game) state.game = cardView(room, player)
   if (room.type === 'tile-fit' && room.game) state.game = tileFitView(room, player)
+  if (room.type === 'fermi' && room.game) state.game = fermiView(room, player)
   if (room.type === 'word-hunt' && room.game) state.game = wordHuntView(room, player)
   if (room.type === 'traffic' && room.game) state.game = trafficView(room, player)
   if (room.type === 'air-hockey' && room.game) state.game = airView(room, player)
@@ -220,6 +223,7 @@ function removePlayer(room, player) {
   if (room.type === 'traffic' && room.game) trafficLeave(room, player)
   if (room.type === 'air-hockey' && room.game) airLeave(room, player)
   if (room.type === 'coin-maze' && room.game) coinLeave(room, player)
+  if (room.type === 'fermi' && room.game) fermiLeave(room, player)
   if (room.type === 'strategy' && room.game) {
     for (const territory of room.game.territories) {
       if (territory.owner === player.id) {
@@ -315,6 +319,8 @@ io.on('connection', (socket) => {
       return respond(callback, {
         error: 'Choose a game and enter a nickname.',
       })
+    if (data.type === 'fermi' && data.listed === true)
+      return respond(callback, { error: 'Fermi rooms are private.' })
     let songOptions
     let bandleMode
     let bandleGroupMode
@@ -388,6 +394,7 @@ io.on('connection', (socket) => {
       coinMode: data.type === 'coin-maze' ? 'competitive' : undefined,
       huntMode: data.type === 'word-hunt' ? 'competitive' : undefined,
       tileMode: data.type === 'tile-fit' ? 'competitive' : undefined,
+      fermiMode: data.type === 'fermi' ? 'competitive' : undefined,
       game: null,
       settings: { rounds: 3, seconds: 60, target: 7 },
       songOptions,
@@ -516,9 +523,21 @@ io.on('connection', (socket) => {
       (room.phase === 'lobby' || room.type === 'songless-multiplayer')
     ) {
       if (typeof data.listed !== 'boolean') return fail('Choose whether this lobby is public.')
+      if (room.type === 'fermi' && data.listed)
+        return fail('Fermi rooms are private.')
       if (data.listed && room.type === 'cards' && room.cardOptions.mode === 'practice')
         return fail('Practice tables are solo and cannot be listed.')
       room.listed = data.listed
+    } else if (room.type === 'fermi' && data.type === 'fermi-options' && room.phase === 'lobby' && room.hostId === player.id) {
+      if (!['competitive', 'cooperative'].includes(data.mode))
+        return fail('Choose competitive or cooperative mode.')
+      room.fermiMode = data.mode
+    } else if (
+      room.type === 'fermi' &&
+      room.game &&
+      ['fermi-submit', 'fermi-next'].includes(data.type)
+    ) {
+      try { fermiAction(room, player, data) } catch (error) { return fail(error.message) }
     } else if (room.type === 'tile-fit' && data.type === 'tile-options' && room.phase === 'lobby' && room.hostId === player.id) {
       if (!['competitive', 'cooperative'].includes(data.mode)) return fail('Choose score race or cooperative mode.')
       room.tileMode = data.mode
@@ -673,6 +692,8 @@ io.on('connection', (socket) => {
         return fail('Wait for players to reconnect or leave before starting.')
       if (room.type === 'tile-fit') {
         try { startTileFit(room, now) } catch (error) { return fail(error.message) }
+      } else if (room.type === 'fermi') {
+        try { startFermi(room) } catch (error) { return fail(error.message) }
       } else if (room.type === 'word-hunt') {
         try { startWordHunt(room, now) } catch (error) { return fail(error.message) }
       } else if (room.type === 'coin-maze') {

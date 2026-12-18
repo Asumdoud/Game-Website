@@ -1,4 +1,5 @@
 export const multiplayer = [
+  { id: 'fermi', name: 'Fermi', min: 2, max: 10, category: 'Logic', icon: 'fermi', description: 'Estimate original real-world questions. Play an untimed private race or build a shared answer together.' },
   { id: 'tile-fit', name: 'Block Blast', reference: 'Play Daily Tile Fit', min: 2, max: 10, category: 'Logic', icon: '▦', description: 'Place blocks on an 8×8 board, clear rows and columns, and make room for a smaller large piece every 20 placements. Race privately or share a board.' },
   { id: 'word-hunt', name: 'Word Hunt', reference: 'Play Daily Word Hunt', min: 2, max: 10, category: 'Words', icon: 'Aa', description: 'Two minutes, sixteen letters. Race your own board or find words together, with three same-letter shuffles.' },
   {
