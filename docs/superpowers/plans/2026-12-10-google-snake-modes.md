@@ -18,7 +18,7 @@
 - Keep Minesweeper rules in `shared/solo-rules.mjs`.
 - Use injectable randomness for deterministic rule tests; do not add dependencies.
 - Clearly identify interpretations for underspecified Statue, Bridge, and Blender interactions; do not claim verified Google parity for them.
-- Do not run a Safari check or use CUA. Do not deploy, push, merge, or commit without a separate owner request.
+- Do not use CUA. Do not deploy, push, merge, or commit without a separate owner request.
 - Preserve unrelated untracked OpenFront files and the CAH draft.
 
 ---

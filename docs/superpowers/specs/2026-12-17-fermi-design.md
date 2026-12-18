@@ -166,6 +166,5 @@ Add focused tests for:
 - Real-client multiplayer integration following existing game patterns.
 
 Run applicable rule and integration tests, `npm run lint`, and `npm run build`.
-Use Safari for gameplay checks, including 390px CSS width where applicable.
 Record any gameplay or physical-device checks that remain untested; a passing
 build does not prove gameplay.

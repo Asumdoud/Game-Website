@@ -2,7 +2,7 @@
 
 ## Block Blast mechanics research and desktop adaptation — 2026-12-14
 
-The owner requested renaming Tile Fit to **Block Blast**, improving feedback/placement/keyboard interaction, reducing oversized pieces, and researching a good tile-fit loop while keeping this game desktop-first (not designed as a mobile game). The owner prohibited Safari testing and CUA use.
+The owner requested renaming Tile Fit to **Block Blast**, improving feedback/placement/keyboard interaction, reducing oversized pieces, and researching a good tile-fit loop while keeping this game desktop-first (not designed as a mobile game).
 
 **Primary high-level reference:** Apple’s official [Block Blast listing](https://apps.apple.com/us/app/block-blast/id1617391485) (Hungry Studio, App Store ID 1617391485) describes colorful blocks on an 8×8 board, completing rows or columns, combos, planning ahead and endless high-score play. It does not document exact scoring formula, tray refill cadence or piece-generation distribution.
 
@@ -115,5 +115,5 @@ Owner asked to merge with the main repository. Remote main96abf0b contains frien
 ## CAH temporary wagered plays — 2026-12-10
 The owner-approved [temporary wagered plays spec](superpowers/specs/2026-12-09-cah-temporary-plays-design.md) applies to classic matches, not Practice. The host makes one fixed match-wide choice before submissions begin; a new match requires a new choice. Each temporary play must contain the prompt’s Pick count and wagers `max(1, ceil(roundsPlayed / 3 - 1))`, where `roundsPlayed` counts only rounds resolved with a winner. The accepted stake is deducted; a winning play receives its stake back plus the normal round point, a losing stake is forfeited outside the ordinary wager pot, and unresolved stakes are refunded if the submitter leaves or the round is canceled. Temporary answer text remains in current match memory only and never enters hands, draw/discard piles, or a reusable pack.
 
-## Project-wide browser QA update — 2026-12-10
-The owner waived all local Safari desktop checks project-wide; they are not required completion gates. Keep Safari mobile/390px CSS checks where applicable. This does not waive physical-device or hosted verification. Preserve all historical Safari desktop evidence as recorded. Safari remains the preferred browser for any browser checks that are still required.
+## Project-wide browser QA update — 2026-12-17
+Browser gameplay checks are not completion gates unless the owner explicitly requests them. Record gameplay paths that remain untested; do not infer gameplay from a build. This does not waive physical-device or hosted verification. Preserve historical browser evidence as recorded.

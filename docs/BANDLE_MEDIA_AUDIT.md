@@ -180,7 +180,7 @@ Signed-in browser users can still record audio, inspect network traffic, or save
 - Safari desktop checked the single-instrument controls. Responsive Design Mode was corrected to 1179×2556 at 3x, giving 392 CSS pixels; the Bandle setup and controls fit without horizontal overflow. A layered excerpt started, and adding Bass during playback kept the shared clock moving at about 3.9 seconds. This verifies the browser control flow, not physical-device sound alignment.
 - Public Bandle.app menu and Past 7 Days were reviewed. The daily result was observed, a free past-day round was completed by reveal (`Killing In The Name`), and another round was progressed through its first three instrument stages. No purchase was made.
 
-A physical iPhone/iPad Safari check is still needed for real touch targets, safe-area/keyboard layout, AudioContext startup, autoplay fallback, audible stem alignment, pause/seek/resume, and background/screen-lock behavior. Hosted private persistent media storage has not been set up or tested. No archive upload or deployment was made.
+Physical iPhone/iPad touch targets, safe-area/keyboard layout, AudioContext startup, autoplay fallback, audible stem alignment, pause/seek/resume, and background/screen-lock behavior remain unverified. Hosted private persistent media storage has not been set up or tested. No archive upload or deployment was made.
 
 ### Exact next step
 

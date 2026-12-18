@@ -75,7 +75,7 @@ No pause or resume action is sent for a live-human multiplayer room. The server 
 - Test Bandle solo pause/resume deadline handling, including that a paused round cannot expire from gameplay time alone.
 - Test CAH so bot ticks stop while an eligible session is paused, resume with the saved delay, and reject pause requests when multiple humans are present.
 - Run the applicable unit/integration tests, `npm run lint`, and `npm run build`.
-- Do not run Safari checks. Record browser gameplay/UI behavior as unverified unless covered by automated tests; a passing build is not evidence of gameplay correctness.
+- Record gameplay/UI behavior not covered by automated tests as unverified; a passing build is not evidence of gameplay correctness.
 
 ## Implementation boundary
 

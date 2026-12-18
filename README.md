@@ -189,7 +189,7 @@ npm run lint
 npm run build
 ```
 
-Current tests cover game rules, real Socket.IO clients, secret views and lifecycle recovery, copied-file integrity/range playback, private HTTP/WebSocket access and optional Jellyfin proxy fixtures. Safari JS verified copied audio, shared theme/audio isolation, actual rhythm recording/hold/tap scoring, a complete Songless solo run and two-client cooperative scoring/auto rounds/host transfer. Earlier multi-client browser checks verified drawing and telephone. Physical mobile/390px Safari, full upstream endgames and advanced modes remain unverified; see the progress record.
+Current tests cover game rules, real Socket.IO clients, secret views and lifecycle recovery, copied-file integrity/range playback, private HTTP/WebSocket access and optional Jellyfin proxy fixtures. Historical browser sessions verified copied audio, shared theme/audio isolation, actual rhythm recording/hold/tap scoring, a complete Songless solo run and two-client cooperative scoring/auto rounds/host transfer. Earlier multi-client browser checks verified drawing and telephone. Physical mobile input, full upstream endgames and advanced modes remain unverified; see the progress record.
 
 To resume after a credit interruption, say **continue** in the existing chat. Workspace/repository AGENTS.md routes the agent to [RESUME.md](RESUME.md), the full [checklist](IMPLEMENTATION_PROGRESS.md), [requirements](docs/requirements.md), and current Git/source state. Do not rely on a dev process surviving interruption. Your friend's agent can use [the handoff and suggested independent work](docs/AGENT_HANDOFF.md). No work has been assigned or messaged to that agent.
 

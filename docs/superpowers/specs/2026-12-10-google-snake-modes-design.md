@@ -101,7 +101,7 @@ Some source descriptions are incomplete. In particular, Statue’s exact degrada
 - Add focused tests in `server/snake-rules.test.js` for state initialization, classic regressions, fruit scoring/growth/refill, each individual mode’s signature behavior, collision and win conditions, injected-random placement, and mode changes.
 - Add targeted Blender tests for representative interactions, including Peaceful with a hazard, Borderless with body collision, Portal/Gate/Bridge transformations, Cheese with growth/collision, and dimension-specific entities. Include a deterministic smoke matrix for supported mode pairs so composition errors are caught without claiming exhaustive gameplay equivalence.
 - Run the focused Node tests, `npm test`, `npm run lint`, and `npm run build`; record failures and untested gameplay in `RESUME.md` and `IMPLEMENTATION_PROGRESS.md`.
-- Do not perform a Safari check or use CUA; the owner explicitly removed the Safari check and forbids CUA. No deployment, push, merge, or commit is part of this request.
+- Do not use CUA. No deployment, push, merge, or commit is part of this request.
 
 ## Out of scope
 
