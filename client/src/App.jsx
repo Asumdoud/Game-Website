@@ -362,8 +362,8 @@ function App() {
       document.getElementById('nickname')?.focus()
       return
     }
-    if (event === 'join' && !/^[A-F0-9]{24}$/.test(data.code || '')) {
-      setError('Enter the 24-character room code.')
+    if (event === 'join' && !/^[A-Z0-9]{6}$/.test(data.code || '')) {
+      setError('Enter the 6-character room code.')
       return
     }
     writeStorage(localStorage, 'nickname', nickname.trim())
@@ -503,12 +503,12 @@ function App() {
             <BandleSolo />
           </section>
         ) : ['snake', 'mines', 'adarkroom', 'rhythm-plus', 'songless', 'traffic-solo', 'air-solo', 'coin-solo', 'hunt-solo', 'tile-solo', 'fermi-solo'].includes(page) ? (
-          <section className={`panel solo-panel ${page === 'adarkroom' ? 'full-game' : ''}`}>
+          <section className={`panel solo-panel ${page === 'adarkroom' ? 'full-game' : ''} ${page === 'songless' ? 'songless-shell' : ''}`}>
             <button className="text-button" onClick={() => setPage('hub')}>
               <ClubIcon name="arrow-right" size={16} className="icon-back" /> Back to hub
             </button>
             {page === 'fermi-solo' ? <Suspense fallback={<p role="status">Loading Fermi…</p>}><Fermi /></Suspense> : page === 'tile-solo' ? <Suspense fallback={<p role="status">Loading Block Blast…</p>}><TileFit /></Suspense> : page === 'hunt-solo' ? <Suspense fallback={<p role="status">Loading Word Hunt…</p>}><WordHunt /></Suspense> : page === 'coin-solo' ? <CoinSolo /> : page === 'air-solo' ? <AirSolo /> : page === 'traffic-solo' ? <TrafficSolo /> : page === 'songless' ? (
-              <SonglessSolo onMultiplayer={() => setPage('songless-setup')} />
+              <SonglessSolo />
             ) : page === 'rhythm-plus' ? (
               <RhythmPlus />
             ) : page === 'snake' ? (
@@ -846,7 +846,7 @@ function App() {
                 Have a room code?
                 <div className="join-input">
                   <input
-                    maxLength="24"
+                    maxLength="6"
                     value={code}
                     onChange={(event) => setCode(event.target.value.toUpperCase())}
                     placeholder="Room code"

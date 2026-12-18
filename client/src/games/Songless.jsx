@@ -78,6 +78,7 @@ function poolWithout(tracks, value, drop) {
 }
 export function SongOptions({ tracks, value, onChange }) {
   const [artistQuery, setArtistQuery] = useState('')
+  const normalFilters = useRef({ artists: [], hitsOnly: true })
   const genrePool = poolWithout(tracks, value, { genres: [] }),
     artistPool = poolWithout(tracks, value, { artists: [] })
   const genreCounts = new Map(),
@@ -99,7 +100,7 @@ export function SongOptions({ tracks, value, onChange }) {
   else if (matchingCount === 0) matchingMessage = 'No songs match these options.'
   else matchingMessage = `${matchingCount.toLocaleString()} songs in the pool`
   const summary = `${value.genres.length ? value.genres.join(', ') : 'All genres'} · ${
-    value.artists.length ? `${value.artists.length} artist${value.artists.length === 1 ? '' : 's'}` : 'All artists'
+    value.hardMode ? 'Hard mode' : value.artists.length ? `${value.artists.length} artist${value.artists.length === 1 ? '' : 's'}` : 'All artists'
   }`
   return (
     <details className="sl-options" open>
@@ -109,6 +110,24 @@ export function SongOptions({ tracks, value, onChange }) {
           <small>{summary}</small>
         </span>
       </summary>
+      <p className="sl-label">Difficulty</p>
+      <div className="sl-chips">
+        <button
+          type="button"
+          aria-pressed={value.hardMode}
+          onClick={() => {
+            if (!value.hardMode) {
+              normalFilters.current = { artists: value.artists, hitsOnly: value.hitsOnly }
+              onChange({ ...value, hardMode: true, artists: [], hitsOnly: false })
+            } else onChange({ ...value, hardMode: false, ...normalFilters.current })
+          }}
+        >
+          Hard mode
+        </button>
+      </div>
+      {value.hardMode && (
+        <p className="sl-fine">Hard mode adds artists outside the standard catalog and uses title-only answer search.</p>
+      )}
       <p className="sl-label">Genre</p>
       <div className="sl-chips" role="group" aria-label="Genres">
         <button
@@ -129,38 +148,42 @@ export function SongOptions({ tracks, value, onChange }) {
           </button>
         ))}
       </div>
-      <p className="sl-label">Artists</p>
-      <input
-        className="sl-artist-search"
-        aria-label="Search artists"
-        placeholder={`Search ${artistTotal.toLocaleString()} artists`}
-        value={artistQuery}
-        onChange={(e) => setArtistQuery(e.target.value)}
-      />
-      <div className="sl-chips">
-        <button
-          type="button"
-          aria-pressed={!value.artists.length}
-          onClick={() => onChange({ ...value, artists: [] })}
-        >
-          All artists
-        </button>
-      </div>
-      <ul className="sl-artists" aria-label="Artists">
-        {visible.map(([name, count]) => (
-          <li key={name}>
+      {!value.hardMode && (
+        <>
+          <p className="sl-label">Artists</p>
+          <input
+            className="sl-artist-search"
+            aria-label="Search artists"
+            placeholder={`Search ${artistTotal.toLocaleString()} artists`}
+            value={artistQuery}
+            onChange={(e) => setArtistQuery(e.target.value)}
+          />
+          <div className="sl-chips">
             <button
               type="button"
-              aria-pressed={value.artists.includes(name)}
-              onClick={() => onChange({ ...value, artists: toggle(value.artists, name, MAX_ARTISTS) })}
+              aria-pressed={!value.artists.length}
+              onClick={() => onChange({ ...value, artists: [] })}
             >
-              <span>{name}</span>
-              <small>{count}</small>
+              All artists
             </button>
-          </li>
-        ))}
-        {!visible.length && <li className="sl-empty">No artists found.</li>}
-      </ul>
+          </div>
+          <ul className="sl-artists" aria-label="Artists">
+            {visible.map(([name, count]) => (
+              <li key={name}>
+                <button
+                  type="button"
+                  aria-pressed={value.artists.includes(name)}
+                  onClick={() => onChange({ ...value, artists: toggle(value.artists, name, MAX_ARTISTS) })}
+                >
+                  <span>{name}</span>
+                  <small>{count}</small>
+                </button>
+              </li>
+            ))}
+            {!visible.length && <li className="sl-empty">No artists found.</li>}
+          </ul>
+        </>
+      )}
       <p className="sl-label">Era</p>
       <div className="sl-era">
         <span>{value.yearFrom}</span>
@@ -191,13 +214,15 @@ export function SongOptions({ tracks, value, onChange }) {
       </div>
       <p className="sl-label">Content</p>
       <div className="sl-chips">
-        <button
-          type="button"
-          aria-pressed={value.hitsOnly}
-          onClick={() => onChange({ ...value, hitsOnly: !value.hitsOnly })}
-        >
-          Hits only
-        </button>
+        {!value.hardMode && (
+          <button
+            type="button"
+            aria-pressed={value.hitsOnly}
+            onClick={() => onChange({ ...value, hitsOnly: !value.hitsOnly })}
+          >
+            Hits only
+          </button>
+        )}
         <button
           type="button"
           aria-pressed={!value.cleanOnly}
@@ -207,7 +232,9 @@ export function SongOptions({ tracks, value, onChange }) {
         </button>
       </div>
       <p className="sl-count" role="status">
-        {matchingMessage}
+        {value.hardMode && !tracks.some((track) => track.hardModeEligible)
+          ? 'Hard mode is unavailable because its expanded catalog could not be loaded.'
+          : matchingMessage}
       </p>
       <p className="sl-fine">
         {tracks.length.toLocaleString()} songs across Pop, Hip-Hop, Alternative, Rock, Dance, R&B,
@@ -215,7 +242,7 @@ export function SongOptions({ tracks, value, onChange }) {
         <a href="https://music.apple.com/" target="_blank" rel="noreferrer">
           Apple Music
         </a>
-        . Hits only keeps songs with 700M+ streams.
+        . {!value.hardMode && 'Hits only keeps songs with 700M+ streams.'}
       </p>
       <button type="button" className="sl-link" onClick={() => onChange({ ...DEFAULT_SONG_OPTIONS })}>
         Reset options
@@ -312,7 +339,7 @@ export function SonglessRoomSetup({
           <div key={r.code}>
             <span>
               {r.code} · {r.players}/50 friends · {r.mode} ·{' '}
-              {r.options.artists.join(', ') || 'All artists'}
+              {r.options.hardMode ? 'Hard mode' : r.options.artists.join(', ') || 'All artists'}
             </span>
             <button disabled={pending || r.players >= 50} onClick={() => onJoin(r.code)}>
               Join {r.code}
@@ -361,17 +388,18 @@ function useExcerptAudio(url, identity, phase, duration = 30, correctReveal = fa
       audioPrimed.current = false
     }
   }
-  async function play() {
+  async function play(playUrl = url, playDuration = duration, onStart) {
     stopPlayback()
     const version = generation.current
     try {
       context.current ||= new AudioContext()
       await context.current.resume()
+      if (version !== generation.current) return
       setEnabled(true)
       setError('')
       const controller = new AbortController()
       abort.current = controller
-      const response = await fetch(url, {
+      const response = await fetch(playUrl, {
         credentials: 'include',
         signal: controller.signal,
       })
@@ -391,10 +419,11 @@ function useExcerptAudio(url, identity, phase, duration = 30, correctReveal = fa
           setPlaying(false)
         }
       }
-      node.start(0, 0, Math.min(duration, buffer.duration))
+      node.start(0, 0, Math.min(playDuration, buffer.duration))
       startedAt.current = context.current.currentTime
       setElapsed(0)
       setPlaying(true)
+      onStart?.()
     } catch (e) {
       if (e.name !== 'AbortError' && version === generation.current) {
         setError(e.message)
@@ -451,7 +480,7 @@ function useExcerptAudio(url, identity, phase, duration = 30, correctReveal = fa
   }, [playing, duration])
   return { playing, error, play, prime, stop, elapsed }
 }
-function waveformBars(seed, count = 96) {
+function waveformBars(seed, count = 240) {
   let state = 2166136261
   for (const char of String(seed)) state = Math.imul(state ^ char.charCodeAt(0), 16777619) >>> 0
   return Array.from({ length: count }, () => {
@@ -491,8 +520,11 @@ function SongRound({
     selectedSeconds: reveal ? game.unlocked : currentDraft,
     unlockedSeconds: game.unlocked,
   })
-  const matches = rankSongMatches(game.catalog, query)
-  const bars = waveformBars(game.roundId)
+  const matches = rankSongMatches(game.catalog, query, 30, game.hardMode)
+  const bars = useMemo(
+    () => waveformBars(game.roundId).map((height, i) => <i key={i} style={{ height: height + '%' }} />),
+    [game.roundId],
+  )
   function setDraft(seconds) {
     setDraftSelection({ roundId: game.roundId, seconds })
   }
@@ -575,11 +607,19 @@ function SongRound({
           starts next song.
         </p>
       )}
+      {game.hardMode && !reveal && <p className="sl-fine">Hard mode · title-only search</p>}
       {reveal ? (
         <div className="sl-reveal">
           <span>{game.done === 'skipped' ? 'The answer was' : phase === 'countdown' ? '' : 'It was'}</span>
-          <h2>{game.answer?.name}</h2>
-          <p>{game.answer?.artist}</p>
+          <div className="sl-answer">
+            {game.answer?.artworkUrl && (
+              <img className="sl-cover" src={game.answer.artworkUrl} alt="" referrerPolicy="no-referrer" />
+            )}
+            <div>
+              <h2>{game.answer?.name}</h2>
+              <p>{game.answer?.artist}</p>
+            </div>
+          </div>
         </div>
       ) : (
         <div className="sl-worth">
@@ -589,32 +629,28 @@ function SongRound({
       )}
       <div className={'sl-wave ' + (audio.playing ? 'is-playing' : '')}>
         <div className="sl-bars" aria-hidden="true">
-          {bars.map((height, i) => (
-            <i
-              key={i}
-              style={{ height: height + '%' }}
-              data-open={reveal || i / bars.length <= toPosition(game.unlocked) + 0.001}
-              data-pending={
-                !reveal &&
-                currentDraft - game.unlocked > 1e-6 &&
-                i / bars.length > toPosition(game.unlocked) + 0.001 &&
-                i / bars.length <= toPosition(currentDraft) + 0.001
-              }
-            />
-          ))}
+          {bars}
+        </div>
+        <div
+          className="sl-bars sl-bars-open"
+          aria-hidden="true"
+          style={{ clipPath: `inset(0 ${(1 - (reveal ? 1 : toPosition(currentDraft))) * 100}% 0 0)` }}
+        >
+          {bars}
         </div>
         {audio.playing && (
           <span
             className="sl-progress"
             aria-hidden="true"
-            style={{ left: Math.min(1, toPosition(Math.max(audio.elapsed, 0.1))) * 100 + '%' }}
+            style={{ left: toPosition(audio.elapsed) * 100 + '%' }}
           />
         )}
         {!reveal && (
           <>
-            <span className="sl-playhead" style={{ left: toPosition(currentDraft) * 100 + '%' }}>
-              <b>{label(currentDraft)}</b>
-            </span>
+            <span className="sl-playhead" style={{ left: toPosition(currentDraft) * 100 + '%' }} />
+            <b className="sl-length" style={{ left: `clamp(28px, ${toPosition(currentDraft) * 100}%, calc(100% - 28px))` }}>
+              {label(currentDraft)}
+            </b>
             <input
               className="sl-scrub"
               aria-label="Select clip length to unlock"
@@ -648,7 +684,7 @@ function SongRound({
             <button
               type="button"
               key={n}
-              aria-pressed={game.unlocked === n}
+              aria-pressed={currentDraft === n}
               disabled={!canGuess || n < game.unlocked}
               onClick={() => unlock(n)}
             >
@@ -702,15 +738,24 @@ function SongRound({
       {phase === 'playing' && !reveal && (
         <div className="sl-search">
           <input
-            aria-label="Search songs"
+            aria-label={game.hardMode ? 'Search song titles' : 'Search songs'}
             role="combobox"
             aria-expanded={matches.length > 0}
             aria-controls="sl-results"
             autoComplete="off"
             disabled={!canGuess}
-            placeholder="Search songs…"
+            placeholder={game.hardMode ? 'Search song titles…' : 'Search songs…'}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.nativeEvent.isComposing && canGuess) {
+                const first = matches[0]
+                if (first && !game.wrong.includes(first.id)) {
+                  e.preventDefault()
+                  choose(first.id)
+                }
+              }
+            }}
           />
           {query && (
             <ul id="sl-results" role="listbox" aria-label="Song search results">
@@ -721,10 +766,13 @@ function SongRound({
                     disabled={!canGuess || game.wrong.includes(t.id)}
                     onClick={() => choose(t.id)}
                   >
-                    <b>{t.name}</b>
-                    <span>
-                      {t.artist}
-                      {game.wrong.includes(t.id) ? ' · Already tried' : ''}
+                    {t.artworkUrl && <img className="sl-cover" src={t.artworkUrl} alt="" loading="lazy" referrerPolicy="no-referrer" />}
+                    <span className="sl-result-text">
+                      <b>{t.name}</b>
+                      <span>
+                        {t.artist}
+                        {game.wrong.includes(t.id) ? ' · Already tried' : ''}
+                      </span>
                     </span>
                   </button>
                 </li>
@@ -769,35 +817,37 @@ function audioURL(game, phase) {
     (phase === 'reveal' || game.done ? '&reveal=1' : '')
   )
 }
-export default function SonglessSolo({ onMultiplayer }) {
+export default function SonglessSolo() {
   const { tracks, error } = useCatalog()
   return error ? (
     <p className="error" role="alert">
       {error}
     </p>
   ) : tracks.length ? (
-    <SonglessSoloReady tracks={tracks} onMultiplayer={onMultiplayer} />
+    <SonglessSoloReady tracks={tracks} />
   ) : (
     <p role="status">Loading club recordings…</p>
   )
 }
-function SonglessSoloReady({ tracks, onMultiplayer }) {
+function SonglessSoloReady({ tracks }) {
   const [run, setRun] = useState(() => restoreSoloRun(saved(storageKey), tracks)),
     [options, setOptions] = useState(
       () => restoreSoloRun(saved(storageKey), tracks)?.settings || { ...DEFAULT_SONG_OPTIONS },
     ),
     [message, setMessage] = useState(''),
-    [best, setBest] = useState(() =>
-      Number.isFinite(saved('songless-best')) ? saved('songless-best') : 0,
-    ),
+    [best, setBest] = useState(() => ({
+      normal: Number.isFinite(saved('songless-best')) ? saved('songless-best') : 0,
+      hard: Number.isFinite(saved('songless-hard-best')) ? saved('songless-hard-best') : 0,
+    })),
     [showOptions, setShowOptions] = useState(false)
   const matchingCount = matchingTrackCount(tracks, options)
   function update(next) {
     setRun(next)
     save(storageKey, next)
-    if (next?.phase === 'finished' && soloScore(next) > best) {
-      setBest(soloScore(next))
-      save('songless-best', soloScore(next))
+    const mode = next?.settings.hardMode ? 'hard' : 'normal'
+    if (next?.phase === 'finished' && soloScore(next) > best[mode]) {
+      setBest({ ...best, [mode]: soloScore(next) })
+      save(mode === 'hard' ? 'songless-hard-best' : 'songless-best', soloScore(next))
     }
   }
   function start() {
@@ -826,11 +876,13 @@ function SonglessSoloReady({ tracks, onMultiplayer }) {
     run && song
       ? {
           roundId: run.plan.join(',') + ':' + run.index,
+          trackId: song.id,
           unlocked: run.unlocked,
           wrong: run.wrong,
           done: reveal ? (run.results.at(-1).skipped ? 'skipped' : 'correct') : false,
           answer: reveal ? song : null,
           catalog: pool,
+          hardMode: run.settings.hardMode,
           clip: `/api/songless/solo/${song.id}?seconds=${reveal ? 30 : run.unlocked}`,
         }
       : null
@@ -856,11 +908,6 @@ function SonglessSoloReady({ tracks, onMultiplayer }) {
           <button type="button" className="sl-play sl-solo" onClick={start} disabled={!matchingCount}>
             <span aria-hidden="true">▶</span>Play solo
           </button>
-          {onMultiplayer && (
-            <button type="button" className="sl-multi" onClick={onMultiplayer}>
-              Play multiplayer <span aria-hidden="true">›</span>
-            </button>
-          )}
           <p className="sl-pool">
             {matchingCount === null ? '…' : matchingCount.toLocaleString()} songs in the pool
           </p>
@@ -870,7 +917,11 @@ function SonglessSoloReady({ tracks, onMultiplayer }) {
               Keep current run
             </button>
           )}
-          {best > 0 && <p className="sl-fine">Best run {best.toLocaleString()} / 50,000</p>}
+          {best[options.hardMode ? 'hard' : 'normal'] > 0 && (
+            <p className="sl-fine">
+              Best {options.hardMode ? 'hard ' : ''}run {best[options.hardMode ? 'hard' : 'normal'].toLocaleString()} / 50,000
+            </p>
+          )}
         </div>
       ) : run.phase === 'finished' ? (
         <div className="sl-summary">
