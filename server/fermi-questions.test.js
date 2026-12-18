@@ -42,10 +42,26 @@ test('applies the one-based difficulty schedule and deterministic ordering', () 
   assert.deepEqual(sequence.slice(3, 8).map((id) => FERMI_QUESTIONS.find((q) => q.id === id).tier), Array(5).fill('medium'))
   assert.deepEqual(sequence.slice(8).map((id) => FERMI_QUESTIONS.find((q) => q.id === id).tier), Array(4).fill('hard'))
   assert.equal(new Set(sequence).size, 12)
-  const extended = createFermiSequence('room-seed', 19, FERMI_QUESTIONS)
-  const hardIds = FERMI_QUESTIONS.filter((q) => q.tier === 'hard').map((q) => q.id)
+  const extended = createFermiSequence('room-seed', 28, FERMI_QUESTIONS)
   assert.equal(new Set(extended.slice(8, 18)).size, 10)
-  assert.ok(hardIds.includes(extended[18]))
+  const secondHardCycle = extended.slice(18, 28)
+  assert.equal(new Set(secondHardCycle).size, 10)
+  assert.deepEqual(secondHardCycle, [
+    'jupiter-earth-volume-ratio',
+    'sun-galactic-orbit-distance',
+    'earth-ocean-volume',
+    'moon-light-travel-time',
+    'mars-earth-volume-ratio',
+    'sun-earth-volume-ratio',
+    'earth-solar-orbit-circumference',
+    'earth-spherical-volume',
+    'valles-marineris-bounding-volume',
+    'earth-ocean-surface-area',
+  ])
+  assert.deepEqual(
+    extended,
+    createFermiSequence('room-seed', 28, FERMI_QUESTIONS),
+  )
 })
 
 test('rejects invalid sequence parameters, question banks, and missing tiers', () => {

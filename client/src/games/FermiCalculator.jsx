@@ -26,7 +26,7 @@ const keys = [
   { label: 't', value: 't', name: 'trillion suffix' },
 ]
 
-export default function FermiCalculator({ value, onChange, onClose }) {
+export default function FermiCalculator({ value, onChange, onClose, disabled = false }) {
   const [notes, setNotes] = useState('')
   const [result, setResult] = useState('')
   const [error, setError] = useState('')
@@ -72,6 +72,7 @@ export default function FermiCalculator({ value, onChange, onClose }) {
         autoComplete="off"
         spellCheck="false"
         value={value}
+        disabled={disabled}
         onChange={(event) => {
           onChange(event.target.value)
           setResult('')
@@ -84,6 +85,7 @@ export default function FermiCalculator({ value, onChange, onClose }) {
             key={`${key.label}-${key.value}`}
             type="button"
             aria-label={key.name ? `Insert ${key.name}` : `Insert ${key.label}`}
+            disabled={disabled}
             onClick={() => append(key.value)}
           >
             {key.label}
@@ -93,6 +95,7 @@ export default function FermiCalculator({ value, onChange, onClose }) {
           className="fermi-key-action"
           type="button"
           aria-label="Backspace"
+          disabled={disabled}
           onClick={() => {
             onChange(value.slice(0, -1))
             setResult('')
@@ -104,6 +107,7 @@ export default function FermiCalculator({ value, onChange, onClose }) {
         <button
           className="fermi-key-action"
           type="button"
+          disabled={disabled}
           onClick={() => {
             onChange('')
             setResult('')
@@ -112,7 +116,7 @@ export default function FermiCalculator({ value, onChange, onClose }) {
         >
           Clear
         </button>
-        <button className="fermi-key-equals" type="button" onClick={calculate}>
+        <button className="fermi-key-equals" type="button" disabled={disabled} onClick={calculate}>
           Use estimate
         </button>
       </div>

@@ -3,6 +3,7 @@ import { io } from 'socket.io-client'
 import { multiplayer, solo, roomTypes } from '../../shared/catalog.mjs'
 import { ClubControls } from './club/ClubContext'
 import { ClubIcon } from './club/ClubIcon'
+import LobbyVisibilitySetting from './club/LobbyVisibilitySetting'
 import { useGameAudioFocus } from './club/club-state'
 import DrawingGame from './games/DrawingGame'
 import RhythmPlus from './games/RhythmPlus'
@@ -566,7 +567,7 @@ function App() {
             </div>
             <div className="room-layout">
               <section className="panel game-panel">
-                {room.type === 'tile-fit' ? <Suspense fallback={<p role="status">Loading Block Blast…</p>}><TileFit room={room} action={action} connected={connected} /></Suspense> : room.type === 'word-hunt' ? <Suspense fallback={<p role="status">Loading Word Hunt…</p>}><WordHunt room={room} action={action} connected={connected} /></Suspense> : room.type === 'coin-maze' ? (
+                {room.type === 'fermi' ? <Suspense fallback={<p role="status">Loading Fermi…</p>}><Fermi room={room} action={action} connected={connected} /></Suspense> : room.type === 'tile-fit' ? <Suspense fallback={<p role="status">Loading Block Blast…</p>}><TileFit room={room} action={action} connected={connected} /></Suspense> : room.type === 'word-hunt' ? <Suspense fallback={<p role="status">Loading Word Hunt…</p>}><WordHunt room={room} action={action} connected={connected} /></Suspense> : room.type === 'coin-maze' ? (
                   room.phase === 'lobby' ? <CoinLobby room={room} action={action} connected={connected} /> : <CoinLive room={room} action={action} connected={connected} />
                 ) : room.type === 'air-hockey' ? (
                   room.phase === 'lobby' ? <AirLobby room={room} action={action} connected={connected} /> : <AirLive room={room} action={action} connected={connected} />
@@ -780,31 +781,12 @@ function App() {
                   ))}
                 </div>
                 <RoomChat room={room} action={action} connected={connected} />
-                {(room.phase === 'lobby' || room.type === 'songless-multiplayer') &&
-                  !(room.type === 'cards' && room.cardOptions.mode === 'practice') && (
-                    <div className="lobby-visibility-setting">
-                      <button
-                        className={`public-lobby-switch ${room.listed ? 'is-public' : ''}`}
-                        type="button"
-                        role="switch"
-                        aria-checked={room.listed}
-                        disabled={!host || !connected}
-                        onClick={() => action({ type: 'visibility', listed: !room.listed })}
-                      >
-                        <span aria-hidden="true"><i /></span>
-                        <span>
-                          <strong>{room.listed ? 'Public lobby' : 'Private lobby'}</strong>
-                          <small>
-                            {room.listed
-                              ? 'Visible on the home page'
-                              : host
-                                ? 'Show this room on the home page'
-                                : 'Only the host can change visibility'}
-                          </small>
-                        </span>
-                      </button>
-                    </div>
-                  )}
+                <LobbyVisibilitySetting
+                  room={room}
+                  host={host}
+                  connected={connected}
+                  action={action}
+                />
                 <div className="aside-note">
                   Good games are better together. Invite up to {roomTypes[room.type].max}{' '}
                   players.
