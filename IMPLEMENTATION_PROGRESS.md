@@ -5,7 +5,7 @@
 - Cooperative scoring uses the geometric mean of active players’ estimates. The shared bounded arithmetic parser and scoring rules serve solo and room play; room submissions, reveal, elimination, standings and completion remain server-authoritative. Calculator expression history and scratchpad notes stay local.
 - The room client is committed locally as `d48d952`; the room state machine and Socket.IO integration are in `db41161` and `d64398c`.
 - Final review fixes clarify that a solo run is a new record only when it exceeds the prior best, and keep the room live announcement concise and separate from detailed results. The traffic integration startup flake was traced to network-dependent Songless catalog initialization and fixed in `a358df8` by disabling that dependency in the fixture and asserting server health before client connections.
-- Before integrating the updated upstream branch, the serial and default-parallel server suites each passed 279 tests with 0 failures and 2 skipped; lint and build passed. Fresh verification on the merged tree is required before pushing.
+- The server test runner is capped at two workers, and integration fixtures that spawn `server/index.js` disable the external Songless catalog fetch. The fresh standard `npm test` passed 287 tests, 0 failed, 2 skipped; Fermi and Songless client-focused tests passed 40/40; lint passed; build passed with the existing Word Hunt chunk-size advisory.
 - Browser/gameplay, hosted and physical-device behavior remain unverified. Automated tests and a passing build do not establish gameplay. Do not deploy.
 
 ## Songless hard mode — 2026-12-16

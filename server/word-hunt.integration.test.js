@@ -13,7 +13,10 @@ const request = (s, event, data) => new Promise((resolve, reject) => {
 async function until(fn, timeout = 5000) { const end = Date.now() + timeout; while (Date.now() < end) { if (fn()) return; await delay(15) } assert.fail('Word Hunt state timed out') }
 test('real Word Hunt clients enforce private race/shared co-op, host transfer, token reconnect and new-round isolation', { timeout: 20000 }, async (t) => {
   const listener = createServer(); await new Promise((r) => listener.listen(0, r)); const port = listener.address().port; await new Promise((r) => listener.close(r))
-  const child = spawn(process.execPath, ['index.js'], { cwd: import.meta.dirname, env: { ...process.env, PORT: String(port), RECONNECT_GRACE_MS: '2000' } })
+  const child = spawn(process.execPath, ['index.js'], {
+    cwd: import.meta.dirname,
+    env: { ...process.env, PORT: String(port), RECONNECT_GRACE_MS: '2000', SONGLESS_EXTERNAL_CATALOG: '0' },
+  })
   t.after(() => child.kill()); const base = `http://localhost:${port}`
   for (let n = 0; n < 200; n++) { try { if ((await fetch(base + '/health')).ok) break } catch {} await delay(20) }
   const sockets = []; t.after(() => sockets.forEach((s) => s.disconnect()))

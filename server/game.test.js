@@ -19,7 +19,7 @@ test('rooms enforce rules, hide hands, reconnect, and play both games', async (t
   await new Promise((resolve) => listener.close(resolve))
   const server = spawn(process.execPath, ['index.js'], {
     cwd: import.meta.dirname,
-    env: { ...process.env, PORT: String(port) },
+    env: { ...process.env, PORT: String(port), SONGLESS_EXTERNAL_CATALOG: '0' },
   })
   t.after(() => server.kill())
   for (let i = 0; i < 50; i++) {

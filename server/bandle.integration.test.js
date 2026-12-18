@@ -67,6 +67,7 @@ test('Socket.IO Bandle rooms preserve co-op and competitive authority and privac
       NODE_ENV: 'test',
       CLUB_PASSWORD: '',
       CLIENT_ORIGIN: `http://localhost:${port}`,
+      SONGLESS_EXTERNAL_CATALOG: '0',
     },
     stdio: ['ignore', 'ignore', 'pipe'],
   })

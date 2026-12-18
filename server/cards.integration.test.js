@@ -24,7 +24,12 @@ test('real card tables support private ordered plays, match end, solo bots, prac
   await new Promise((r) => listener.close(r))
   const child = spawn(process.execPath, ['index.js'], {
     cwd: import.meta.dirname,
-    env: { ...process.env, PORT: String(port), RECONNECT_GRACE_MS: '1200' },
+    env: {
+      ...process.env,
+      PORT: String(port),
+      RECONNECT_GRACE_MS: '1200',
+      SONGLESS_EXTERNAL_CATALOG: '0',
+    },
   })
   t.after(() => child.kill())
   const base = `http://localhost:${port}`

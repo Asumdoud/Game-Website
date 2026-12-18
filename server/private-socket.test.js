@@ -22,6 +22,7 @@ test('production socket handshake requires the same friend-access session as HTT
       CLUB_PASSWORD: 'private-socket-test',
       CLUB_SESSION_FILE: join(dir, 'sessions'),
       PORT: String(port),
+      SONGLESS_EXTERNAL_CATALOG: '0',
     },
   })
   t.after(() => child.kill())
