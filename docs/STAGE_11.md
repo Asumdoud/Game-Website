@@ -15,15 +15,15 @@ The room client is committed locally as `d48d952`; the room state machine and So
 Commands were run from the repository root, with Homebrew Node added to `PATH` where needed:
 
 - `/opt/homebrew/bin/node --test server/fermi-rules.test.js server/fermi-questions.test.js server/fermi.test.js server/fermi.integration.test.js` — 20 passed.
-- `/opt/homebrew/bin/node --test client/src/games/fermi-run.test.js client/src/games/fermi-storage.test.js` — 14 passed.
-- `/opt/homebrew/bin/node --test --test-concurrency=1 client/src/games/Fermi.test.js client/src/games/FermiCalculator.test.js client/src/club/LobbyVisibilitySetting.test.js` — 12 passed.
-- `PATH=/opt/homebrew/bin:$PATH npm test` — 270 passed, 9 failed, 2 skipped. The nine failures were in non-Fermi Socket.IO integrations and reported polling errors or connection refusal.
-- `PATH=/opt/homebrew/bin:$PATH npm run test --workspace server -- --test-concurrency=1` — 279 passed, 0 failed, 2 skipped. The same full suite passes serially; the cause of the parallel-only failures is not established.
+- `PATH=/opt/homebrew/bin:$PATH /opt/homebrew/bin/node --test --test-concurrency=1 client/src/games/Fermi.test.js client/src/games/FermiCalculator.test.js client/src/games/fermi-run.test.js client/src/games/fermi-storage.test.js client/src/club/LobbyVisibilitySetting.test.js` — 28 passed.
+- `PATH=/opt/homebrew/bin:$PATH npm test` — latest run: 279 passed, 0 failed, 2 skipped. An earlier closeout run passed 270 and had nine non-Fermi Socket.IO integrations report polling/connection-refused errors; the full serial rerun then passed. The earlier parallel failures' cause is not established.
 - `PATH=/opt/homebrew/bin:$PATH npm run lint` — passed without warnings.
 - `PATH=/opt/homebrew/bin:$PATH npm run build` — passed; Vite reported the existing Word Hunt chunk-size advisory.
 - `git diff --check` — passed.
 
 The deterministic ordering check now covers reproducibility and the expected IDs in the second hard-tier shuffle cycle.
+
+The final whole-range review found no Critical or Important issues. Its two minor findings were addressed: tied/zero solo streaks no longer claim a new best, and the room live region announces a concise verdict without wrapping the detailed player results, answer, derivation, or sources.
 
 ## Not verified
 

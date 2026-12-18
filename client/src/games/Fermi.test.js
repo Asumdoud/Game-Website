@@ -4,7 +4,9 @@ import React from 'react'
 import { after, before, test } from 'node:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { fileURLToPath } from 'node:url'
+import { FERMI_QUESTIONS } from '../../../shared/fermi-questions.mjs'
 import { getFermiRoomInput } from './fermi-room-input.mjs'
+import { createFermiRun, submitFermiGuess } from './fermi-run.mjs'
 
 Object.defineProperty(globalThis, 'localStorage', {
   configurable: true,
@@ -143,6 +145,35 @@ function render(room, connected = true) {
   }))
 }
 
+test('a zero-score run tied with the best is not announced as a new record', () => {
+  const startedAt = Date.now()
+  const run = createFermiRun('tied-best', { startedAt })
+  const question = FERMI_QUESTIONS.find((item) => item.id === run.currentQuestionId)
+  const finishedRun = submitFermiGuess(run, String(question.answer * 100), { now: startedAt + 1 })
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem(key) {
+        if (key === 'afterhours-fermi-run-v1') return JSON.stringify(finishedRun)
+        if (key === 'afterhours-fermi-best-v1') return '0'
+        return null
+      },
+    },
+  })
+
+  try {
+    const html = render()
+
+    assert.match(html, /Your best streak remains 0\./)
+    assert.doesNotMatch(html, /new best streak/i)
+  } finally {
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      value: { getItem: () => null },
+    })
+  }
+})
+
 test('Fermi lobby offers host-controlled modes and an untimed 12-question start', () => {
   const html = render(makeRoom())
 
@@ -194,7 +225,8 @@ test('reveals every estimate, answer, derivation, source and individual streak r
   assert.match(html, /86,400/)
   assert.match(html, /24 hours × 60 minutes per hour/)
   assert.match(html, /https:\/\/www\.bipm\.org\/en\/publications\/si-brochure/)
-  assert.match(html, /class="fermi-reveal" role="status" aria-live="polite" aria-label="Round results and answer"/)
+  assert.match(html, /<section class="fermi-reveal" aria-label="Round results and answer">/)
+  assert.match(html, /<p class="fermi-room-announcement sr-only" role="status" aria-live="polite">Close\. You survive this question\.<\/p>/)
   assert.match(html, /Next question/)
 })
 
@@ -210,6 +242,7 @@ test('cooperative reveal shows the shared geometric-mean estimate and each contr
   assert.match(html, /geometric mean/i)
   assert.match(html, /80,000/)
   assert.match(html, /90,000/)
+  assert.match(html, /<p class="fermi-room-announcement sr-only" role="status" aria-live="polite">The team survives this question\.<\/p>/)
 })
 
 test('finished match exposes the final result and omits continue controls', () => {

@@ -2,7 +2,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { FERMI_QUESTIONS } from '../../../shared/fermi-questions.mjs'
 import { createFermiSequence, evaluateFermiGuess } from '../../../shared/fermi-rules.mjs'
-import { restoreFermiRun, updateFermiBest } from './fermi-storage.mjs'
+import * as fermiStorage from './fermi-storage.mjs'
+
+const { restoreFermiRun, updateFermiBest } = fermiStorage
 
 const startedAt = 1_765_000_000_000
 const now = startedAt + 1000
@@ -192,4 +194,16 @@ test('best streak never decreases and malformed or unsafe stored scores are igno
   assert.equal(updateFermiBest(5, Number.MAX_SAFE_INTEGER + 1), 5)
   assert.equal(updateFermiBest(5, '100'), 5)
   assert.equal(updateFermiBest(null, -1), 0)
+})
+
+test('new-best status distinguishes ties and keeps a new record through the run end', () => {
+  const shouldMarkFermiRunNewBest = fermiStorage.shouldMarkFermiRunNewBest
+
+  assert.equal(typeof shouldMarkFermiRunNewBest, 'function')
+  if (typeof shouldMarkFermiRunNewBest !== 'function') return
+
+  assert.equal(shouldMarkFermiRunNewBest(false, 0, 0), false)
+  assert.equal(shouldMarkFermiRunNewBest(false, 4, 4), false)
+  assert.equal(shouldMarkFermiRunNewBest(false, 4, 5), true)
+  assert.equal(shouldMarkFermiRunNewBest(true, 5, 5), true)
 })

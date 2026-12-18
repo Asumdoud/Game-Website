@@ -146,6 +146,11 @@ function validScore(value) {
   return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : null
 }
 
+export function shouldMarkFermiRunNewBest(alreadyMarked, previousBest, runScore) {
+  const score = validScore(runScore)
+  return alreadyMarked === true || (score !== null && score > (validScore(previousBest) ?? 0))
+}
+
 export function updateFermiBest(previousBest, runScore) {
   const previous = validScore(previousBest)
   const score = typeof runScore === 'number' && Number.isSafeInteger(runScore) && runScore >= 0

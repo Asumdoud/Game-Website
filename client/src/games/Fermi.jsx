@@ -5,7 +5,11 @@ import {
   parseFermiExpression,
 } from '../../../shared/fermi-rules.mjs'
 import { ClubIcon } from '../club/ClubIcon'
-import { restoreFermiRun, updateFermiBest } from './fermi-storage.mjs'
+import {
+  restoreFermiRun,
+  shouldMarkFermiRunNewBest,
+  updateFermiBest,
+} from './fermi-storage.mjs'
 import { advanceFermiRun, createFermiRun, submitFermiGuess } from './fermi-run.mjs'
 import { getFermiRoomInput } from './fermi-room-input.mjs'
 import FermiCalculator from './FermiCalculator'
@@ -142,6 +146,7 @@ function FermiSourceTrail({ question }) {
 function FermiSolo() {
   const [run, setRun] = useState(restoreSavedRun)
   const [best, setBest] = useState(restoreBestScore)
+  const [newBest, setNewBest] = useState(false)
   const [draft, setDraft] = useState('')
   const [submitError, setSubmitError] = useState(null)
   const [calculatorOpen, setCalculatorOpen] = useState(false)
@@ -161,6 +166,7 @@ function FermiSolo() {
     try {
       const nextRun = createFermiRun(globalThis.crypto.randomUUID())
       setRun(nextRun)
+      setNewBest(false)
       setDraft('')
       setSubmitError(null)
       saveRun(nextRun)
@@ -182,6 +188,7 @@ function FermiSolo() {
     }
 
     const nextBest = updateFermiBest(best, nextRun.streak)
+    setNewBest((alreadyMarked) => shouldMarkFermiRunNewBest(alreadyMarked, best, nextRun.streak))
     setRun(nextRun)
     setBest(nextBest)
     setSubmitError(null)
@@ -288,7 +295,7 @@ function FermiSolo() {
                         <div className="eyebrow">Run summary</div>
                         <h3>{run.streak} {run.streak === 1 ? 'question' : 'questions'} survived</h3>
                         <p>
-                          {run.streak >= best
+                          {newBest
                             ? 'That is a new best streak.'
                             : `Your best streak remains ${best}.`}
                         </p>
@@ -340,19 +347,30 @@ function FermiSolo() {
   )
 }
 
-function FermiRoomReveal({ game }) {
+function FermiRoomReveal({ game, playerId }) {
   const { question, results, mode, participants } = game
   const nameById = new Map(participants.map((participant) => [participant.id, participant.name]))
   const teamResult = results?.teamResult
   const teamEstimate = results?.teamEstimate
+  const ownResult = results?.submissions.find((submission) => submission.playerId === playerId)
+  const announcement = mode === 'cooperative'
+    ? teamResult
+      ? teamResult.survives
+        ? 'The team survives this question.'
+        : 'The team run ends here.'
+      : 'Round results are ready.'
+    : ownResult
+      ? `${displayVerdict(ownResult)}. ${ownResult.survives ? 'You survive this question.' : 'Your race ends here.'}`
+      : 'Round results are ready.'
 
   return (
     <section
       className="fermi-reveal"
-      role="status"
-      aria-live="polite"
       aria-label="Round results and answer"
     >
+      <p className="fermi-room-announcement sr-only" role="status" aria-live="polite">
+        {announcement}
+      </p>
       {teamResult && (
         <div className={`fermi-verdict ${teamResult.survives ? 'is-survivor' : 'is-miss'}`}>
           <div>
@@ -602,7 +620,7 @@ function FermiRoom({ room, action, connected }) {
           {(game.phase === 'revealed' || finalResults) && (
             <>
               {game.results
-                ? <FermiRoomReveal game={game} />
+                ? <FermiRoomReveal game={game} playerId={room.me} />
                 : <p role="status">The match ended before this question received an estimate.</p>}
               {game.standings?.length > 0 && (
                 <section className="fermi-standings" aria-label="Match standings">
