@@ -86,6 +86,14 @@ export const multiplayer = [
   },
 ]
 export const solo = [
+  {
+    id: 'fermi-solo',
+    name: 'Fermi',
+    category: 'Estimation',
+    icon: 'fermi-solo',
+    description:
+      'Estimate real-world quantities from sourced answers, and see how long you can stay within a factor of ten.',
+  },
   { id: 'tile-solo', name: 'Block Blast · Solo', category: 'Logic', icon: '▦', description: 'Place blocks on an 8×8 board, clear rows and columns, and chase a new high score in saved endless runs.' },
   { id: 'hunt-solo', name: 'Word Hunt · Solo', category: 'Words', icon: 'Aa', description: 'Trace neighboring letters, chase longer words and shuffle three times. Two-minute runs with saved progress and best scores.' },
   {
