@@ -146,6 +146,17 @@ test('accepts an out-of-range final result only with a consistent finish time an
   assert.equal(restoreFermiRun({ ...finished, finishedAt: undefined }, now), null)
 })
 
+test('restores valid active runs beyond ten thousand questions', () => {
+  const saved = activeRun(10_001)
+  const restored = restoreFermiRun(saved, now)
+
+  assert.ok(restored)
+  assert.equal(restored.questionNumber, 10_001)
+  assert.deepEqual(restored.usedIds, saved.usedIds)
+  assert.equal(restored.history.length, 10_000)
+  assert.equal(restored.streak, 10_000)
+})
+
 test('rejects unsafe, impossible, or throwing persisted values without throwing', () => {
   const saved = activeRun()
   const invalidRuns = [

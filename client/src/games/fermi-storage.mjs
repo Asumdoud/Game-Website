@@ -2,7 +2,6 @@ import { FERMI_QUESTIONS } from '../../../shared/fermi-questions.mjs'
 import { createFermiSequence, evaluateFermiGuess } from '../../../shared/fermi-rules.mjs'
 
 const MAX_RUN_AGE_MS = 12 * 60 * 60 * 1000
-const MAX_QUESTION_NUMBER = 10_000
 const questionById = new Map(FERMI_QUESTIONS.map((question) => [question.id, question]))
 const resultFields = [
   'questionId',
@@ -71,7 +70,7 @@ function restoreRun(saved, now) {
   if (typeof saved.seed !== 'string' || saved.seed.trim().length === 0 || saved.seed.length > 64) return null
   if (!isTimestamp(saved.startedAt) || saved.startedAt > now) return null
   if (now - saved.startedAt > MAX_RUN_AGE_MS) return null
-  if (!Number.isSafeInteger(saved.questionNumber) || saved.questionNumber < 1 || saved.questionNumber > MAX_QUESTION_NUMBER) return null
+  if (!Number.isSafeInteger(saved.questionNumber) || saved.questionNumber < 1) return null
   if (!Number.isSafeInteger(saved.streak) || saved.streak < 0) return null
   if (typeof saved.currentQuestionId !== 'string' || !questionById.has(saved.currentQuestionId)) return null
   if (!Array.isArray(saved.usedIds) || saved.usedIds.length !== saved.questionNumber) return null
