@@ -40,7 +40,7 @@ test('production socket handshake requires the same friend-access session as HTT
   })
   const login = await fetch(base + '/login', {
     method: 'POST',
-    body: new URLSearchParams({ password: 'private-socket-test' }),
+    body: new URLSearchParams({ username: 'Socket Tester', password: 'private-socket-test' }),
     redirect: 'manual',
   })
   assert.match(login.headers.get('set-cookie'), /Secure/)

@@ -35,7 +35,7 @@ test('copied club recordings stay behind the access gate and support seeking/cha
   assert.equal((await fetch(url + '/api/library/audio/' + manifest.tracks[0].id)).status, 401)
   const login = await fetch(url + '/login', {
       method: 'POST',
-      body: new URLSearchParams({ password: 'private-library-test' }),
+      body: new URLSearchParams({ username: 'Library Tester', password: 'private-library-test' }),
       redirect: 'manual',
     }),
     cookie = login.headers.get('set-cookie').split(';')[0]

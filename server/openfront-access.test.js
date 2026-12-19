@@ -25,7 +25,7 @@ test('club login issues single-use OpenFront tickets and revokes bridge sessions
   t.after(() => { server.closeAllConnections(); server.close() })
   const base = `http://127.0.0.1:${server.address().port}`
   const login = await fetch(base + '/login', {
-    method: 'POST', body: new URLSearchParams({ password: 'test-only-password' }), redirect: 'manual',
+    method: 'POST', body: new URLSearchParams({ username: 'OpenFront Tester', password: 'test-only-password' }), redirect: 'manual',
   })
   const cookie = login.headers.get('set-cookie').split(';')[0]
   const unauthenticatedLaunch = await fetch(base + '/openfront/launch?next=%2Fw0%2Fgame%2Fabc', { redirect: 'manual' })
@@ -80,7 +80,7 @@ test('club login issues single-use OpenFront tickets and revokes bridge sessions
   assert.equal((await issue({ Cookie: cookie })).status, 401)
 
   const secondLogin = await fetch(base + '/login', {
-    method: 'POST', body: new URLSearchParams({ password: 'test-only-password' }), redirect: 'manual',
+    method: 'POST', body: new URLSearchParams({ username: 'OpenFront Guest', password: 'test-only-password' }), redirect: 'manual',
   })
   const secondCookie = secondLogin.headers.get('set-cookie').split(';')[0]
   const secondTicket = await (await issue({ Cookie: secondCookie })).json()

@@ -56,7 +56,7 @@ test('real private worker accepts club tokens and joins, then revokes access', {
   })
 
   const login = await fetch(hubUrl + '/login', {
-    method: 'POST', body: new URLSearchParams({ password: 'local-smoke-password' }), redirect: 'manual',
+    method: 'POST', body: new URLSearchParams({ username: 'Club Member', password: 'local-smoke-password' }), redirect: 'manual',
   })
   const clubCookie = login.headers.get('set-cookie').split(';')[0]
   const ticketResponse = await fetch(hubUrl + '/api/openfront/ticket', {
@@ -112,7 +112,7 @@ test('real private worker accepts club tokens and joins, then revokes access', {
   assert.equal(message.lobby.gameID, game.gameID)
   assert.ok(message.lobby.clients.some((client) => client.username === 'Club Player'))
   const secondLogin = await fetch(hubUrl + '/login', {
-    method: 'POST', body: new URLSearchParams({ password: 'local-smoke-password' }), redirect: 'manual',
+    method: 'POST', body: new URLSearchParams({ username: 'Club Guest', password: 'local-smoke-password' }), redirect: 'manual',
   })
   const secondClubCookie = secondLogin.headers.get('set-cookie').split(';')[0]
   const secondTicket = await (await fetch(hubUrl + '/api/openfront/ticket', {

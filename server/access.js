@@ -31,11 +31,19 @@ const escape = (value) =>
     .replaceAll('"', '&quot;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
-const page = (next) =>
-  loginPage.replace(
-    '<label for="password">',
-    `<input type="hidden" name="next" value="${escape(safeReturn(next))}"><label for="password">`,
-  )
+const validDisplayName = (value) =>
+  typeof value === 'string' &&
+  value.length > 0 &&
+  value.length <= 20 &&
+  value === value.trim()
+const defaultLoginMessage = 'Enter the club password your host shared with you.'
+const page = (next, message = defaultLoginMessage) =>
+  loginPage
+    .replace(
+      '<label for="password">Club password</label>',
+      `<input type="hidden" name="next" value="${escape(safeReturn(next))}"><label for="username">Display name</label><input type="text" id="username" name="username" maxlength="20" autocomplete="nickname" required><label for="password">Club password</label>`,
+    )
+    .replace(defaultLoginMessage, escape(message))
 export function createAccessGate({
   password = process.env.CLUB_PASSWORD,
   production = process.env.NODE_ENV === 'production',
@@ -56,11 +64,16 @@ export function createAccessGate({
     try {
       const saved = JSON.parse(readFileSync(sessionFile, 'utf8'))
       if (!Array.isArray(saved) || !saved.every(
-        (entry) => Array.isArray(entry) && entry.length === 2 &&
+        (entry) => Array.isArray(entry) && (entry.length === 2 || entry.length === 3) &&
           typeof entry[0] === 'string' && /^[a-f0-9]{64}$/.test(entry[0]) &&
-          Number.isSafeInteger(entry[1]),
+          Number.isSafeInteger(entry[1]) &&
+          (entry.length === 2 || validDisplayName(entry[2])),
       )) throw Error('Invalid session file')
-      sessions = new Map(saved.filter(([, expiry]) => expiry > now()))
+      sessions = new Map(
+        saved
+          .filter(([, expiresAt, username]) => typeof username === 'string' && expiresAt > now())
+          .map(([key, expiresAt, username]) => [key, { expiresAt, username }]),
+      )
     } catch (error) {
       if (error.code !== 'ENOENT') throw error
     }
@@ -69,7 +82,11 @@ export function createAccessGate({
   function saveSessions(next) {
     const temporary = `${sessionFile}.${randomBytes(8).toString('hex')}.tmp`
     try {
-      writeFileSync(temporary, JSON.stringify([...next]), { mode: 0o600, flag: 'wx' })
+      writeFileSync(
+        temporary,
+        JSON.stringify([...next].map(([key, { expiresAt, username }]) => [key, expiresAt, username])),
+        { mode: 0o600, flag: 'wx' },
+      )
       renameSync(temporary, sessionFile)
     } catch (error) {
       try { unlinkSync(temporary) } catch {}
@@ -88,13 +105,16 @@ export function createAccessGate({
     return required && token ? sessionKey(token) : null
   }
   function activeSession(key) {
-    const expires = key && sessions.get(key)
-    if (!expires) return false
-    if (expires <= now()) {
+    const session = key && sessions.get(key)
+    if (!session) return false
+    if (session.expiresAt <= now()) {
       sessions.delete(key)
       return false
     }
     return true
+  }
+  function usernameForSession(key) {
+    return activeSession(key) ? sessions.get(key).username : null
   }
   function authorized(req) {
     return !required || activeSession(sessionHandle(req))
@@ -115,7 +135,11 @@ export function createAccessGate({
   }
   router.get('/api/access', (req, res) => {
     res.setHeader('Cache-Control', 'private, no-store')
-    res.status(authorized(req) ? 200 : 401).json({ authenticated: authorized(req) })
+    const username = required ? usernameForSession(sessionHandle(req)) : null
+    const authenticated = !required || username !== null
+    res
+      .status(authenticated ? 200 : 401)
+      .json(username === null ? { authenticated } : { authenticated, username })
   })
   router.get('/health', (_req, res) => res.json({ ok: true }))
   router.get('/login', (req, res) =>
@@ -133,20 +157,21 @@ export function createAccessGate({
       return res.status(429).send('Too many attempts. Try again in five minutes.')
     entry.count++
     attempts.set(ip, entry)
+    const username = typeof req.body?.username === 'string' ? req.body.username.trim() : ''
+    if (!validDisplayName(username))
+      return res
+        .status(400)
+        .type('html')
+        .send(page(req.body?.next, 'Enter a display name between 1 and 20 characters.'))
     if (!required || !timingSafeEqual(hash(req.body?.password || ''), expected))
       return res
         .status(401)
         .type('html')
-        .send(
-          page(req.body?.next).replace(
-            'Enter the club password your host shared with you.',
-            'That password didn’t match. Try again, or check with your host.',
-          ),
-        )
+        .send(page(req.body?.next, 'That password didn’t match. Try again, or check with your host.'))
     attempts.delete(ip)
     const token = randomBytes(32).toString('hex')
-    const next = new Map([...sessions].filter(([, expiry]) => expiry > time))
-    next.set(sessionKey(token), time + sessionSeconds * 1000)
+    const next = new Map([...sessions].filter(([, session]) => session.expiresAt > time))
+    next.set(sessionKey(token), { expiresAt: time + sessionSeconds * 1000, username })
     saveSessions(next)
     res.setHeader(
       'Set-Cookie',
@@ -183,5 +208,13 @@ export function createAccessGate({
           : '/login?next=' + encodeURIComponent(req.originalUrl),
       )
   })
-  return { middleware: router, authorized, required, sessionHandle, activeSession, onSessionRevoked }
+  return {
+    middleware: router,
+    authorized,
+    required,
+    sessionHandle,
+    activeSession,
+    usernameForSession,
+    onSessionRevoked,
+  }
 }

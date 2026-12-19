@@ -73,7 +73,7 @@ test('incomplete archive originals reach Songless and lobby radio behind the sig
   assert.equal((await fetch(`${base}/api/library/audio/archive-incomplete`)).status, 401)
   const login = await fetch(`${base}/login`, {
     method: 'POST',
-    body: new URLSearchParams({ password: 'private-songless-test' }),
+    body: new URLSearchParams({ username: 'Songless Tester', password: 'private-songless-test' }),
     redirect: 'manual',
   })
   const cookie = login.headers.get('set-cookie').split(';')[0]

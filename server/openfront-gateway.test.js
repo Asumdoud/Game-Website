@@ -44,7 +44,7 @@ test('private gateway verifies the club handoff for HTTP and WebSockets and clos
   t.after(() => { gateway.closeAllConnections(); gateway.close() })
   const base = `http://127.0.0.1:${gateway.address().port}`
   const login = await fetch(hubUrl + '/login', {
-    method: 'POST', body: new URLSearchParams({ password: 'test-only-password' }), redirect: 'manual',
+    method: 'POST', body: new URLSearchParams({ username: 'Gateway Tester', password: 'test-only-password' }), redirect: 'manual',
   })
   const clubCookie = login.headers.get('set-cookie').split(';')[0]
   const issued = await fetch(hubUrl + '/api/openfront/ticket', {
