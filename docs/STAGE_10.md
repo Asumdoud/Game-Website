@@ -2,7 +2,7 @@
 
 ## Block Blast desktop revision — 2026-12-14
 
-The owner requested the new user-facing name **Block Blast**, an easier 8×8 row/column loop, improved animations, smaller/rarer large pieces, corrected keyboard/mouse placement, and a desktop-first game. Safari/CUA checks were explicitly prohibited. The older section below remains historical evidence for the pre-revision 9×9 Tile Fit game only.
+The owner requested the new user-facing name **Block Blast**, an easier 8×8 row/column loop, improved animations, smaller/rarer large pieces, corrected keyboard/mouse placement, and a desktop-first game. The older section below remains historical evidence for the pre-revision 9×9 Tile Fit game only.
 
 Research: Apple’s official [Block Blast App Store listing](https://apps.apple.com/us/app/block-blast/id1617391485) confirms 8×8, row/column clears, combos and planning ahead, but not exact scoring, refill cadence or generation. [Block-Blast.gg’s guide](https://block-blast.gg/how-to-play) is secondary and explicitly unaffiliated; its three-at-once refill/fair-deal details are not treated as official. The adaptation keeps Tile Fit’s immediate single-piece refill, score/combo system and seeded generator, so exact official parity is not claimed.
 
@@ -33,4 +33,4 @@ Verified implementation saved as signed local18d77a3. This continuation complete
 
 Exact seeded piece sequence, oversized sampling probabilities and animation timing are not asserted identical; fixed geometry/size/span/connection/scoring/placement rules are implemented. Physical-device touch,reduced-motion runtime,very long50,000+move save recovery and hosted Cloudflare Pages HTTPS/WebSockets remain untested. Solo restore validates up to50,000placement events; live play has no move/turn limit. Existing reconnection grace is60seconds; a background-disconnected unfinished race seat can retire after that grace. No durable server room persistence was added.
 
-Next unfinished game: Play Daily /fermi numeric estimation. Verify its current title/full input/scoring/survival/calculator/scratchpad/explanation/source/results loop in Safari, then implement full solo and private competitive/cooperative modes using verified original question data and safe arithmetic parsing. Other Play Daily games,CAH/route fidelity,OpenFront,ev.io,console adventure,all interactive Doodles/Search and missing modes remain in the matrix. Read RESUME.md before continuing; do not restart completed stages.
+Next unfinished game: Play Daily /fermi numeric estimation. Implement the full input/scoring/survival/calculator/scratchpad/explanation/source/results loop and solo/private competitive/cooperative modes using verified original question data and safe arithmetic parsing. Other Play Daily games,CAH/route fidelity,OpenFront,ev.io,console adventure,all interactive Doodles/Search and missing modes remain in the matrix. Read RESUME.md before continuing; do not restart completed stages.

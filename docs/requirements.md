@@ -2,7 +2,7 @@
 
 ## Block Blast mechanics research and desktop adaptation — 2026-12-14
 
-The owner requested renaming Tile Fit to **Block Blast**, improving feedback/placement/keyboard interaction, reducing oversized pieces, and researching a good tile-fit loop while keeping this game desktop-first (not designed as a mobile game). The owner prohibited Safari testing and CUA use.
+The owner requested renaming Tile Fit to **Block Blast**, improving feedback/placement/keyboard interaction, reducing oversized pieces, and researching a good tile-fit loop while keeping this game desktop-first (not designed as a mobile game).
 
 **Primary high-level reference:** Apple’s official [Block Blast listing](https://apps.apple.com/us/app/block-blast/id1617391485) (Hungry Studio, App Store ID 1617391485) describes colorful blocks on an 8×8 board, completing rows or columns, combos, planning ahead and endless high-score play. It does not document exact scoring formula, tray refill cadence or piece-generation distribution.
 
@@ -28,6 +28,7 @@ Owner clarified: console adventure is 2018 blue-G letter hunt; **every interacti
 - https://playdaily.org/fermi — numeric estimation with units, arithmetic/suffix input, calculator/scratchpad; factor-of-10 survival streak, sources/derivation after guess, local best/current run.
 - https://playdaily.org/songless — clips .1–30s, search title/artist, wrong answer -500, skip zero, 5-song increasingly difficult run /50k; time unlocked costs score (0.1s=10000,1s=6417,3s=5093,30s=3500); genre/artist/year/clean filters.
 - https://playdaily.org/songless/multiplayer — shared 20s rounds auto-advance, same track, clip-length scoring + up to2500 speed, wrong -500; private invite/public rooms, late join eligibility at least10s left.
+- Owner's Songless hard-mode request (2026-12-16): include more distinct artists than the entire standard catalog, favor less familiar songs, and disable artist search in both setup and answer search. Applies to solo and multiplayer. The owner states that the existing music integration is permitted for this website and its expansion. Apple's [public iTunes Search API terms](https://performance-partners.apple.com/search-api) limit preview use to promotional purposes; independent confirmation of any separate permission was not performed.
 - https://playdaily.org/bandle — Layered linked in site navigation but returns404 on direct retrieval. Need archive/rule evidence. Do not invent mechanics; separate instrument stems required.
 - https://playdaily.org/play/air-hockey — site description: collect keys in order then slide through unlocked exit. Need interactive inspection; do not implement standard two-paddle hockey by assumption.
 - https://playdaily.org/play/coin-maze — collect every coin while evading a chaser. Need interactive inspection.
@@ -114,5 +115,5 @@ Owner asked to merge with the main repository. Remote main96abf0b contains frien
 ## CAH temporary wagered plays — 2026-12-10
 The owner-approved [temporary wagered plays spec](superpowers/specs/2026-12-09-cah-temporary-plays-design.md) applies to classic matches, not Practice. The host makes one fixed match-wide choice before submissions begin; a new match requires a new choice. Each temporary play must contain the prompt’s Pick count and wagers `max(1, ceil(roundsPlayed / 3 - 1))`, where `roundsPlayed` counts only rounds resolved with a winner. The accepted stake is deducted; a winning play receives its stake back plus the normal round point, a losing stake is forfeited outside the ordinary wager pot, and unresolved stakes are refunded if the submitter leaves or the round is canceled. Temporary answer text remains in current match memory only and never enters hands, draw/discard piles, or a reusable pack.
 
-## Project-wide browser QA update — 2026-12-10
-The owner waived all local Safari desktop checks project-wide; they are not required completion gates. Keep Safari mobile/390px CSS checks where applicable. This does not waive physical-device or hosted verification. Preserve all historical Safari desktop evidence as recorded. Safari remains the preferred browser for any browser checks that are still required.
+## Project-wide browser QA update — 2026-12-17
+Browser gameplay checks are not completion gates unless the owner explicitly requests them. Record gameplay paths that remain untested; do not infer gameplay from a build. This does not waive physical-device or hosted verification. Preserve historical browser evidence as recorded.

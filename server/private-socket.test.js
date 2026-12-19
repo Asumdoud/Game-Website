@@ -189,6 +189,7 @@ test('authenticated socket presence follows sessions and Afterhours room names',
     type: 'cards',
   })
   assert.ok(created.token)
+  assert.match(created.code, /^[A-Z0-9]{6}$/)
   assert.deepEqual((await roomState).players.map((player) => player.name), ['Avery'])
 
   const blairRoomState = nextState(blair)

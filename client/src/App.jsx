@@ -3,6 +3,7 @@ import { io } from 'socket.io-client'
 import { multiplayer, solo, roomTypes } from '../../shared/catalog.mjs'
 import { ClubControls } from './club/ClubContext'
 import { ClubIcon } from './club/ClubIcon'
+import LobbyVisibilitySetting from './club/LobbyVisibilitySetting'
 import { useGameAudioFocus } from './club/club-state'
 import { OnlineMembers } from './club/OnlineMembers'
 import './club/online-members.css'
@@ -19,6 +20,7 @@ import { Snake, Minesweeper } from './games/SoloClassics'
 
 const TileFit = lazy(() => import('./games/TileFit'))
 const WordHunt = lazy(() => import('./games/WordHunt'))
+const Fermi = lazy(() => import('./games/Fermi'))
 
 const serverUrl =
   import.meta.env.VITE_SERVER_URL ||
@@ -414,8 +416,8 @@ function App() {
       document.getElementById('nickname')?.focus()
       return
     }
-    if (event === 'join' && !/^[A-F0-9]{24}$/.test(data.code || '')) {
-      setError('Enter the 24-character room code.')
+    if (event === 'join' && !/^[A-Z0-9]{6}$/.test(data.code || '')) {
+      setError('Enter the 6-character room code.')
       return
     }
     if (!isProduction) writeStorage(localStorage, 'nickname', roomName)
@@ -563,13 +565,13 @@ function App() {
             <button className="text-button" onClick={() => setPage('hub')}><ClubIcon name="arrow-right" size={16} className="icon-back" /> Back to hub</button>
             <BandleSolo />
           </section>
-        ) : ['snake', 'mines', 'adarkroom', 'rhythm-plus', 'songless', 'traffic-solo', 'air-solo', 'coin-solo', 'hunt-solo', 'tile-solo'].includes(page) ? (
-          <section className={`panel solo-panel ${page === 'adarkroom' ? 'full-game' : ''}`}>
+        ) : ['snake', 'mines', 'adarkroom', 'rhythm-plus', 'songless', 'traffic-solo', 'air-solo', 'coin-solo', 'hunt-solo', 'tile-solo', 'fermi-solo'].includes(page) ? (
+          <section className={`panel solo-panel ${page === 'adarkroom' ? 'full-game' : ''} ${page === 'songless' ? 'songless-shell' : ''}`}>
             <button className="text-button" onClick={() => setPage('hub')}>
               <ClubIcon name="arrow-right" size={16} className="icon-back" /> Back to hub
             </button>
-            {page === 'tile-solo' ? <Suspense fallback={<p role="status">Loading Block Blast…</p>}><TileFit /></Suspense> : page === 'hunt-solo' ? <Suspense fallback={<p role="status">Loading Word Hunt…</p>}><WordHunt /></Suspense> : page === 'coin-solo' ? <CoinSolo /> : page === 'air-solo' ? <AirSolo /> : page === 'traffic-solo' ? <TrafficSolo /> : page === 'songless' ? (
-              <SonglessSolo onMultiplayer={() => setPage('songless-setup')} />
+            {page === 'fermi-solo' ? <Suspense fallback={<p role="status">Loading Fermi…</p>}><Fermi /></Suspense> : page === 'tile-solo' ? <Suspense fallback={<p role="status">Loading Block Blast…</p>}><TileFit /></Suspense> : page === 'hunt-solo' ? <Suspense fallback={<p role="status">Loading Word Hunt…</p>}><WordHunt /></Suspense> : page === 'coin-solo' ? <CoinSolo /> : page === 'air-solo' ? <AirSolo /> : page === 'traffic-solo' ? <TrafficSolo /> : page === 'songless' ? (
+              <SonglessSolo />
             ) : page === 'rhythm-plus' ? (
               <RhythmPlus />
             ) : page === 'snake' ? (
@@ -628,7 +630,7 @@ function App() {
             </div>
             <div className="room-layout">
               <section className="panel game-panel">
-                {room.type === 'tile-fit' ? <Suspense fallback={<p role="status">Loading Block Blast…</p>}><TileFit room={room} action={action} connected={connected} /></Suspense> : room.type === 'word-hunt' ? <Suspense fallback={<p role="status">Loading Word Hunt…</p>}><WordHunt room={room} action={action} connected={connected} /></Suspense> : room.type === 'coin-maze' ? (
+                {room.type === 'fermi' ? <Suspense fallback={<p role="status">Loading Fermi…</p>}><Fermi room={room} action={action} connected={connected} /></Suspense> : room.type === 'tile-fit' ? <Suspense fallback={<p role="status">Loading Block Blast…</p>}><TileFit room={room} action={action} connected={connected} /></Suspense> : room.type === 'word-hunt' ? <Suspense fallback={<p role="status">Loading Word Hunt…</p>}><WordHunt room={room} action={action} connected={connected} /></Suspense> : room.type === 'coin-maze' ? (
                   room.phase === 'lobby' ? <CoinLobby room={room} action={action} connected={connected} /> : <CoinLive room={room} action={action} connected={connected} />
                 ) : room.type === 'air-hockey' ? (
                   room.phase === 'lobby' ? <AirLobby room={room} action={action} connected={connected} /> : <AirLive room={room} action={action} connected={connected} />
@@ -842,31 +844,12 @@ function App() {
                   ))}
                 </div>
                 <RoomChat room={room} action={action} connected={connected} />
-                {(room.phase === 'lobby' || room.type === 'songless-multiplayer') &&
-                  !(room.type === 'cards' && room.cardOptions.mode === 'practice') && (
-                    <div className="lobby-visibility-setting">
-                      <button
-                        className={`public-lobby-switch ${room.listed ? 'is-public' : ''}`}
-                        type="button"
-                        role="switch"
-                        aria-checked={room.listed}
-                        disabled={!host || !connected}
-                        onClick={() => action({ type: 'visibility', listed: !room.listed })}
-                      >
-                        <span aria-hidden="true"><i /></span>
-                        <span>
-                          <strong>{room.listed ? 'Public lobby' : 'Private lobby'}</strong>
-                          <small>
-                            {room.listed
-                              ? 'Visible on the home page'
-                              : host
-                                ? 'Show this room on the home page'
-                                : 'Only the host can change visibility'}
-                          </small>
-                        </span>
-                      </button>
-                    </div>
-                  )}
+                <LobbyVisibilitySetting
+                  room={room}
+                  host={host}
+                  connected={connected}
+                  action={action}
+                />
                 <div className="aside-note">
                   Good games are better together. Invite up to {roomTypes[room.type].max}{' '}
                   players.
@@ -928,7 +911,7 @@ function App() {
                 Have a room code?
                 <div className="join-input">
                   <input
-                    maxLength="24"
+                    maxLength="6"
                     value={code}
                     onChange={(event) => setCode(event.target.value.toUpperCase())}
                     placeholder="Room code"

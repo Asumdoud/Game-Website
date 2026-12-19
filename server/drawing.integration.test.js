@@ -22,7 +22,12 @@ test('real clients complete drawing/telephone rounds with secret views and host 
   await new Promise((r) => net.close(r))
   const processServer = spawn(process.execPath, ['index.js'], {
     cwd: import.meta.dirname,
-    env: { ...process.env, PORT: String(port), RECONNECT_GRACE_MS: '1500' },
+    env: {
+      ...process.env,
+      PORT: String(port),
+      RECONNECT_GRACE_MS: '1500',
+      SONGLESS_EXTERNAL_CATALOG: '0',
+    },
   })
   t.after(() => processServer.kill())
   for (let i = 0; i < 100; i++) {

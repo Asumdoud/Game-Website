@@ -17,7 +17,10 @@ async function until(fn, timeout = 3000) {
 }
 test('real Coin Maze clients receive autonomous pursuit/catches, complete private races and co-op with host/reconnect/restart protection', { timeout: 100000 }, async (t) => {
   const listener = createServer(); await new Promise((r) => listener.listen(0, r)); const port = listener.address().port; await new Promise((r) => listener.close(r))
-  const child = spawn(process.execPath, ['index.js'], { cwd: import.meta.dirname, env: { ...process.env, PORT: String(port), RECONNECT_GRACE_MS: '2000' } })
+  const child = spawn(process.execPath, ['index.js'], {
+    cwd: import.meta.dirname,
+    env: { ...process.env, PORT: String(port), RECONNECT_GRACE_MS: '2000', SONGLESS_EXTERNAL_CATALOG: '0' },
+  })
   t.after(() => child.kill())
   const base = `http://localhost:${port}`
   for (let i = 0; i < 100; i++) { try { if ((await fetch(base + '/health')).ok) break } catch {} await delay(20) }

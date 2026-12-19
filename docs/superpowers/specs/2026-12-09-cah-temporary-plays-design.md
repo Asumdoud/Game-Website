@@ -63,6 +63,6 @@ If the temporary play wins, its author is awarded the wager plus 1 point total (
 
 ### UI and project checks
 
-- Verify first-round host choice, waiting state, fixed match setting, Pick-sized input, wager display, and submit/reveal states in Safari at the 390px mobile CSS size. The owner has waived local Safari desktop checks project-wide; do not make them a completion gate.
+- Record gameplay/UI behavior not covered by automated tests as unverified; do not treat SSR or build results as proof of live gameplay.
 - Run the applicable CAH rule and real-client integration tests, then `npm test`, `npm run lint`, `npm run build`, and `git diff --check`.
 - Update `README.md`, `IMPLEMENTATION_PROGRESS.md`, and `RESUME.md` with the implemented behavior and exact verification evidence. Do not claim untested browser or hosted behavior.

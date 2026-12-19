@@ -1,8 +1,81 @@
 # Resume checkpoint — main integration
 
+## Latest state — Fermi integration — 2026-12-18
+
+The owner approved including all four local base commits. Commit `d7a1c4a` merged the fetched `origin/main` history into `codex/fermi-estimation`; `b0ae9bc` stabilized the server suite by limiting test concurrency to two and disabling external Songless catalog initialization in spawned integration-test servers. The merged history was pushed directly to `origin/main`. The remote and local `HEAD` were confirmed at `b0ae9bc8227bfa056ddd31b3c40d62ab276c4f0f`; this is not a deployment.
+
+Verification before the push: standard `npm test` passed 287, failed 0, skipped 2; Fermi/Songless client-focused tests passed 40/40; `npm run lint` passed; `npm run build` passed with the existing Word Hunt chunk-size advisory. No gameplay, hosted, or physical-device verification was performed. Do not run, request, or require Safari QA; older browser notes below are historical evidence only.
+
+The pre-existing workspace edits were preserved in `stash@{0}` and reapplied after the push. The stash remains as a recovery copy. Its `RESUME.md` conflict was resolved by retaining the Fermi checkpoint and the existing project history. Other restored edits remain staged as they were in the stash, with the Fermi implementation plan untracked; do not commit or discard them as part of the completed integration.
+
+**Next:** Continue the remaining game-website scope from the current requirements and implementation matrix, beginning with Krillion. Preserve restored workspace changes. Do not deploy or alter Jellyfin media.
+
+## Fermi estimation — Task 7/8 and final review closeout — 2026-12-18
+
+Task 7 is committed locally as `d48d952` (`feat(fermi): add synchronized room interface`); final review fixes are in `ea21854` (`fix(fermi): clarify record and reveal announcements`). Startup flakiness in the traffic integration was fixed in `a358df8` by disabling external Songless catalog initialization for that test and asserting health before client connections. The whole-range review found no Critical or Important issues and two minor findings; both are resolved.
+
+**Verification:** all Fermi client tests passed 28/28. The final pre-integration checks passed 287 server tests, with 0 failures and 2 skipped; lint and build passed with the existing Word Hunt chunk advisory. No gameplay, hosted, or physical-device verification was performed.
+
+**Integration status:** the four approved base commits and Fermi changes were merged with fetched `origin/main`, then `b0ae9bc` was pushed to `origin/main`. See the latest-state checkpoint above.
+
+**Next:** Begin the next unimplemented Play Daily game, **Krillion**, from `docs/requirements.md` and `IMPLEMENTATION_PROGRESS.md`. Preserve unrelated workspace changes; do not deploy.
+
+## Fermi estimation — Task 5 checkpoint — 2026-12-18
+
+Task 5 is complete in local commit `db41161` (`feat(fermi): add authoritative room state machine`). `server/games/fermi.js` now owns seeded 12-question matches, competitive and cooperative scoring, hidden-until-barrier submissions, sanitized per-player views, host advancement, departures, and match completion. `server/fermi.test.js` covers privacy, boundary scoring, validation atomicity, disconnect/rejoin state, leave handling, and terminal conditions.
+
+**Verification:** the test-first RED run failed because the planned module was absent. Then `/opt/homebrew/bin/node --test server/fermi.test.js` passed 8/8. A plain `node` invocation was unavailable in that shell because Homebrew was not on `PATH`; use `/opt/homebrew/bin/node` for Node commands. `git diff --check` passed before the commit. Lint/build and Socket.IO integration had not yet been run at this checkpoint. No gameplay, hosted, or physical-device check was performed.
+
+**Next at that checkpoint:** Task 6's Socket.IO integration was completed in `d64398c`; Tasks 7/8 and final review are recorded above. Preserve unrelated workspace edits.
+
+### Task 6 — private-room server integration — 2026-12-18
+
+Task 6 is complete in local commit `d64398c` (`feat(fermi): wire private multiplayer rooms`). The multiplayer catalog and server now register Fermi, default rooms to competitive mode, allow host-only lobby mode selection, reject public-room creation/listing, expose sanitized per-player game snapshots, start server-authoritative matches, route submissions/advances, and mark permanent departures without blocking a reveal. Existing token reconnect and late-join rejection are retained.
+
+**Verification:** `/opt/homebrew/bin/node --test server/fermi.integration.test.js` passed 1/1 against a spawned server and real Socket.IO clients. The combined state-machine and integration command passed 9/9. Coverage includes private-only listing/creation, lobby authorization, hidden guesses, validation/stale actions, reconnect, departure barrier resolution, independent race elimination and 12-question race/co-op completion. Browser gameplay was not tested. No deployment.
+
+**Next at that checkpoint:** Task 7's room interface and Task 8 verification are complete; see the current closeout above.
+
+## Base merge into Songless hard mode — 2026-12-16
+
+Merged `origin/main` at `fd36987` into the Songless hard-mode branch, preserving both the hard-mode and Chrome notification checkpoints in the only conflict (`RESUME.md`). The incoming base also includes six-character room codes and disabled lobby-music autoplay. Restored dependencies with `npm ci --no-audit --no-fund`.
+
+Merged-tree verification: `npm test` ran 268 tests: 264 passed, two skipped, and two failed. The known failures were `bandle-media.test.js` receiving 404 instead of 206 for an absent private-media fixture and `songless-archive.integration.test.js` failing to start missing `ffmpeg`. Songless multiplayer and hard-mode rules, push notifications, and service-worker checks passed within the suite. `npm run lint`, `npm run build`, `git diff --cached --check`, and `git diff --check` passed; the build retains chunk-size warnings. No browser, physical-device, hosted, or deployment verification was performed. At that time, the next action was to restore the authorized Bandle fixture and `ffmpeg` to rerun the failing tests.
+## Songless hard mode — 2026-12-16
+
+The owner requested a hard-mode toggle with more artists than the entire existing standard catalog and no artist search in either setup or answer lookup. It is implemented for solo and multiplayer: hard mode excludes artist and hits-only filters, searches song titles only, and stores a separate solo best. Normal mode retains its prior pool and search. A bundled snapshot from 24 iTunes genre-oriented searches contains 2,316 new candidate tracks from 1,825 normalized artist names outside the bundled standard corpus; the hard pool also includes the existing lowest-stream tier. In a bundled-fallback server probe, standard had 6,640 tracks / 2,589 artists and default hard mode had 4,035 tracks / 2,961 artists. Startup disables hard mode with an explicit log/UI message if the expanded catalog is unavailable or its default artist count does not exceed the entire standard catalog.
+
+The new tracks have no stream counts; exclusion from the original artist list and the search terms are imperfect proxies for unfamiliarity, so no claim is made that every track is obscure. The owner states the existing integration may be used for this site and expansion. Apple's public Search API terms restrict preview use to promotional purposes; any separate permission has not been independently verified. No Jellyfin media was modified or copied.
+
+Verification: `node --test server/songless.test.js server/songless.integration.test.js` passed 15/15, including hard filtering, title-only lookup, artist-count threshold, saved-run restoration and server room logic; the existing real-client integration covers standard multiplayer. A separate local Socket.IO smoke test created a hard-mode room and received 4,035 tracks with the hard-mode flag; three added previews returned nonempty audio bytes through the production renderer. `npm run lint`, `npm run build`, and `git diff --check` passed, with the existing chunk-size warning. The prior archive integration requires missing `ffmpeg`. Safari did not reach a verified page in the prior session; no browser, 390px, physical-device or hosted hard-mode gameplay or AAC decoding was verified. Next: verify setup, toggle persistence, title-only search, audio, scoring, solo and both room modes in Safari at 390px; confirm any separate music-use permission and preview availability. No deploy or push.
+
+## Chrome web app and notifications — 2026-12-16
+
+Added a standalone web app manifest, PNG icons, and a no-cache service worker. Chrome can offer installation on a supported HTTPS origin after sign-in; this remains a Chrome web app, not an EXE/DMG. Added opt-in web push for online connections, room creation, and chat text. Per owner clarification, subscribers receive chat from all rooms, including private/unlisted rooms; the header explains this before enabling. Sender exclusion is by shared-password session, not a person. Session expiry/logout revokes delivery; fixed room leave retaining the session handle.
+
+Push needs a stable backend VAPID key pair, `VAPID_SUBJECT`, and a persistent `PUSH_SUBSCRIPTION_FILE` alongside persistent club sessions; setup and limitations are in README. Neither keys nor subscriptions were committed. Chrome/OS background permission and a running backend are required; events are not queued while the backend is offline.
+
+Verification: `node --test server/push.test.js server/push.integration.test.js server/service-worker.test.js server/private-socket.test.js server/access.test.js` passed 7/7, including socket-to-push events with the push transport mocked; `npm run lint`, `npm run build`, and `git diff --check` passed. Build retains existing chunk-size warnings. A local built server served health and the manifest. Safari opened to a Start Page with an unverified/missing URL twice; its computer-use guard prevented further interaction, so no 390px Safari UI check was performed. No real Chrome installation, browser push permission/delivery, closed-app delivery, physical-device, or hosted verification was performed; tests and build do not establish those. Next: configure stable keys and persistent storage only when authorized, then check Chrome installation and end-to-end closed-app push (including chat and logout/expiry), and Safari 390px layout. Do not deploy, push, or alter Jellyfin media without authorization.
+
+## Songless waveform and options follow-up — 2026-12-16
+
+The waveform now uses 240 bars and clips a full-width highlight layer at the exact same linear position as the clip-length selector, including on narrow screens. Selected genre, artist and content-filter buttons use the shared club accent and ink colors, with enough CSS specificity to retain the selected state under the global button and hover styles. These changes apply to solo and multiplayer options.
+
+Verification: `npm run lint`, `npm run build`, `node --test server/songless.test.js` (11/11), and `git diff --check` passed; the build retains its existing chunk-size warnings. The earlier Safari computer-use session stopped at an unverified Start Page URL; no 390px Safari interaction or visual check was performed for this follow-up. Next: verify slider alignment at several lengths and filter selection/hover states in Safari at 390px and on a physical device. No hosted verification, deployment or push was performed. PR #21 was merged before this follow-up.
+
+## Songless player changes — 2026-12-16
+
+The solo Songless shell and game now expand to the available content width. The clip-length waveform uses a linear 0–30 second scale, with a draggable/keyboard-adjustable 0.1-second selector and playback marker. Solo selection is provisional: the scoring length increases only after the selected clip successfully starts, and the player can revise an unplayed selection in either direction down to the longest played length. Solo no longer auto-plays on round transitions. Multiplayer retains its existing server-side immediate-unlock scoring and autoplay behavior.
+
+Search submits the first result on Enter when it is eligible; an already-tried first result is not resubmitted. Catalog artwork is included for external tracks and locally matched recordings, and displayed alongside search results and revealed answers when available. Local tracks without a matching catalog cover have no artwork. Removed the multiplayer link from the solo start screen; the separate multiplayer game remains available.
+
+Verification: `node --test server/songless.test.js server/songless.integration.test.js` passed 12/12 after correcting a new artwork test fixture that initially excluded the local song's year. The archive integration still fails because `ffmpeg` is unavailable (`spawn ffmpeg ENOENT`). `npm run lint`, `npm run build`, and `git diff --check` passed; the build retains its existing large-chunk warnings. Dependencies were restored with `npm ci --no-audit --no-fund`.
+
+Safari opened to its Start Page, but computer-use continued to report a missing, unverified URL after re-observation; no browser action was attempted past that fail-closed boundary. Solo playback/scoring transitions, waveform pointer and keyboard interactions, artwork loading, Enter submission, wide layout, and 390px Safari gameplay remain unverified in a browser. Physical-device and hosted behavior are also unverified. Next: verify those flows in Safari at 390px and confirm full-width behavior, then run `node --test server/songless-archive.integration.test.js` when `ffmpeg` is available. Do not deploy or push without authorization; preserve Jellyfin originals.
+
 ## Block Blast desktop revision — 2026-12-14
 
-The former Tile Fit is presented as **Block Blast** for new runs. It remains desktop-first, and the owner prohibited Safari/CUA checks. The Block Blast implementation commit `b14697b` was merged with fetched `origin/main` at `1dc9641` by merge commit `bb64c30775cb32ebe20d6ba26de7f93c64d618a3`, then pushed normally to `origin/main`. `git ls-remote` confirmed the remote ref and local `main` match at that hash. No deployment or publication was performed.
+The former Tile Fit is presented as **Block Blast** for new runs. It remains desktop-first. The Block Blast implementation commit `b14697b` was merged with fetched `origin/main` at `1dc9641` by merge commit `bb64c30775cb32ebe20d6ba26de7f93c64d618a3`, then pushed normally to `origin/main`. `git ls-remote` confirmed the remote ref and local `main` match at that hash. No deployment or publication was performed.
 
 **Research and fidelity boundary:** Apple’s official [Block Blast App Store listing](https://apps.apple.com/us/app/block-blast/id1617391485) confirms an 8×8 board, clearing rows or columns, combos and planning ahead, but not exact scoring, refill timing or piece-generation probabilities. [Block-Blast.gg’s how-to-play guide](https://block-blast.gg/how-to-play) is independent and unaffiliated, so its detailed mechanics are secondary guidance only. This is a desktop adaptation, not an exact clone.
 
@@ -16,15 +89,15 @@ The former Tile Fit is presented as **Block Blast** for new runs. It remains des
 
 PR #19 merged. Follow-up on this branch: stronger highlight for toggled chips/presets/artists; artist list keeps a stable order (selected artists only highlight); volume bar removed; accent colour follows stage (green, yellow, orange, red, dark red); song search limited to the run's filtered pool (solo client-side, live via server-filtered catalog) and ranked artist-first via `rankSongMatches` in `shared/songless-rules.mjs`; drag scrub sets custom clip length (touch-action/pointercancel hardened); a progress marker travels the waveform while a clip plays.
 
-Verification: songless tests 11/11, lint and build pass. NOT verified: Safari/390px visual and drag/playback behaviour (Safari automation was blocked by the active-user guard). Next: Safari check of these controls, then open a new PR (previous one is merged).
+Verification: songless tests 11/11, lint and build pass. NOT verified: 390px visual and drag/playback behavior; browser automation was blocked by the active-user guard. Next: open a new PR (previous one is merged).
 
 # Songless reference UI and roster — 2026-12-15
 
 Songless client restyled to match Play Daily (dark card, stage bar, Worth now, waveform/scrub, presets, Play/+1s/Skip, search-to-guess, collapsible Run options with genre chips+counts, artist list, era sliders, Hits only/Explicit allowed). New `client/src/games/songless-ui.css`. Genres normalised to Pop, Hip-Hop, Alternative, Rock, Dance, R&B, Country, Other; `hitsOnly` defaults to true like the reference. A gzipped snapshot of the 6,637-track corpus (`server/games/data/songless-corpus.json.gz`) is the fallback when the live fetch fails, so a failed startup fetch no longer leaves only the 8 club songs. Restart/redeploy the server to see the full roster.
 
-Verification: songless unit+integration tests 10/10, lint and build pass. NOT verified: visual Safari comparison of the new UI (Safari would not navigate to the local dev server in this session), gameplay, 390px layout, hosted/device checks. Not matched: "N playing now" count, dark-mode toggle/site chrome, SEO/FAQ sections.
+Verification: songless unit+integration tests 10/10, lint and build pass. NOT verified: visual comparison of the new UI (the browser would not navigate to the local dev server in this session), gameplay, 390px layout, hosted/device checks. Not matched: "N playing now" count, dark-mode toggle/site chrome, SEO/FAQ sections.
 
-Next: Safari 390px check of start, options, round, reveal, summary and live setup.
+Next: no additional browser verification is planned for this checkpoint.
 
 # Complete Songless lineup — 2026-12-14
 
@@ -41,7 +114,7 @@ Verification:
 - `npm run lint` — passed.
 - `npm run build` — passed with the existing index and Word Hunt chunk advisories.
 - `git diff --check` — passed.
-- Hosted, physical 390px and live Safari AAC playback remain unverified.
+- Hosted playback, physical 390px behavior and live AAC playback remain unverified.
 
 Next: commit this lineup-completion stage locally. Do not deploy or push. Preserve Umbrel/Jellyfin originals and private media.
 
@@ -59,9 +132,9 @@ Verified:
 - `npm run build` — passed with the existing index and Word Hunt chunk advisories.
 - `git diff --check` — passed.
 
-Untested: exact 390px physical-device touch/audio, hosted HTTPS/Cloudflare playback, Safari decoding of external AAC previews, Apple terms display requirements, exact reference hidden difficulty/stream ranking, and full 6,637-track gameplay breadth. A passing build/unit/integration check does not establish live external-preview reliability.
+Untested: exact 390px physical-device touch/audio, hosted HTTPS/Cloudflare playback, browser decoding of external AAC previews, Apple terms display requirements, exact reference hidden difficulty/stream ranking, and full 6,637-track gameplay breadth. A passing build/unit/integration check does not establish live external-preview reliability.
 
-Next: run a hosted or real-Safari 390px check for external previews and the new decade/genre controls. If Apple preview availability or catalog freshness regresses, add a curated/hosted fallback list or owner-supplied list. Do not deploy or push. Preserve Umbrel/Jellyfin originals and private-media contents.
+Next: if Apple preview availability or catalog freshness regresses, add a curated/hosted fallback list or owner-supplied list. Do not deploy or push. Preserve Umbrel/Jellyfin originals and private-media contents.
 
 # Cloudflare Pages branch-preview sign-in fix — 2026-12-14
 
@@ -107,7 +180,7 @@ Verification:
 - `git diff --check` — passed.
 - `npm test` — 239 passed, 2 failed, 2 skipped; `bandle-media.test.js:114` received 404 instead of 206 for private media byte-range access, and `songless-archive.integration.test.js` could not start the audio renderer because `ffmpeg` is missing (`ENOENT`). The remaining private-media fixtures and ffmpeg environment are outside this CSS change.
 
-**Next:** If this stage should continue, inspect and test the 390px Safari/physical layout and join-bar target states. The source change is confined to `client/src/club/unslop.css`; no deployment, media copy, or push was performed.
+**Next:** If this stage should continue, use automated layout coverage for the join-bar target states; physical-device behavior remains unverified. The source change is confined to `client/src/club/unslop.css`; no deployment, media copy, or push was performed.
 
 ## Google Snake modes — implementation checkpoint — 2026-12-11
 
@@ -158,9 +231,9 @@ No new Safari gameplay, physical-device, hosted, or deployment verification was 
 
 **Next:** if these local changes should land on default `main`, create/review a PR from `codex/game-club-expansion`; do not push directly to `main`. Resolve private hosting or repository visibility before adding the separate Bandle audio archive. Do not deploy without authorization.
 
-## Project-wide browser QA decision — 2026-12-10
+## Project-wide browser QA decision — 2026-12-17
 
-The owner waived all local Safari desktop checks project-wide; they are not required completion gates. Keep Safari mobile/390px CSS checks where applicable. This does not waive physical-device or hosted verification. Preserve historical Safari desktop evidence as recorded. This supersedes older forward-looking local desktop Safari checklists below. For browser checks that remain, use Safari through JavaScript computer-use, not Opera.
+The owner removed Safari gameplay/UI checks from active instructions project-wide. Do not run, request, or require them, or add Safari-specific verification gates. Preserve historical browser evidence as history only. Record untested gameplay; automated tests/builds do not prove live gameplay. Physical-device or hosted verification is separate.
 
 ## Final CAH verification update — 2026-12-10 (after Task 5 fix round 2)
 
@@ -180,15 +253,15 @@ Other verification on this final HEAD:
 - `npm run build` — passed with the existing Word Hunt >500 kB chunk advisory.
 - `git diff --check 0b8e332 HEAD` and working-tree `git diff --check` — passed. `git --no-optional-locks status --short` was empty after that verification.
 
-The owner has waived local Safari desktop checks project-wide. The 390px Safari interaction check remains the UI gate for this feature. `cua-driver status` reports its daemon stopped; the owner has already been asked to start `cua-driver serve` in a separate Terminal. Task 4 remains open only for the 390px Safari interaction proof. No deployment, hosted, or physical-mobile gameplay claim is made.
+The owner waived browser gameplay/UI verification for this feature. The 390px interaction and gameplay paths remain unverified, not passed, and are not completion gates. No deployment, hosted, or physical-mobile gameplay claim is made.
 
 ## CAH temporary wagered plays — 2026-12-10
 
-Tasks 1–3 implementation and the Task 4 UI changes are committed through `0b8e332`; Task 4 remains open pending the 390px Safari interaction check only. The owner waived local Safari desktop checks project-wide. The Task 5 project-record changes are in `README.md`, `docs/requirements.md`, `IMPLEMENTATION_PROGRESS.md`, and this checkpoint. The existing intentional amendment to `docs/superpowers/plans/2026-12-09-cah-temporary-plays.md` was included with these four project records in commit `2ad4a717`; the later `c7ef907` commit only made the README/RESUME wording fixes.
+Tasks 1–3 implementation and the Task 4 UI changes are committed through `0b8e332`; browser interaction/layout behavior remains unverified and is waived as a completion gate. The Task 5 project-record changes are in `README.md`, `docs/requirements.md`, `IMPLEMENTATION_PROGRESS.md`, and this checkpoint. The existing intentional amendment to `docs/superpowers/plans/2026-12-09-cah-temporary-plays.md` was included with these four project records in commit `2ad4a717`; the later `c7ef907` commit only made the README/RESUME wording fixes.
 
 The host makes one fixed match-wide choice in a Classic match before submissions are accepted; a new match resets the choice. Practice remains unchanged. A temporary play replaces the submitter’s normal primary hand play and contains exactly the prompt’s Pick count of trimmed, non-empty answers (maximum 500 characters each). Its stake is `max(1, ceil(roundsPlayed / 3 - 1))`, based only on rounds already resolved with a winner. The stake is deducted on acceptance; a winning play receives the stake back plus the normal round point, a losing stake is forfeited separately from the ordinary wager pot, and unresolved stakes refund if the submitter leaves or the round or match is canceled before judging, including when the host returns the match to the lobby. Temporary answer text is limited to current match memory, remains visible through the result view, and is discarded when the next round begins; it is not dealt, placed in draw/discard piles, saved, or added to a reusable pack.
 
-**Implementation status:** server behavior and UI SSR coverage are present, but Task 4 is not complete until the remaining 390px Safari interaction check passes; local Safari desktop checks are waived project-wide.
+**Implementation status:** server behavior and UI SSR coverage are present. The untested browser interaction/layout paths are waived as completion gates; this does not claim they passed.
 
 **Commands run from this worktree root and outcomes:**
 
@@ -208,9 +281,9 @@ The host makes one fixed match-wide choice in a Classic match before submissions
    M docs/superpowers/plans/2026-12-09-cah-temporary-plays.md
   ```
 
-**Safari / untested behavior:** local Safari desktop checks are waived project-wide. The 390px Safari interaction check remains pending. The current `cua-driver 0.52.0` status reports its daemon stopped, and the owner has been asked to start `cua-driver serve` in a separate Terminal. In particular, the fixed host decision, temporary submission form, payout/refund interactions, and responsive layout interactions still need 390px Safari proof. The automated SSR/server tests do not establish browser gameplay. No hosted, physical-mobile, or live gameplay behavior is claimed.
+**Untested behavior:** the fixed host decision, temporary submission form, payout/refund interactions, and responsive layout interactions were not manually exercised. Automated SSR/server tests do not establish browser gameplay. No hosted, physical-mobile, or live gameplay behavior is claimed.
 
-**Next action:** after the CUA daemon is available, verify the fixed decision and submission/payout/refund flow in Safari at 390px CSS width; desktop Safari local verification is not required. Document only observed results. Do not substitute another browser or claim physical-device/hosted validation.
+**Next action:** no browser-specific gameplay verification is planned. Continue with other authorized project work and keep untested behavior clearly labeled.
 
 ## Cross-chat game updates — 2026-12-09
 
@@ -236,26 +309,26 @@ See [IMPLEMENTATION_PROGRESS.md](IMPLEMENTATION_PROGRESS.md) and [docs/BANDLE_ME
 
 Reviewed merged PR #12 at `36365cb116af8b280da924e61cc0cb2822c631df` on local branch `codex/mobile-lobby-touch-fixes`, applying the installed Unslop audit sequence as a focused mobile polish pass. Moved the Public lobby switch out of `.aside-note`, which is hidden below 800px; only mount its wrapper when the room supports visibility; added 44px targets for the lobby switch, directory join action and chat send button; set the chat input to 16px for touch Safari; allowed long host names to wrap; raised tiny mobile metadata; and enabled momentum scrolling in the chat transcript.
 
-Safari desktop preview toggled the room public and delivered a room-chat message. The only-player room closed when leaving, before its directory card could be reviewed; the production preview is password-gated. The first Responsive Design Mode attempt mapped 393px/3x to 131 CSS pixels. A later Bandle-only check used 1179×2556 at 3x (392 CSS pixels); it did not retest the lobby directory or room chat. `npm run lint`, `npm run build` and `git diff --check` passed; the build retains Vite's large-chunk warning. Next: on a physical iPhone in Safari, check the public directory card and Join target with a live room, long host names, switch/send touch targets, input focus with the keyboard, and nested chat scrolling while the keyboard is open.
+Safari desktop preview toggled the room public and delivered a room-chat message. The only-player room closed when leaving, before its directory card could be reviewed; the production preview is password-gated. The first Responsive Design Mode attempt mapped 393px/3x to 131 CSS pixels. A later Bandle-only check used 1179×2556 at 3x (392 CSS pixels); it did not retest the lobby directory or room chat. `npm run lint`, `npm run build` and `git diff --check` passed; the build retains Vite's large-chunk warning. Physical-device behavior for the public directory, Join target, long host names, switch/send targets, keyboard focus and nested chat scrolling remains unverified.
 
 
 ## Room-only lobby chat — 2026-12-04
 
 Every multiplayer room now has a Discord-style `#room-chat` directly beneath the player list. The shared transcript is server-authoritative, limited to the latest80 messages, and broadcast only to players in that room; another room receives an independent empty transcript. It has avatars, an online count, sender names, timestamps, autoscroll and a compact composer. The disliked Songless chat/reaction UI was removed; Songless now uses the same room chat without exposing song titles during active rounds.
 
-Implementation is local on `asumdoud-public-game-lobbies`; no push, merge or deployment. Verification: final `npm test` passes all98 tests, including a real-socket cross-room isolation assertion; `npm run lint`, `npm run build` and `git diff --check` pass. Safari desktop created a room, showed the chat directly below the crew, and delivered “Hello from Safari QA” with its sender and time. Safari's responsive design shortcut did not engage and screenshot capture was blank despite the live accessibility tree, so390px/mobile visual behavior and physical touch remain unverified. Next: verify the390px room/chat layout and a two-device exchange in Safari when responsive controls are available.
+Implementation is local on `asumdoud-public-game-lobbies`; no push, merge or deployment. Verification: final `npm test` passes all98 tests, including a real-socket cross-room isolation assertion; `npm run lint`, `npm run build` and `git diff --check` pass. Safari desktop created a room, showed the chat directly below the crew, and delivered “Hello from Safari QA” with its sender and time. Safari's responsive design shortcut did not engage and screenshot capture was blank despite the live accessibility tree, so390px/mobile visual behavior and physical touch remain unverified. No further browser verification is planned.
 
 ## Public lobby discovery — 2026-12-04
 
 All multiplayer waiting rooms now start private and expose a host-only Public lobby switch. Turning it on lists the room on the signed-in home page with game, host, mode, reserved seats and a direct join action; active non-Songless games disappear from the directory until the host returns them to the lobby. Songless retains its continuous-room listing and late-join behavior, while solo card practice remains unlistable. A non-host cannot change visibility, and the server directory exposes only public joinable summaries, not room/game state.
 
-Implementation is local on `asumdoud-public-game-lobbies`; no push, merge or deployment. Verification: `npm run lint`, `npm run build` and `git diff --check` pass, and the final full `npm test` passes all98 tests. One earlier parallel full run flaked in the existing card integration test while reading a newly-started state; it passed immediately with the lobby test and on the final full rerun. The production build retains the existing Word Hunt chunk-size warning. Safari desktop rendered the new home-page directory, but the local focus-restoration guard blocked navigation controls before a live UI discovery/join could be completed; Safari390px and physical touch remain unverified. Next: verify the public toggle, refresh/join flow and mobile layout in Safari when UI focus is available.
+Implementation is local on `asumdoud-public-game-lobbies`; no push, merge or deployment. Verification: `npm run lint`, `npm run build` and `git diff --check` pass, and the final full `npm test` passes all98 tests. One earlier parallel full run flaked in the existing card integration test while reading a newly-started state; it passed immediately with the lobby test and on the final full rerun. The production build retains the existing Word Hunt chunk-size warning. Safari desktop rendered the new home-page directory, but the local focus-restoration guard blocked navigation controls before a live UI discovery/join could be completed; 390px and physical touch behavior remain unverified. No further browser verification is planned.
 
 ## Render wake rate limit — 2026-11-29
 
 The owner reported the startup error. Render MCP shows the Game-Website service not suspended and its `main` deployment `f3e4413` live; no recent service failure or wake workflow run was found. The owner observed `/api/access` returning HTTP 429 with `x-render-routing: hibernate-rate-limited`, while Pages returned 502 from `/__club/wake`. The earlier Pages code treated this upstream response as an error before dispatching. The reason or duration of Render's rate limit has not been established.
 
-The local Pages change reports 429 separately, pauses wake and readiness checks for `Retry-After` or 60 seconds when absent, and resumes after the limit clears, within the existing two-minute deadline. It does not dispatch while rate-limited. This improves recovery but cannot remove a persistent Render limit. `npm test` passed 97 tests before the final additional regression case; 19 focused Pages/wake tests, `npm run lint`, `npm run build`, and `git diff --check` passed afterward. Build retains the Word Hunt chunk warning. The initial lint failed because dependencies were missing; `npm ci --include=dev --no-audit --no-fund` restored them. Hosted Pages/Render DNS and connections were unavailable from this environment; Safari desktop/mobile and a real cold-start after this change were not verified.
+The local Pages change reports 429 separately, pauses wake and readiness checks for `Retry-After` or 60 seconds when absent, and resumes after the limit clears, within the existing two-minute deadline. It does not dispatch while rate-limited. This improves recovery but cannot remove a persistent Render limit. `npm test` passed 97 tests before the final additional regression case; 19 focused Pages/wake tests, `npm run lint`, `npm run build`, and `git diff --check` passed afterward. Build retains the Word Hunt chunk warning. The initial lint failed because dependencies were missing; `npm ci --include=dev --no-audit --no-fund` restored them. Hosted Pages/Render DNS and connections were unavailable from this environment; browser UI and a real cold-start after this change were not verified.
 
 No deployment, push, or cloud configuration change was made. Next, investigate the rate-limit duration and cause with Render if it persists; deploy only with authorization, then verify a real cold wake, sign-in, and mobile/desktop behavior. A backend or plan change may be necessary if Render continues to throttle wake requests.
 
@@ -263,9 +336,9 @@ No deployment, push, or cloud configuration change was made. Next, investigate t
 
 The local worktree now has an experimental private-mode gateway, browser ticket handoff, hub session bridge, Ed25519 JWT signing and verification, and Docker supervisor configuration. It is not the complete OpenFront API: account, store, progression, ranked matchmaking and other upstream features remain unavailable and may appear in the UI. The bridge and active games are in memory. Guest lobby re-entry works while the host stays; upstream closes a private lobby when its host leaves. Secrets are not committed. See README for the intended Render and Pages settings and rollout steps. Nothing has been pushed, deployed or changed in cloud configuration.
 
-Verification: the real master and worker were started with the gateway and a temporary hub; automated local checks created a lobby, rendered an invitation page, joined two separate club sessions, rejoined a guest, started a two-player match, reconnected that guest in-game, and closed its socket after logout. Fake-upstream tests cover ticket single use, origin rejection, signing-key stability, bridge misconfiguration and logout; Pages forwarding and launch tests pass. Hub suite 94/94, lint and build passed; OpenFront Node 24/npm 12 build and typecheck passed with upstream CSS and chunk warnings. Safari was opened through computer-use, but it reported a Start Page with an unverified/missing URL and explicitly instructed stopping; no desktop/mobile gameplay was checked. Docker and Podman are unavailable, so the real image build and container startup remain unverified. Hosted operation, Render security boundary, actual browser handoff, complete gameplay and optional features remain unverified. OpenFront's dependency install reported 17 audit findings; none were automatically fixed.
+Verification: the real master and worker were started with the gateway and a temporary hub; automated local checks created a lobby, rendered an invitation page, joined two separate club sessions, rejoined a guest, started a two-player match, reconnected that guest in-game, and closed its socket after logout. Fake-upstream tests cover ticket single use, origin rejection, signing-key stability, bridge misconfiguration and logout; Pages forwarding and launch tests pass. Hub suite 94/94, lint and build passed; OpenFront Node 24/npm 12 build and typecheck passed with upstream CSS and chunk warnings. A computer-use attempt reported a Start Page with an unverified/missing URL and explicitly instructed stopping; no desktop/mobile gameplay was checked. Docker and Podman are unavailable, so the real image build and container startup remain unverified. Hosted operation, Render security boundary, actual browser handoff, complete gameplay and optional features remain unverified. OpenFront's dependency install reported 17 audit findings; none were automatically fixed.
 
-Next: verify the current changed tree and rerun `npx --yes --package=node@24.15.0 --package=npm@12.1.0 -c 'cd openfront && ./node_modules/.bin/tsx --test tests/private-club-smoke.mjs'`, OpenFront build/typecheck, hub `npm test`, `npm run lint`, `npm run build`, and `git diff --check` after any changes. Verify a real Docker image, Safari desktop/mobile handoff and gameplay when the UI/runtime allows it, plus hosted behavior only after explicit rollout authorization. Do not claim a complete replacement API or production readiness. Preserve all other unfinished games below.
+Next: verify the current changed tree and rerun `npx --yes --package=node@24.15.0 --package=npm@12.1.0 -c 'cd openfront && ./node_modules/.bin/tsx --test tests/private-club-smoke.mjs'`, OpenFront build/typecheck, hub `npm test`, `npm run lint`, `npm run build`, and `git diff --check` after any changes. Verify a real Docker image and hosted behavior only after explicit rollout authorization. Do not claim a complete replacement API or production readiness. Preserve all other unfinished games below.
 
 ## Private OpenFront direction — 2026-11-16
 
@@ -275,7 +348,7 @@ Started the hub side of a session handoff: with an explicitly configured bridge 
 
 The Pages login cookie is host-scoped to the hub; the separate Render OpenFront hostname cannot directly read it. Merely linking to that public hostname, setting CORS, or enabling OpenFront's `GAME_ENV=dev` would not enforce club access. The fork uses separate absolute paths for its assets, game HTTP routes and WebSockets, and expects API-backed discovery and authentication. The game-side trust boundary must prevent direct-origin bypass, fail closed when the hub is unavailable, preserve revocation, invitations and reconnects, and handle already-open sockets after logout. Full OpenFront features remain unfinished and must not be represented as complete.
 
-Verification: all 92 tests passed via `npm test`; `npm run lint`, `npm run build` and `git diff --check` passed. The build retains the existing chunk warning. Next: implement the browser and game-side handoff, protect every HTTP and WebSocket path, and implement the API-free game path; then verify logout, origin denial, private lobbies, WebSocket reconnects and Safari desktop/mobile gameplay. Current local Node is 26.13.1/npm 11.20.0, incompatible with OpenFront's Node 24/npm 12 requirements; Docker was not available. No deployment, external configuration or gameplay verification was performed.
+Verification: all 92 tests passed via `npm test`; `npm run lint`, `npm run build` and `git diff --check` passed. The build retains the existing chunk warning. Next: implement the browser and game-side handoff, protect every HTTP and WebSocket path, and implement the API-free game path; then verify logout, origin denial, private lobbies and WebSocket reconnects through automated checks. Current local Node is 26.13.1/npm 11.20.0, incompatible with OpenFront's Node 24/npm 12 requirements; Docker was not available. No deployment, external configuration or gameplay verification was performed.
 
 ## OpenFront Render deployment investigation — 2026-11-16
 
@@ -287,7 +360,7 @@ Cloudflare Pages `game-website` production deployed commit `e58bd8c` successfull
 
 The owner requested development of the on-demand pathway and chose a shared maximum of one dispatch per two minutes and 48 per rolling 24 hours. `.github/workflows/wake-backend.yml` runs a bounded Render health check on a GitHub runner. `wake-worker/` supplies a non-public Worker and SQLite Durable Object that reserves the global budget before dispatching fixed workflow/ref; its GitHub token remains in the Worker secret. Pages uses the coordinator when its `WAKE_COORDINATOR` binding exists, checks readiness before dispatch, validates same-origin POSTs, and reports dispatch/limit errors; with no binding it preserves the previous browser wake. README documents setup, security and limitations. Anonymous callers can exhaust the global budget: it limits usage but does not authenticate visitors.
 
-Local verification: 89/89 tests, lint, client build and Wrangler 4.161.0 dry-run compilation of both Workers passed; build retains the existing Word Hunt chunk-size warning. A real local Pages/Worker binding with an intentionally invalid test token reached GitHub, received 401, returned the sanitized 503 and suppressed a second dispatch during cooldown. Local helpers were stopped and their generated state removed. Successful workflow dispatch, actual GitHub runner timing, a real Render cold start through the new path, and Safari desktop/mobile UI were **not** verified. Safari computer-use previously stopped on an unverified Start Page URL; no UI workaround was used. No real credential, binding, Worker, workflow deployment, push, merge, or production configuration change was made.
+Local verification: 89/89 tests, lint, client build and Wrangler 4.161.0 dry-run compilation of both Workers passed; build retains the existing Word Hunt chunk-size warning. A real local Pages/Worker binding with an intentionally invalid test token reached GitHub, received 401, returned the sanitized 503 and suppressed a second dispatch during cooldown. Local helpers were stopped and their generated state removed. Successful workflow dispatch, actual GitHub runner timing, a real Render cold start through the new path, and desktop/mobile UI were **not** verified. A computer-use attempt previously stopped on an unverified Start Page URL; no UI workaround was used. No real credential, binding, Worker, workflow deployment, push, merge, or production configuration change was made.
 
 Next: reconcile this branch with latest `origin/main` (which includes login-session changes) without losing either history; the tests above ran on this older branch, not the combined tree. GitHub requires the workflow on the default branch before a `workflow_dispatch` can succeed, so branch preview alone cannot fully verify it. Arrange a safe authorized test strategy and scoped Actions-write credential, then separately authorize Worker deployment, secret/binding configuration and production changes. Do not send credentials in chat or claim a simulated test proves production wake reliability.
 
@@ -313,7 +386,7 @@ The owner approved setting the Cloudflare Pages preview `BACKEND_ORIGIN` to the 
 
 PR #3 was merged and deployed; the owner reported repeated startup loops. Pages returned Render 502 `x-render-routing: no-deploy` and readiness returned 503. A direct request to Render returned 401 after the service started, after which Pages redirected to login. This is evidence that the direct request recovered the service, not proof why the Pages requests failed to wake it.
 
-The local follow-up makes the browser issue a credential-free, no-CORS request directly to the configured backend `/health`, concurrently with the existing Pages readiness checks. It reports direct connection failure and retains the timeout/retry and private access gate. The change is **not deployed**; a genuine hosted cold-start and Safari desktop/mobile verification remain outstanding. Computer-use reported the desktop locked or secure; no shortcut or UI workaround was used. Six Pages tests passed, including a simulated backend that wakes only from the browser request; lint, build and Wrangler compilation passed. The full suite had 79 passes and one timed-out Coin Maze integration test; that test passed when rerun alone. Next: verify a real cold start after separately authorized deployment and test Safari desktop/mobile. Do not push or deploy without the owner's request.
+The local follow-up makes the browser issue a credential-free, no-CORS request directly to the configured backend `/health`, concurrently with the existing Pages readiness checks. It reports direct connection failure and retains the timeout/retry and private access gate. The change is **not deployed**; a genuine hosted cold-start and browser UI behavior remain unverified. Computer-use reported the desktop locked or secure; no shortcut or UI workaround was used. Six Pages tests passed, including a simulated backend that wakes only from the browser request; lint, build and Wrangler compilation passed. The full suite had 79 passes and one timed-out Coin Maze integration test; that test passed when rerun alone. Next: verify a real cold start after separately authorized deployment. Do not push or deploy without the owner's request.
 
 ## Backend startup screen — 2026-11-12
 
@@ -321,11 +394,11 @@ The owner reported Cloudflare Pages displaying “The club sign-in service is un
 
 This worktree adds a Pages startup screen for failed document/login GET requests, with bounded readiness polling, original-URL reload, an explicit error/timeout and manual retry. It does not retry POSTs, assets, APIs, audio or sockets and does not bypass the access gate. These changes are local and **not deployed**. Full suite passed 78 tests before the final startup UI behavior test was added; all 5 Pages tests, lint and build passed. Build reported an existing large-chunk warning. Dependencies restored using `PATH="$HOME/.nvm/versions/node/v26.10.0/bin:$PATH" npm ci --include=dev --no-audit --no-fund`. Wrangler 4.161.0 compiled the Pages Functions locally.
 
-Verification on 2026-11-12: Safari desktop displayed the startup screen using a local Node adapter against the live Render backend. The backend requests timed out at 8 seconds three times, then returned 401 after another direct health check, and the screen redirected to `/login?next=%2F%3Froom%3Dinvitation`. The first login response could not be decoded because the temporary Node adapter passed through compression headers after Node decompressed it; correcting the adapter and reloading showed the real login page in Safari. A separate local-adapter request confirmed the invitation redirect and live login response. This does not verify a deployed Cloudflare Worker or prove which request woke Render. Safari error/retry, real two-minute timeout, and 390px mobile checks are still unverified: computer-use reported the desktop locked or secure and stopped the attempt. The temporary server was stopped. Next: resume those Safari checks when the desktop is unlocked; deploy only if separately authorized. Normal game continuation remains Play Daily /fermi below.
+Verification on 2026-11-12: Safari desktop displayed the startup screen using a local Node adapter against the live Render backend. The backend requests timed out at 8 seconds three times, then returned 401 after another direct health check, and the screen redirected to `/login?next=%2F%3Froom%3Dinvitation`. The first login response could not be decoded because the temporary Node adapter passed through compression headers after Node decompressed it; correcting the adapter and reloading showed the real login page in Safari. A separate local-adapter request confirmed the invitation redirect and live login response. This does not verify a deployed Cloudflare Worker or prove which request woke Render. Error/retry, real two-minute timeout, and 390px mobile behavior remain unverified; computer-use reported the desktop locked or secure and stopped the attempt. The temporary server was stopped. No further browser verification is planned; deploy only if separately authorized. Normal game continuation remains Play Daily /fermi below.
 
-On the next attempt, the owner reported the desktop unlocked, but computer-use again blocked Safari typing with “desktop is locked or secure.” No alternative UI route was used; the temporary fixture was stopped. Desktop error/retry/timeout and mobile checks remain outstanding.
+On the next attempt, the owner reported the desktop unlocked, but computer-use again blocked typing with “desktop is locked or secure.” No alternative UI route was used; the temporary fixture was stopped. Desktop error/retry/timeout and mobile behavior remain unverified.
 
-The owner clarified Command-L is their custom lock shortcut: the earlier Safari address-bar shortcut caused the locks. Do not send Command-L. A subsequent attempt using Safari's address bar directly was blocked by the desktop focus-restoration guard; the owner is working in Chrome, so stop rather than interfere with their work. Safari error/retry/timeout and mobile checks still remain.
+The owner clarified Command-L is their custom lock shortcut: an earlier address-bar shortcut caused the locks. Do not send Command-L. A subsequent attempt using the address bar directly was blocked by the desktop focus-restoration guard; the owner was working in another browser, so the attempt stopped rather than interfere. Error/retry/timeout and mobile behavior remain unverified.
 
 **Current checkpoint: signed merge de4c6ce9eb3e15def9bd74334b0de0f944b7f975 was pushed to origin/main on2026-11-12 and independently verified with git ls-remote. It combines friend’s main96abf0b/OpenFront PR #2 and all stage1–10 work through64321f8 (Tile Fit source18d77a3). Current branch main tracks origin/main; both histories and original feature branch are preserved. No deployment. Historical per-stage “local/unpushed” statements below are superseded by this main integration. Next: Play Daily /fermi.**
 
@@ -340,7 +413,7 @@ Parent folder has the original ZIP and baseline backup, not current source. Pare
 ## Next concrete work
 
 0. **Stage10 Tile Fit is implemented/verified and signed as18d77a3; read docs/STAGE_10.md.** Full76tests passed, focused9rule/integration checks and lint/build clean. Safari natural solo900/18pieces and co-op1670/20pieces,11-block oversized placement/multi-clear/combo/host/recovery/390px/drag/keyboard verified. Race private boards/reload/Alice3720/33natural finish and winner verified; Bob background seat was left/retired, not a second natural browser finish. Automated real-client integration finishes both naturally. Exact seed/oversized sampling/animation identity not claimed; physical touch/hosted play untested. Now integrated in main; no deployment.
-1. Next unfinished game: **Play Daily /fermi numeric estimation**, https://playdaily.org/fermi . Inspect/play in Safari first and verify current title. Establish numeric/arithmetic/suffix/unit input, factor-of-ten survival/streak/progression, explanation/source/calculator/scratchpad/results/save behavior. Then implement a faithful full solo loop and private competitive/cooperative modes using original verified question data and safe arithmetic parsing (no arbitrary code evaluation). Preserve all existing stages.
+1. Next unfinished game: **Play Daily /fermi numeric estimation**, https://playdaily.org/fermi. Establish numeric/arithmetic/suffix/unit input, factor-of-ten survival/streak/progression, explanation/source/calculator/scratchpad/results/save behavior from available reference materials. Then implement a faithful full solo loop and private competitive/cooperative modes using original verified question data and safe arithmetic parsing (no arbitrary code evaluation). Preserve all existing stages.
 2. Existing fidelity work remains in docs/REFERENCE_FIDELITY.md: CAH settings/house rules/visuals/co-op and current outlined-glyph official PDF validation; Coin/Air/Traffic procedural/stage/clock/results. Keep full reference copying/close visual style as the quality bar for each new listed game, not renamed thin prototypes.
 3. Full matrix still includes completing OpenFront integration/validation (its separate fork is now preserved under openfront/; Frontier is not it), ev.io,2018blue-G console adventure, other Play Daily games, all interactive Doodles/Search games and missing solo/bot/practice/competitive/co-op modes. The finite complete Doodle/Search manifest is still required. See IMPLEMENTATION_PROGRESS.md/docs/requirements.md; resolved requirements must not be re-asked.
 4. Final design remains animated2D/no3D, shared theme/radio/audio isolation. Cloudflare Pages frontend chosen, backend undecided, hosted HTTPS/WebSockets unverified. No deployment, external account changes, unsolicited push/merge or friend-agent contact.
@@ -350,7 +423,7 @@ Parent folder has the original ZIP and baseline backup, not current source. Pare
 - Follow-up3access/Pages tests passed after strict authenticated-status validation and login changes; lint clean, production client build passed. Wrangler4.160.0 `pages functions build functions --outdir /private/tmp/gameclub-pages-build --compatibility-date 2026-11-10` compiled successfully; no deployment.
 - Safari: complete5-song solo run (Bohemian1s→6,417points; wrong guess and3s unlock persisted across reload; skips/results/best6,417). Actual WebAudio clip playback. Two Safari tabs completed cooperative ABBA round: shared1s unlock, Bob correct→team7,187 visible in Alice tab, next rounds automatically reset0.1s and preserve score. Alice left→Bob became host. Both test seats left, extra tab closed.
 - Dark/light animated hub/co-op views inspected; OS-quarter-size window checked (1800physical px screenshot, not a390px mobile viewport). Edge drags did not establish a smaller viewport. Later Vite QA iframe successfully checked actual390px CSS layout for Songless and cards in Safari. Physical touch, reduced-motion runtime, long-song maps and hosted HTTPS Pages WebSocket flow still unverified.
-- Safari approval briefly failed because Codex token could not refresh; normal Safari access later succeeded. Not an outstanding blocker. Use Safari, not Opera, for external JS browser automation.
+- Historical browser-preference note: the 2026-11-10 Safari preference was superseded on 2026-12-17; no browser-specific QA is planned.
 - Dev processes last used: backend tool session60694, Vite4010/port5173. Do not assume current process has latest server edits: detect/restart backend as needed. No extra3D dependency or deployed hosting was created.
 
 ## What stage1 actually contains
@@ -365,7 +438,7 @@ Parent folder has the original ZIP and baseline backup, not current source. Pare
 Final checkpoint2 verification:16 Node tests pass: original9 plus private HTTP app/media/session/logout, production private Socket.IO handshake, all8media hashes/sizes/ranges/charts, rhythm taps/holds/misses/ghosts/validation. Source lint, production build and git diff --check pass after the source-selection fix. Backend serves built client.
 Browser: before Safari preference, IAB completed2-client sketch (synced stroke/private word/correct guess) and3-client telephone; Mines safe opening/save/Flag. Safari JS verified themes, local WAV continuity, Snake score/collision, A Dark Room fire→forest/save/theme. Fixture verified radio pause/hide/position preservation for music IDs.
 Stage2 Safari: eight copied Club library tracks loaded; Dancing Queen actual audio playback; original rhythm practice playback; record D hold0.54s and F tap, stop/replay →3Perfect/3,000score/100%accuracy/9ms mean offset. Queen Don’t Stop Me Now loaded361-note chart and3:29 audio, played/paused at4s with ghost/miss scoring. Return to hub restored Dancing Queen queue1 paused at6.5s. Native accessibility tree sometimes omits panel after popup change; screenshot confirmed correctly rendered view, not app crash. Source selection now resets stale chart/duration and clears dropdown on practice selection.
-No authenticated live Jellyfin streaming/stems, physical mobile/390px Safari, full upstream endgame, Safari multiplayer, chart import/export browser flow, or hosted HTTPS login tested. Temporary HMR split error fixed earlier, not outstanding.
+No authenticated live Jellyfin streaming/stems, physical mobile/390px behavior, full upstream endgame, multiplayer, chart import/export browser flow, or hosted HTTPS login tested. Temporary HMR split error fixed earlier, not outstanding.
 
 ## Owner decisions (do not re-ask)
 - Console game =2018 Google Search blue-G letter hunt.
@@ -373,7 +446,7 @@ No authenticated live Jellyfin streaming/stems, physical mobile/390px Safari, fu
 - Universal theme and radio required. Radio must disappear AND pause in audio-dependent games.
 - Rhythm Plus additionally required.
 - Friend has own more available/higher-usage agent, useful for external work. No identity/branch/channel given; don't contact/assign without owner instruction. See handoff.
-- Browser preference: **Safari through JavaScript computer-use**, not Opera. Owner explicitly requested permanent memory; note saved at /Users/sgranados/.codex/memories_v2/extensions/ad_hoc/notes/2026-11-10-safari-browser-preference.md. Use Safari going forward. Prior Opera/IAB/CLI work predates correction. The extra terminal Chromium test was closed.
+- Browser QA: the owner removed Safari checks from active instructions on 2026-12-17. Do not run, request, or require Safari gameplay/UI QA or add Safari-specific verification gates. The earlier browser preference note is superseded.
 - No site publication/deployment without request.
 
 ## Media: latest resolved instructions and copied set
@@ -401,7 +474,7 @@ npm run dev:client   # Vite polling
 npm run build
 npm start
 ```
-Default dev frontend5173, server3001. VITE_SERVER_URL override for split host; production defaults own origin. CLIENT_ORIGIN exact origin(s), default localhost5173 and localhost3001. Do not rely on processes surviving interruption. Current dev processes are tool sessions; check ports before restarting. Tests spawn their own ports. Native Safari is used through mcp__cua_repl.js; read returned docs again after a context summary as required.
+Default dev frontend5173, server3001. VITE_SERVER_URL override for split host; production defaults own origin. CLIENT_ORIGIN exact origin(s), default localhost5173 and localhost3001. Do not rely on processes surviving interruption. Current dev processes are tool sessions; check ports before restarting. Tests spawn their own ports. For any explicitly authorized browser interaction, use the current available tools and read their returned docs after a context summary.
 
 ## Third-party source
 A Dark Room source commit1fada4620b6c66bd07bf15a3f1eb8223df8bc1d7 (MPL2.0) fully vendored under client/public/games/adarkroom. Bundled jQuery, analytics removed, afterhours CSS/JS bridge. THIRD_PARTY_NOTICES.md records modifications and sources. Full source shipped unminified.
@@ -491,7 +564,7 @@ Task 6 implements Key, Sokoban, Shield, and Arrow rules. The independent task re
 
 **Verification:** `node --test server/snake-rules.test.js` passed 74/74 after the fix. `npm run lint` passed with 0 warnings and 0 errors. `npm run build` passed with the existing WordHunt chunk-size advisory (~2,063 kB minified). The last full `npm test` is still the pre-Tasks 4–6 run (151 passed, 2 skipped); full validation remains pending. Placement and blend coverage are selected rather than exhaustive; Sokoban placement does not search for global solvability. No browser, Safari, CUA, hosted, physical-device, or gameplay parity checks were run.
 
-**Next:** Task 7 (Dimension, Minesweeper, Statue), then Task 8 (Light, mode controls/rendering; verify Twin input via keyboard and direction pad), then Task 9 (Blender composition and project notes). No commit, push, merge, deploy, Safari, or CUA.
+**Next:** Task 7 (Dimension, Minesweeper, Statue), then Task 8 (Light, mode controls/rendering; verify Twin input via keyboard and direction pad), then Task 9 (Blender composition and project notes). No commit, push, merge, deployment, or CUA.
 
 ### Google Snake modes — Task 7 checkpoint (2026-12-11)
 
