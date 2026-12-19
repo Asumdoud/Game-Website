@@ -20,9 +20,11 @@ export function OnlineMembers({ users, status }) {
           <div className="eyebrow">Around the club</div>
           <h2 id="online-members-title">Online now</h2>
         </div>
-        <p className="online-members-count" role="status" aria-live="polite">
-          {onlineNames.length} online
-        </p>
+        {status === 'ready' && (
+          <p className="online-members-count" role="status" aria-live="polite">
+            {onlineNames.length} online
+          </p>
+        )}
       </div>
       {status === 'ready' ? (
         onlineNames.length ? (
