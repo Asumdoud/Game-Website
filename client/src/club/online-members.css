@@ -1,0 +1,142 @@
+.club-room-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(250px, .8fr);
+  align-items: start;
+  gap: clamp(20px, 3vw, 36px);
+  margin-top: 95px;
+}
+
+.club-room-overview .public-lobbies {
+  min-width: 0;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.online-members {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--club-border);
+  border-radius: 16px;
+  color: var(--club-text);
+  background: var(--club-panel);
+}
+
+.online-members-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.online-members-heading .eyebrow {
+  margin-bottom: 8px;
+  color: var(--club-muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .02em;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+.online-members h2 {
+  margin: 0;
+  color: var(--club-text);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(26px, 2.8vw, 36px);
+  font-weight: 400;
+  letter-spacing: -.025em;
+  line-height: 1.1;
+}
+
+.online-members-count {
+  flex: 0 0 auto;
+  margin: 0 0 2px;
+  color: var(--club-accent);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.online-members-message {
+  min-height: 48px;
+  margin: 0;
+  padding: 14px 0 2px;
+  border-top: 1px solid var(--club-border);
+  color: var(--club-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.online-member-list {
+  max-height: 320px;
+  margin: 0;
+  padding: 4px 8px 4px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border-top: 1px solid var(--club-border);
+}
+
+.online-member-list li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 44px;
+  padding: 9px 2px;
+  border-bottom: 1px solid color-mix(in srgb, var(--club-border) 74%, transparent);
+  color: var(--club-text);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.online-member-dot {
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #70c28e;
+}
+
+:root[data-theme="light"] .online-member-dot {
+  background: #28794d;
+}
+
+.fixed-room-identity {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--club-border);
+  border-radius: 9px;
+  color: var(--club-muted);
+  background: var(--club-input);
+}
+
+.fixed-room-identity strong {
+  color: var(--club-text);
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .club-room-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .club-room-overview {
+    gap: 24px;
+    margin-top: 72px;
+  }
+
+  .online-members {
+    padding: 18px;
+    border-radius: 14px;
+  }
+
+  .online-members h2 {
+    font-size: 30px;
+  }
+
+  .online-member-list {
+    max-height: min(320px, 42dvh);
+  }
+}
