@@ -101,7 +101,15 @@ function GroupModePicker({ value, onChange }) {
   )
 }
 
-export function BandleRoomSetup({ nickname, onNickname, pending, onBack, onCreate }) {
+export function BandleRoomSetup({
+  nickname,
+  onNickname,
+  fixedIdentity,
+  production = false,
+  pending,
+  onBack,
+  onCreate,
+}) {
   const { tracks, error: catalogError, loading: catalogLoading } = useBandleCatalog()
   const [audioMode, setAudioMode] = useState('layered')
   const [groupMode, setGroupMode] = useState('competitive')
@@ -118,10 +126,22 @@ export function BandleRoomSetup({ nickname, onNickname, pending, onBack, onCreat
       {(catalogError || error) && <p role="alert" className="error">{error || catalogError}</p>}
       {catalogLoading && <p role="status">Loading the private Bandle catalog…</p>}
       {!catalogLoading && !catalogError && !tracks.length && <p role="status">No audited Bandle-ready songs are available on this server.</p>}
-      <label className="bandle-nickname">
-        Your nickname
-        <input value={nickname} maxLength="20" onChange={(event) => onNickname(event.target.value)} placeholder="What should we call you?" />
-      </label>
+      {production ? (
+        <p className="fixed-room-identity" role={fixedIdentity ? undefined : 'status'}>
+          {fixedIdentity ? (
+            <>
+              Playing as <strong>{fixedIdentity}</strong>
+            </>
+          ) : (
+            'Checking your club identity…'
+          )}
+        </p>
+      ) : (
+        <label className="bandle-nickname">
+          Your nickname
+          <input value={nickname} maxLength="20" onChange={(event) => onNickname(event.target.value)} placeholder="What should we call you?" />
+        </label>
+      )}
       <h2>Pick artists and genres</h2>
       <MusicFilterGroup
         label="Genres"
@@ -151,10 +171,11 @@ export function BandleRoomSetup({ nickname, onNickname, pending, onBack, onCreat
       </p>
       <button
         className="primary wide"
-        disabled={pending || !matchingTracks.length}
+        disabled={pending || !matchingTracks.length || (production && !fixedIdentity)}
         onClick={() => {
           setError('')
-          if (!nickname.trim()) return setError('Enter a nickname first.')
+          if (production && !fixedIdentity) return setError('Your club identity is still loading.')
+          if (!production && !nickname.trim()) return setError('Enter a nickname first.')
           onCreate({ audioMode, groupMode, listed, songOptions })
         }}
       >

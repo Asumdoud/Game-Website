@@ -97,6 +97,7 @@ io.use((socket, next) => {
 const rooms = new Map()
 const graceMs = Number(process.env.RECONNECT_GRACE_MS) || 60_000
 const joinAttempts = new Map()
+const presenceBySession = new Map()
 const colors = [
   '#a78bfa',
   '#38bdf8',
@@ -140,6 +141,78 @@ function playerFor(socket) {
     (p) => p.id === socket.data.playerId && p.socketId === socket.id,
   )
   return { room, player }
+}
+
+function activePresenceNames() {
+  return [...presenceBySession.values()]
+    .map(({ username }) => username)
+    .sort((left, right) =>
+      left.localeCompare(right, undefined, { sensitivity: 'base' }),
+    )
+}
+
+function sendPresence(socket, users = activePresenceNames()) {
+  socket.emit('presence:update', {
+    username: socket.data.username ?? null,
+    users,
+  })
+}
+
+function broadcastPresence() {
+  const users = activePresenceNames()
+  for (const socket of io.sockets.sockets.values()) {
+    if (socket.data.presenceSessionKey)
+      sendPresence(socket, users)
+  }
+}
+
+function addSocketPresence(socket) {
+  const sessionKey = socket.data.sessionKey
+  const username = access.usernameForSession(sessionKey)
+  socket.data.username = username
+
+  if (!access.required) {
+    sendPresence(socket, [])
+    return
+  }
+  if (!sessionKey || !username) return
+
+  socket.data.presenceSessionKey = sessionKey
+  let presence = presenceBySession.get(sessionKey)
+  if (!presence) {
+    presence = { username, sockets: new Set() }
+    presenceBySession.set(sessionKey, presence)
+  }
+  presence.sockets.add(socket.id)
+
+  if (presence.sockets.size === 1) broadcastPresence()
+  else sendPresence(socket)
+}
+
+function removeSocketPresence(socket) {
+  const sessionKey = socket.data.presenceSessionKey
+  if (!sessionKey) return
+
+  delete socket.data.presenceSessionKey
+  const presence = presenceBySession.get(sessionKey)
+  if (!presence) return
+  presence.sockets.delete(socket.id)
+  if (presence.sockets.size) return
+
+  presenceBySession.delete(sessionKey)
+  broadcastPresence()
+}
+
+function clearRoomSocketData(socket) {
+  for (const key of ['code', 'playerId', 'actionWindow', 'actionCount'])
+    delete socket.data[key]
+}
+
+function nameForSocket(socket, submittedName) {
+  const username = access.usernameForSession(socket.data.sessionKey)
+  if (username) return username
+  if (access.required) return ''
+  return typeof submittedName === 'string' ? submittedName.trim().slice(0, 20) : ''
 }
 
 function snapshot(room, player) {
@@ -254,7 +327,7 @@ function join(socket, room, player) {
   if (player.socketId && player.socketId !== socket.id) {
     const old = io.sockets.sockets.get(player.socketId)
     if (old) {
-      old.data = {}
+      clearRoomSocketData(old)
       old.leave(room.code)
       old.emit('replaced')
     }
@@ -310,6 +383,7 @@ function listedRooms(type) {
 }
 
 io.on('connection', (socket) => {
+  addSocketPresence(socket)
   if (socket.data.sessionKey && ![...io.sockets.sockets.values()].some(
     (other) => other.id !== socket.id && other.data.sessionKey === socket.data.sessionKey,
   )) push.notify({ title: 'Someone is online', body: 'A friend just opened Afterhours.' }, socket.data.sessionKey)
@@ -320,7 +394,7 @@ io.on('connection', (socket) => {
   socket.on('create', (data, callback) => {
     if (playerFor(socket).player)
       return respond(callback, { error: 'Leave your current room first.' })
-    const name = typeof data?.name === 'string' ? data.name.trim().slice(0, 20) : ''
+    const name = nameForSocket(socket, data?.name)
     if (!name || !Object.hasOwn(roomTypes, data?.type || ''))
       return respond(callback, {
         error: 'Choose a game and enter a nickname.',
@@ -432,6 +506,9 @@ io.on('connection', (socket) => {
   socket.on('join', (data, callback) => {
     if (playerFor(socket).player)
       return respond(callback, { error: 'Leave your current room first.' })
+    const name = nameForSocket(socket, data?.name)
+    if (access.required && !name)
+      return respond(callback, { error: 'Enter a nickname.' })
     const suppliedToken = typeof data?.token === 'string' ? data.token : ''
     if (!suppliedToken && !allowJoinAttempt(socket))
       return respond(callback, { error: 'Too many join attempts. Try again in a minute.' })
@@ -440,7 +517,6 @@ io.on('connection', (socket) => {
     let player =
       suppliedToken && room.players.find((p) => p.token === suppliedToken)
     if (!player) {
-      const name = typeof data?.name === 'string' ? data.name.trim().slice(0, 20) : ''
       if (!name) return respond(callback, { error: 'Enter a nickname.' })
       if (room.type === 'cards' && room.cardOptions.mode === 'practice')
         return respond(callback, {
@@ -461,7 +537,7 @@ io.on('connection', (socket) => {
           colors[room.players.length % colors.length],
       }
       room.players.push(player)
-    }
+    } else if (name) player.name = name
     join(socket, room, player)
     if (room.type === 'songless-multiplayer') songlessJoin(room, player)
     respond(callback, { code: room.code, token: player.token })
@@ -472,8 +548,7 @@ io.on('connection', (socket) => {
     const { room, player } = playerFor(socket)
     if (!player) return
     socket.leave(room.code)
-    delete socket.data.code
-    delete socket.data.playerId
+    clearRoomSocketData(socket)
     removePlayer(room, player)
     respond(callback, { ok: true })
   })
@@ -770,6 +845,7 @@ io.on('connection', (socket) => {
   })
 
   socket.on('disconnect', () => {
+    removeSocketPresence(socket)
     const { room, player } = playerFor(socket)
     if (!player) return
     player.socketId = null

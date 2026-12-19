@@ -5,6 +5,8 @@ import { ClubControls } from './club/ClubContext'
 import { ClubIcon } from './club/ClubIcon'
 import LobbyVisibilitySetting from './club/LobbyVisibilitySetting'
 import { useGameAudioFocus } from './club/club-state'
+import { OnlineMembers } from './club/OnlineMembers'
+import './club/online-members.css'
 import DrawingGame from './games/DrawingGame'
 import RhythmPlus from './games/RhythmPlus'
 import CardGame, { CardLobby } from './games/CardGame'
@@ -23,6 +25,7 @@ const Fermi = lazy(() => import('./games/Fermi'))
 const serverUrl =
   import.meta.env.VITE_SERVER_URL ||
   (import.meta.env.PROD ? location.origin : 'http://localhost:3001')
+const isProduction = import.meta.env.PROD
 const openFrontUrl = import.meta.env.VITE_OPENFRONT_URL || 'https://openfront.io'
 const openFrontGame = {
   id: 'openfront', name: 'OpenFront', multi: true, solo: true,
@@ -256,6 +259,9 @@ function RoomChat({ room, action, connected }) {
 
 function App() {
   const [nickname, setNickname] = useState(() => readStorage(localStorage, 'nickname') || '')
+  const [sessionUsername, setSessionUsername] = useState(null)
+  const [onlineUsers, setOnlineUsers] = useState([])
+  const [presenceStatus, setPresenceStatus] = useState('connecting')
   const [code, setCode] = useState(
     () =>
       new URLSearchParams(location.search)
@@ -278,29 +284,63 @@ function App() {
   const [publicRooms, setPublicRooms] = useState([])
   const [publicRoomsLoaded, setPublicRoomsLoaded] = useState(false)
   const socketRef = useRef(null)
+  const sessionUsernameRef = useRef(null)
+  const restoredSocketIdRef = useRef(null)
   useGameAudioFocus(room && page === 'room' ? room.type : page)
+
+  function restoreSavedRoom(connection, verifiedUsername = sessionUsernameRef.current) {
+    const canJoin = !isProduction || typeof verifiedUsername === 'string'
+    if (!connection.connected || !canJoin || restoredSocketIdRef.current === connection.id) return
+    restoredSocketIdRef.current = connection.id
+    const saved = readStorage(sessionStorage, 'room')
+    if (!saved) return
+    try {
+      const savedRoom = JSON.parse(saved)
+      connection.emit(
+        'join',
+        {
+          ...savedRoom,
+          ...(isProduction ? { name: verifiedUsername } : {}),
+        },
+        (result) => {
+          if (result?.error) {
+            writeStorage(sessionStorage, 'room', null)
+            setRoom(null)
+            setError(result.error)
+          }
+        },
+      )
+    } catch {
+      writeStorage(sessionStorage, 'room', null)
+    }
+  }
 
   function socket() {
     if (socketRef.current) return socketRef.current
     const connection = io(serverUrl, { autoConnect: false })
     socketRef.current = connection
+    connection.on('presence:update', (presence) => {
+      const username =
+        typeof presence?.username === 'string' && presence.username.length > 0
+          ? presence.username
+          : null
+      sessionUsernameRef.current = username
+      setSessionUsername(username)
+      const isSignedIn = username !== null
+      setOnlineUsers(
+        isSignedIn && Array.isArray(presence.users)
+          ? presence.users.filter((user) => typeof user === 'string')
+          : [],
+      )
+      setPresenceStatus(isSignedIn ? 'ready' : 'unsigned')
+      restoreSavedRoom(connection, username)
+    })
     connection.on('connect', () => {
       setConnected(true)
       setConnectionStatus('Connected')
-      const saved = readStorage(sessionStorage, 'room')
-      if (saved) {
-        try {
-          connection.emit('join', JSON.parse(saved), (result) => {
-            if (result.error) {
-              writeStorage(sessionStorage, 'room', null)
-              setRoom(null)
-              setError(result.error)
-            }
-          })
-        } catch {
-          writeStorage(sessionStorage, 'room', null)
-        }
-      }
+      setPresenceStatus('connecting')
+      setOnlineUsers([])
+      restoreSavedRoom(connection)
     })
     connection.on('state', (state) => {
       setRoom(state)
@@ -309,9 +349,18 @@ function App() {
     connection.on('disconnect', () => {
       setConnected(false)
       setConnectionStatus('Reconnecting…')
+      setOnlineUsers([])
+      setPresenceStatus('disconnected')
+      sessionUsernameRef.current = null
+      setSessionUsername(null)
+      restoredSocketIdRef.current = null
     })
     connection.on('connect_error', () => {
       setConnectionStatus('Server unavailable')
+      setOnlineUsers([])
+      setPresenceStatus('unavailable')
+      sessionUsernameRef.current = null
+      setSessionUsername(null)
       setError(
         'Cannot reach the game server. Solo games still work. Check your connection and server URL.',
       )
@@ -357,7 +406,12 @@ function App() {
   function enter(event, data) {
     setError('')
     if (pending) return
-    if (!nickname.trim()) {
+    if (isProduction && !sessionUsername) {
+      setError('Your club identity is still loading. Please wait before joining a room.')
+      return
+    }
+    const roomName = isProduction ? sessionUsername : nickname.trim()
+    if (!roomName) {
       setError('Enter a nickname first.')
       document.getElementById('nickname')?.focus()
       return
@@ -366,13 +420,13 @@ function App() {
       setError('Enter the 6-character room code.')
       return
     }
-    writeStorage(localStorage, 'nickname', nickname.trim())
+    if (!isProduction) writeStorage(localStorage, 'nickname', roomName)
     setPending(true)
     setConnectionStatus('Connecting…')
     const connection = socket()
     connection
       .timeout(8000)
-      .emit(event, { ...data, name: nickname.trim() }, (timeout, result) => {
+      .emit(event, { ...data, name: roomName }, (timeout, result) => {
         setPending(false)
         if (timeout) {
           setError('The server did not respond. Please try again.')
@@ -426,6 +480,11 @@ function App() {
     setSelected(null)
     setConnected(false)
     setConnectionStatus('Not connected')
+    setOnlineUsers([])
+    setPresenceStatus('connecting')
+    sessionUsernameRef.current = null
+    setSessionUsername(null)
+    restoredSocketIdRef.current = null
     setError('')
   }
   const playerName = (id) => room?.players.find((player) => player.id === id)?.name || 'Unknown'
@@ -458,6 +517,8 @@ function App() {
           <BandleRoomSetup
             nickname={nickname}
             onNickname={setNickname}
+            fixedIdentity={sessionUsername}
+            production={isProduction}
             pending={pending}
             onBack={() => setPage('hub')}
             onCreate={({ audioMode, groupMode, listed, songOptions }) => enter('create', {
@@ -472,6 +533,8 @@ function App() {
           <SonglessRoomSetup
             nickname={nickname}
             onNickname={setNickname}
+            fixedIdentity={sessionUsername}
+            production={isProduction}
             pending={pending}
             onBack={() => setPage('hub')}
             onCreate={(songOptions, listed, songMode) =>
@@ -832,16 +895,18 @@ function App() {
                 <div className="eyebrow">Join the club</div>
                 <h2>Make yourself at home</h2>
               </div>
-              <label>
-                Your nickname
-                <input
-                  id="nickname"
-                  maxLength="20"
-                  value={nickname}
-                  onChange={(event) => setNickname(event.target.value)}
-                  placeholder="What should we call you?"
-                />
-              </label>
+              {!isProduction && (
+                <label>
+                  Your nickname
+                  <input
+                    id="nickname"
+                    maxLength="20"
+                    value={nickname}
+                    onChange={(event) => setNickname(event.target.value)}
+                    placeholder="What should we call you?"
+                  />
+                </label>
+              )}
               <label>
                 Have a room code?
                 <div className="join-input">
@@ -851,59 +916,87 @@ function App() {
                     onChange={(event) => setCode(event.target.value.toUpperCase())}
                     placeholder="Room code"
                   />
-                  <button disabled={pending} onClick={() => enter('join', { code })}>
+                  <button
+                    disabled={pending || (isProduction && !sessionUsername)}
+                    onClick={() => enter('join', { code })}
+                  >
                     {pending ? 'Joining…' : <>Join <ClubIcon name="arrow-right" size={16} /></>}
                   </button>
                 </div>
               </label>
             </section>
-            <section className="public-lobbies" aria-labelledby="public-lobbies-title">
-              <div className="public-lobbies-head">
-                <div>
-                  <div className="eyebrow">Open seats</div>
-                  <h2 id="public-lobbies-title">Open rooms</h2>
+            <div className="club-room-overview">
+              <section className="public-lobbies" aria-labelledby="public-lobbies-title">
+                <div className="public-lobbies-head">
+                  <div>
+                    <div className="eyebrow">Open seats</div>
+                    <h2 id="public-lobbies-title">Open rooms</h2>
+                  </div>
+                  <p>Public rooms for signed-in club members</p>
                 </div>
-                <p>Public rooms for signed-in club members</p>
-              </div>
-              {!publicRoomsLoaded ? (
-                <p className="lobby-directory-status" role="status">Looking for open rooms…</p>
-              ) : publicRooms.length ? (
-                <div className="lobby-directory">
-                  {publicRooms.map((publicRoom) => {
-                    const game = roomTypes[publicRoom.type]
-                    return (
-                      <article className="public-room-card" key={publicRoom.code}>
-                        <div className="public-room-icon" aria-hidden="true"><ClubIcon name={game.id} size={20} /></div>
-                        <div className="public-room-copy">
-                          <span>{publicRoom.phase === 'lobby' ? 'Waiting for players' : 'Live game'}</span>
-                          <h3>{game.name}</h3>
-                          <p>
-                            Hosted by {publicRoom.host}
-                            {publicRoom.mode ? ` · ${publicRoom.mode === 'cooperative' ? 'Co-op' : 'Competitive'}` : ''}
-                          </p>
-                        </div>
-                        <div className="public-room-seats">
-                          <strong>{publicRoom.players}/{publicRoom.maxPlayers}</strong>
-                          <small>players</small>
-                        </div>
-                        <button
-                          className="primary"
-                          disabled={pending || publicRoom.players >= publicRoom.maxPlayers}
-                          onClick={() => enter('join', { code: publicRoom.code })}
-                        >
-                          {publicRoom.players >= publicRoom.maxPlayers ? 'Room full' : <>Join lobby <ClubIcon name="arrow-right" size={16} /></>}
-                        </button>
-                      </article>
-                    )
-                  })}
-                </div>
-              ) : (
-                <div className="lobby-directory-empty">
-                  <ClubIcon name="door-open" size={20} />
-                  <p>No public rooms yet. Create a room and make it public so friends can join.</p>
-                </div>
-              )}
-            </section>
+                {!publicRoomsLoaded ? (
+                  <p className="lobby-directory-status" role="status">
+                    Looking for open rooms…
+                  </p>
+                ) : publicRooms.length ? (
+                  <div className="lobby-directory">
+                    {publicRooms.map((publicRoom) => {
+                      const game = roomTypes[publicRoom.type]
+                      return (
+                        <article className="public-room-card" key={publicRoom.code}>
+                          <div className="public-room-icon" aria-hidden="true">
+                            <ClubIcon name={game.id} size={20} />
+                          </div>
+                          <div className="public-room-copy">
+                            <span>
+                              {publicRoom.phase === 'lobby' ? 'Waiting for players' : 'Live game'}
+                            </span>
+                            <h3>{game.name}</h3>
+                            <p>
+                              Hosted by {publicRoom.host}
+                              {publicRoom.mode
+                                ? ` · ${publicRoom.mode === 'cooperative' ? 'Co-op' : 'Competitive'}`
+                                : ''}
+                            </p>
+                          </div>
+                          <div className="public-room-seats">
+                            <strong>
+                              {publicRoom.players}/{publicRoom.maxPlayers}
+                            </strong>
+                            <small>players</small>
+                          </div>
+                          <button
+                            className="primary"
+                            disabled={
+                              pending ||
+                              publicRoom.players >= publicRoom.maxPlayers ||
+                              (isProduction && !sessionUsername)
+                            }
+                            onClick={() => enter('join', { code: publicRoom.code })}
+                          >
+                            {publicRoom.players >= publicRoom.maxPlayers ? (
+                              'Room full'
+                            ) : (
+                              <>
+                                Join lobby <ClubIcon name="arrow-right" size={16} />
+                              </>
+                            )}
+                          </button>
+                        </article>
+                      )
+                    })}
+                  </div>
+                ) : (
+                  <div className="lobby-directory-empty">
+                    <ClubIcon name="door-open" size={20} />
+                    <p>
+                      No public rooms yet. Create a room and make it public so friends can join.
+                    </p>
+                  </div>
+                )}
+              </section>
+              <OnlineMembers users={onlineUsers} status={presenceStatus} />
+            </div>
             <section className="catalog">
               <div className="catalog-head">
                 <div>

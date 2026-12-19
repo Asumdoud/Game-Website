@@ -62,7 +62,7 @@ test('Bandle catalog and private clips require club sign-in and support byte ran
   assert.throws(() => safeArchivePath(root, '../secret.wav'), /Invalid media path/)
   const login = await fetch(`${base}/login`, {
     method: 'POST',
-    body: new URLSearchParams({ password: 'private-bandle-test' }),
+    body: new URLSearchParams({ username: 'Bandle Tester', password: 'private-bandle-test' }),
     redirect: 'manual',
   })
   const cookie = login.headers.get('set-cookie').split(';')[0]

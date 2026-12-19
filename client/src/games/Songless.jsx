@@ -258,6 +258,8 @@ export function SonglessRoomSetup({
   pending,
   nickname,
   onNickname,
+  fixedIdentity,
+  production = false,
 }) {
   const { tracks, error } = useCatalog(),
     [options, setOptions] = useState({ ...DEFAULT_SONG_OPTIONS }),
@@ -291,16 +293,28 @@ export function SonglessRoomSetup({
           {error}
         </p>
       )}
-      <label className="song-nickname" htmlFor="nickname">
-        Your nickname
-        <input
-          id="nickname"
-          maxLength="20"
-          placeholder="What should we call you?"
-          value={nickname}
-          onChange={(e) => onNickname(e.target.value)}
-        />
-      </label>
+      {production ? (
+        <p className="fixed-room-identity" role={fixedIdentity ? undefined : 'status'}>
+          {fixedIdentity ? (
+            <>
+              Playing as <strong>{fixedIdentity}</strong>
+            </>
+          ) : (
+            'Checking your club identity…'
+          )}
+        </p>
+      ) : (
+        <label className="song-nickname" htmlFor="nickname">
+          Your nickname
+          <input
+            id="nickname"
+            maxLength="20"
+            placeholder="What should we call you?"
+            value={nickname}
+            onChange={(e) => onNickname(e.target.value)}
+          />
+        </label>
+      )}
       <SongOptions tracks={tracks} value={options} onChange={setOptions} />
       <div className="song-mode-picker" role="group" aria-label="Music room mode">
         <button aria-pressed={mode === 'competitive'} onClick={() => setMode('competitive')}>
@@ -324,8 +338,14 @@ export function SonglessRoomSetup({
       </p>
       <button
         className="primary"
-        disabled={pending || !count}
-        onClick={() => onCreate(options, listed, mode)}
+        disabled={pending || !count || (production && !fixedIdentity)}
+        onClick={() => {
+          if (production && !fixedIdentity) {
+            setMessage('Your club identity is still loading.')
+            return
+          }
+          onCreate(options, listed, mode)
+        }}
       >
         Create music room →
       </button>
@@ -341,7 +361,10 @@ export function SonglessRoomSetup({
               {r.code} · {r.players}/50 friends · {r.mode} ·{' '}
               {r.options.hardMode ? 'Hard mode' : r.options.artists.join(', ') || 'All artists'}
             </span>
-            <button disabled={pending || r.players >= 50} onClick={() => onJoin(r.code)}>
+            <button
+              disabled={pending || r.players >= 50 || (production && !fixedIdentity)}
+              onClick={() => onJoin(r.code)}
+            >
               Join {r.code}
             </button>
           </div>

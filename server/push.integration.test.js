@@ -43,17 +43,17 @@ test('online, room creation and chat send push to another signed-in session', as
     try { if ((await fetch(base + '/health')).ok) break } catch {}
     await delay(20)
   }
-  async function login() {
+  async function login(username) {
     const response = await fetch(base + '/login', {
       method: 'POST',
-      body: new URLSearchParams({ password: 'integration-password' }),
+      body: new URLSearchParams({ username, password: 'integration-password' }),
       redirect: 'manual',
     })
     assert.equal(response.status, 303)
     return response.headers.get('set-cookie').split(';')[0]
   }
-  const recipient = await login()
-  const sender = await login()
+  const recipient = await login('Recipient')
+  const sender = await login('Alice')
   const subscribed = await fetch(base + '/api/push/subscription', {
     method: 'POST',
     headers: { Cookie: recipient, Origin: base, 'Content-Type': 'application/json' },
