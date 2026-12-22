@@ -86,3 +86,49 @@ test('startBreakout requires at least two players', () => {
   room.players.push({ id: 'b' })
   assert.doesNotThrow(() => startBreakout(room))
 })
+
+test('clearing the wall advances level, resets bricks and ball to serve', () => {
+  const cleared = { ...createBreakout('level-test'), status: 'playing', level: 1, score: 0 }
+  cleared.bricks.forEach((brick) => { brick.alive = false })
+  const next = breakoutStep(cleared, { paddle: 310 })
+  assert.equal(next.level, 2)
+  assert.equal(next.status, 'ready')
+  assert.ok(next.bricks.every((brick) => brick.alive))
+  assert.deepEqual(next.ball, { x: 310, y: 420, vx: 3.2, vy: -4.2 })
+})
+
+test('levels keep progressing as each wall is cleared', () => {
+  let state = createBreakout('multi-level')
+  state = breakoutStep(state, { paddle: 310, launch: true })
+  for (let level = 1; level <= 3; level += 1) {
+    assert.equal(state.level, level)
+    state.bricks.forEach((brick) => { brick.alive = false })
+    state = breakoutStep({ ...state, status: 'playing', ball: { x: 360, y: 100, vx: 0, vy: -4 } }, { paddle: 310 })
+    assert.equal(state.level, level + 1)
+    assert.equal(state.status, 'ready')
+    assert.ok(state.bricks.every((brick) => brick.alive))
+  }
+})
+
+test('losing a ball decrements lives and reaches lost at zero', () => {
+  let state = createBreakout('lives-test')
+  state = breakoutStep(state, { paddle: 310, launch: true })
+  const knocked = breakoutStep({ ...state, status: 'playing', ball: { x: 360, y: 490, vx: 0, vy: 5 } }, { paddle: 310 })
+  assert.equal(knocked.lives, 2)
+  assert.equal(knocked.status, 'ready')
+  const again = breakoutStep({ ...knocked, status: 'playing', ball: { x: 360, y: 490, vx: 0, vy: 5 } }, { paddle: 310 })
+  assert.equal(again.lives, 1)
+  assert.equal(again.status, 'ready')
+  const lost = breakoutStep({ ...again, status: 'playing', ball: { x: 360, y: 490, vx: 0, vy: 5 } }, { paddle: 310 })
+  assert.equal(lost.lives, 0)
+  assert.equal(lost.status, 'lost')
+})
+
+test('score accumulates per brick at the current level', () => {
+  const ready = createBreakout('score-test')
+  const launched = breakoutStep(ready, { paddle: 310, launch: true })
+  const hit = breakoutStep({ ...launched, ball: { x: 60, y: 76, vx: 0, vy: 2 } }, { paddle: 310 })
+  assert.equal(hit.score, 10)
+  const hitLevel2 = breakoutStep({ ...hit, level: 2, ball: { x: 130, y: 76, vx: 0, vy: 2 } }, { paddle: 310 })
+  assert.equal(hitLevel2.score, hit.score + 20)
+})
