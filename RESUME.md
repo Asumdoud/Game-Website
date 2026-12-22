@@ -1,5 +1,136 @@
 # Resume checkpoint — main integration
 
+## Air Hockey Duel — visual polish Task 5 checkpoint — 2026-12-22
+
+The approved visual-polish plan is implemented in this isolated worktree. Added concise goal/career announcements, a compact event cue, lost-pointer-capture/window-blur cleanup, a discoverable board control hint, a visible difficulty-lock explanation, and a cached premium rink pass with distinct mallet/puck rims. The static rink remains cache-backed; the fixed 120 Hz physics, 8-step catch-up cap, candidate ordering, 240-step forecast budget, predictor and actual-state self-goal guard are unchanged.
+
+Verified in the OpenCode browser at `http://localhost:5173/`: the live Duel card opens the Canvas; ready/start/pause/resume/restart controls work; the difficulty slider locks during play and unlocks at restart; keyboard focus remains on the board and arrow/WASD input was exercised; a 390px CSS emulation stacked the board/control layout without horizontal overflow, with no physical-device or screen-reader validation claim. The browser check found no goal/full-match completion in this pass, so goal/live-region delivery and complete-match behavior remain unverified despite the pure formatter tests.
+
+Checks: `npm run test:air-hockey-duel` — 98/98 passed; `npm test` — 292 passed, 0 failed, 2 skipped; `npm run lint` — 0 warnings/errors; `npm run build` — passed, 2,324 modules, existing >500 kB chunk advisories; `git diff --check` — passed. No commit, push, merge, deployment or Jellyfin media change.
+
+**Next:** preserve this worktree, update any remaining visual/accessibility evidence, and review the complete branch before merge/commit decisions. Open: real scoring/first-to-seven browser completion, physical touch, screen-reader output, hidden-tab/first-frame recovery, and hosted verification.
+
+## Air Hockey Duel — smoothness Task 6 validation — 2026-12-21
+
+The catalog route worked in a fresh Ardia tab. Tasks 1–4 supplied opt-in instrumentation, baseline, cached rink and idle RAF gating. Task 5 made no controller edits: neither baseline gate qualified. Task 6 repeated the automated Unbeatable pointer scenario, not human play. Chromium 159.0.8154.112 / macOS 27.4 / 2,546 × 1,184 CSS px / DPR 1 / 478 × 638 canvas matched; 65.086 → 65.024 s, 449 → 444 clicks, 10 → 8 fast crossings, 3–4 → 2–0 in progress.
+
+| Retained hook metric | Task 2 before | Task 6 after |
+| --- | ---: | ---: |
+| Samples (capacity 3,600) | 3600 | 3546 |
+| RAF interval p50 / p95 (ms) | 16.69999999999709 / 18.59999999999127 | 16.69999999999709 / 18.599999999998545 |
+| Callback work p50 / p95 (ms) | 0.10000002384185791 / 0.30000001192092896 | 0.10000002384185791 / 0.5999999642372131 |
+| Controller work p50 / p95 (ms) | 0 / 0.20000001788139343 | 0.09999996423721313 / 0.30000001192092896 |
+| Render p95 (ms) | 0.10000002384185791 | 0.10000002384185791 |
+| Callbacks with work >16.7 ms | 0 | 36 |
+| Mean controller fraction on over-budget callbacks | `null` | 0.38890153714382336 |
+| Catch-up-capped callbacks / maximum fixed steps | 0 / 3 | 46 / 8 |
+
+Static command reuse is verified; render p95 and interval percentiles did not materially improve. More slow callbacks and capped steps prevent a no-regression claim. See the [benchmark comparison](docs/air-hockey-duel-benchmark.md#task-6-post-change-browser-comparison-2026-12-21) for hot stacks and signed trace-delta limitations. Task 4 observed a natural 1–7 finish and stable idle profiler cursor; actual hidden→visible delivery/first restored frame, physical refresh/device/touch, screen reader and human play remain unverified.
+
+Checks: `npm run test:air-hockey-duel` 93/93; `npm test` 292/294 passed, 2 Bandle skips, 0 failed; no flake or retry. `npm run lint`: 0 warnings/errors on 156 files. `npm run build`: 2,323 modules, passed, >500 kB advisory (index 523.76 kB, WordHunt 2,062.73 kB). `git diff --check`: exit 0, no output. Uncommitted.
+
+**Next:** review and replicate the over-budget tail and newly qualifying controller-share measurement before interpreting it or tuning; verify actual hide/restore and first frame in a suitable browser environment. Keep visual polish a separate stage.
+
+## Air Hockey Duel — approved smoothness and visual polish plan — 2026-12-21
+
+The owner approved the spec and chose subagent-driven execution. The self-reviewed spec is [2026-12-21-air-hockey-duel-smoothness-visual-polish-design.md](docs/superpowers/specs/2026-12-21-air-hockey-duel-smoothness-visual-polish-design.md). The smoothness plan is [2026-12-21-air-hockey-duel-smoothness.md](docs/superpowers/plans/2026-12-21-air-hockey-duel-smoothness.md); its bounded opt-in frame-profiler task is underway. The visual plan is [2026-12-21-air-hockey-duel-visual-polish.md](docs/superpowers/plans/2026-12-21-air-hockey-duel-visual-polish.md) and runs after the renderer work. Three independent read-only audits covered the full Duel shared implementation/test directory, Canvas/CSS, and app integration/docs. Their render/controller findings remain hypotheses until measured in-browser.
+
+**Next:** finish and review the smoothness plan, then the sequential visual plan. Preserve the 120 Hz fixed-step simulation, 8-step catch-up cap, candidate ordering, 240-step interception budget, analytical predictor, and actual-state own-goal guard. Verify route discoverability in a healthy local preview; the prior home-route text check showed the backend-unavailable message and no visible Duel label, but did not prove the route was inaccessible. Do not stage, commit, push, merge, or deploy.
+
+## Air Hockey Duel — fixed-step forecast optimization — 2026-12-21
+
+Replaced the interception controller's repeated full `stepSimulation` forecasts with one lazy `createPuckForecaster` per controller decision. It reuses the production puck integrator, fixed substeps, drag, wall, boundary, and goal logic; the candidate-specific mallet rollout and swept-contact test remain intact. Candidate order and the shared 240-step search budget are unchanged. The predictor and final actual-state own-goal guard were not changed.
+
+Differential tests compare up to 90 forecast ticks against `stepSimulation` with clear, stationary mallets across straight travel, side-wall rebound, closed top-wall rebound, and an open-goal crossing. The dedicated Duel directory passed 90/90; `npm test` passed 292 with 0 failures and 2 skips; lint passed with 0 warnings/errors on 154 files; build passed with 2,322 modules and the existing WordHunt 2,062.73 kB chunk advisory; `git diff --check` passed.
+
+A local Node forecast-kernel diagnostic compared five rounds of 60 paths × 30 puck steps against the prior full-physics/ghost-mallet path. Median per-step speedups were 4.74× for straight travel, 5.56× for the bank case, and 5.28× for the off-axis case. This is an isolated headless measurement, not browser frame-time evidence. The same 1,500-trial seeded difficulty matrix reproduced every prior aggregate exactly; saves remain nearly flat and nonmonotonic, so these results do not establish gameplay quality or invincibility.
+
+**Next:** continue the separate live gameplay checks for a goal/score/reset, a complete first-to-seven match, hidden-tab resume, screen-reader behavior, and real touch-device behavior if available. Keep the approved spec verification-incomplete until those checks finish. No staging, commit, push, merge, or deployment was performed.
+
+## Air Hockey Duel — approved five-level difficulty stage — 2026-12-20
+
+Implemented an accessible native range slider with visible, ordered stops **Casual → Club → Competitive → Expert → Unbeatable**; Competitive is the default. It is disabled while `phase === 'playing'`, shows the selected label, and resets bot memory on selection/restart. The frozen profiles derive bot-only speed/acceleration limits from the normal mallet config; the player's movement limits remain unchanged. Profile-specific delayed puck observations provide predictable reaction differences, deterministic bounded noise falls to zero at Unbeatable, and monotonic attack-entry/exit margins vary shot aggression. `chooseBotCommand` replans every fixed tick and still runs the final own-goal detour/actuator safety check against actual current state on every tick. No cached command bypasses that guard.
+
+TDD: the new profile/behavior tests were added first; the initial red run failed as expected because `difficulty.mjs` did not yet exist (the pre-existing80 tests passed). An intermediate baseline drill assertion then exposed that an implicit hardest profile changed legacy no-profile benchmark totals (340 vs316); the optional profile was made opt-in so existing baseline behavior stays unchanged.
+
+Verification: `npm run test:air-hockey-duel` passed86/86; `npm test` passed292 with0 failures and2 skips (294 total); `npm run lint` passed with0 warnings/errors across154 files; `npm run build` passed (2,322 modules transformed), retaining the existing WordHunt 2,062.73kB chunk-size advisory. A seeded drill smoke used `runScriptedShotDrill({ seed: 71, trials: 3, maxTicksPerTrial: 1800, difficulty })` for all five profiles: saves were2/1/2/2/2 (Casual through Unbeatable), with0 goals and0 own-goals; all15 trials reached the finite horizon. This is repeatability/regression evidence, not gameplay-quality evidence.
+
+Browser verification: the slider and gameplay across all five levels were **not tested in a browser**. Prior desktop Chromium pointer/keyboard/control checks and390px emulation remain historical and predate this slider. A goal/reset, complete first-to-seven match, hidden-tab resume, screen-reader use and physical touch remain unverified. Do not infer gameplay from the build. No files were staged or committed; nothing was pushed, merged or deployed.
+
+Verification: `git diff --check` passed after the checkpoint and documentation edits.
+
+Focused difficulty review follow-up — 2026-12-20: corrected the profile mapping so `attackEnterMargin` decreases and `attackExitMargin` increases with shot aggression, both clamped to valid half-table bounds. Added a transition regression proving Casual exits BANK_ATTACK at a puck observation where Unbeatable holds it, while both profiles still choose reachable INTERCEPT and CLEAR priorities. `node --test shared/air-hockey-duel/difficulty.test.mjs` passed 7/7; `npm run test:air-hockey-duel` passed 87/87; `npm run lint` passed with 0 warnings/errors; `npm run build` passed (2,322 modules transformed) with the existing WordHunt 2,062.73 kB chunk advisory; `git diff --check` passed. Browser and gameplay verification were not performed.
+
+**Next:** if browser QA is later authorized/available, exercise the slider before a match, confirm it is locked during play and confirm a changed profile takes effect after restart; separately keep the full-match and device/accessibility gaps open until observed. Preserve the existing Task8 Air Hockey Duel history below.
+
+## Air Hockey Duel — Task 8 documentation and verification-incomplete checkpoint — 2026-12-21
+
+Task 8 documented **Air Hockey Duel** as a separate local solo first-to-seven Canvas match, preserving the existing ordered-key sliding-puck Air Hockey maze and its room modes. The approved Duel design remains owner-approved, but it is **not marked fully implemented**: desktop input/control smoke checks now pass, while goal scoring, match completion and several other live checks remain open.
+
+Verification: `npm run test:air-hockey-duel` passed 80/80 after the input-boundary fix. `npm test` passed 292 with 0 failures and 2 skips (294 total); `npm run lint` passed with 0 warnings/errors; `npm run build` passed (2,321 modules transformed) with the existing WordHunt 2,062.73 kB chunk advisory. Earlier dependency-restore history and the initial 277/14/2 result are documented in the Task 8 report. `git diff --check` is recorded there.
+
+Live check: after dependency restore, local server health and `http://localhost:5173/` returned HTTP 200. Ardia Chromium opened the hub and Duel in a temporary tab. Desktop smoke checks verified pointer drag and arrow-key movement of the rendered mallet, plus start, pause, resume and restart states. A 390×844 emulated viewport had no horizontal overflow and showed a 303×405 canvas; controls sit below the first viewport and require scrolling. The original solo Air Hockey maze route opened successfully but was not played. A 15-second live Duel and a separate controlled run showed no goal, so score/reset and first-to-seven completion remain unverified. Switching Ardia tabs did not make the game report `document.hidden`; hidden-tab resume is therefore unverified. No physical touch device or screen reader was used; Safari remote automation was left unchanged.
+
+The Task 7 benchmark remains finite-horizon evidence, not a gameplay-quality result: seed 42 had 200 incoming trials, 169 saves (0.845), 100 goal-completed and 100 horizon-limited trials, 407 offensive crossing attempts, 107 goals and 15 own goals (107/407 observed accuracy = 0.262899). Results stop at a goal or the 1,800-tick horizon; throughput varies by host. See `docs/air-hockey-duel-benchmark.md`.
+
+**Next:** continue live QA for a goal/score/reset and a complete first-to-seven match, hidden-tab resume, screen-reader behavior, and real touch-device behavior if available. Keep the spec verification-incomplete until the required gameplay checks finish. No Safari setting change is pending. The UI input adapter was fixed to map `{x, y}` browser targets to the physics engine's `{hx, hy}` contract; nothing was staged, committed, pushed, merged or deployed.
+
+## Air Hockey Duel — Task 7 reviewed — 2026-12-21
+
+Task 7 added deterministic scripted-shot drills and mirrored controller self-play, transparent per-crossing attempt metrics, finite-horizon completion/termination labels, and future PPO boundary notes (no training/runtime). Independent review approved attempt accounting, denominator math, mirror mapping, CLI, and horizon disclosure.
+
+Verification: `node --test shared/air-hockey-duel/benchmark.test.mjs` passed 6/6; `npm run test:air-hockey-duel` passed 80/80; `node shared/air-hockey-duel/benchmark.mjs --seed 42 --trials 200` emitted valid JSON. Seed 42: 200 incoming; 169 saves (0.845); 100 goal-completed and 100 horizon-limited trials; 316 drill + 91 self-play attempts (407 total); 107 goals; 15 own goals; observed shot accuracy 107/407 = 0.262899. Counts are observed only through goal or the 1,800-tick horizon; throughput varies by host. See `docs/air-hockey-duel-benchmark.md`. Real browser gameplay remains unverified; no physical-device checks were made. Changes remain uncommitted in the isolated worktree.
+
+**Next:** Task 8 — document the distinct Air Hockey Duel and controls, run full repository tests/lint/build, and verify desktop/touch-width gameplay where the available browser tools permit.
+
+## Air Hockey Duel — Task 6 reviewed — 2026-12-20
+
+Task 6 replaced the HOME-only bot with HOME, INTERCEPT, CLEAR, and BANK_ATTACK using validated enter/exit thresholds and hold behavior. It integrates the smoother, predictor, and actuator; prioritizes reachable incoming interceptions and slow CLEAR appropriately; aims at the opponent's bottom goal with restitution-aware banks; replans edge contacts inside mallet bounds; and checks capped next-step swept clearance with post-drag puck motion and braking margin. The own-goal guard is a hard post-selection override and reports `trajectorySafe` only when it has checked a sweep. Independent review approved the full controller and regressions.
+
+Verification: controller tests 24/24; `npm run test:air-hockey-duel` passed 74/74; `npm run lint` passed with 0 warnings/errors; `npm run build` passed with the existing WordHunt large-chunk warning; `git diff --check` passed. Seeded 90-tick safety, bank-goal, edge-contact, moving-puck drag, and state-priority regressions passed. Real browser gameplay and empirical tuning of the initial thresholds remain unverified. Changes remain uncommitted in the isolated worktree.
+
+**Next:** Task 7 — build reproducible headless shot drills and mirrored bot self-play, report auditable metrics, and document the future PPO wrapper boundary without implementing PPO.
+
+## Air Hockey Duel — Task 5 reviewed — 2026-12-20
+
+Task 5 added acceleration-aware reachability, speed/acceleration-capped waypoint commands, normalized contact targets with nonzero shot follow-through, and a two-direction tangent detour planner. The planner checks exact segment-to-inflated-puck clearance and in-bounds route vertices, returning unsafe when no route fits. Independent review approved the scoped implementation and confirmed the contact gap default is a small shared margin.
+
+Verification: actuator tests 8/8; `npm run test:air-hockey-duel` passed 52/52; lint passed with 0 warnings/errors; build passed with the existing WordHunt large-chunk advisory; `git diff --check` passed. Detours had exact segment checks and supplementary 5,628-point sampled clearance. Controller integration and rendered gameplay remain for later tasks. Changes remain uncommitted in the isolated worktree.
+
+**Next:** Task 6 — integrate predictor, smoother, and actuator into the four hysteretic controller states with the hard own-goal detour override and strategy regressions.
+
+## Air Hockey Duel — Task 4 reviewed — 2026-12-20
+
+Task 4 added pure analytical line/goal crossing prediction, drag-compensated arrival times, both side and end-wall events, normal restitution, actual score-plane/opening checks, derived bounded event capacity with overflow, and a test-only high-resolution reference covering multi-bank and near-wall cases. Independent review approved the predictor, including the revised reference tests.
+
+Verification: predictor tests 13/13; `npm run test:air-hockey-duel` passed 44/44; `npm run lint` passed with 0 warnings/errors; `npm run build` passed with the existing WordHunt large-chunk advisory; `git diff --check` passed. No browser gameplay was involved. Changes remain uncommitted in the isolated worktree.
+
+**Next:** Task 5 — add acceleration-aware reachability, capped velocity actuation, contact follow-through, and the puck-clearance detour planner.
+
+## Air Hockey Duel — Task 3 reviewed — 2026-12-20
+
+Task 3 added a pure EMA filter for puck velocity and spin, deterministic injected observation noise, wall/corner reversal detection with immediate component reset, previous-sample proximity handling for fast rebounds, and configured filter memory in the HOME controller. Config rejects bounce-epsilon values whose opposing wall neighborhoods overlap. Independent review approved the changes, including test-only updates in `controller.test.mjs` and a real-step bounce regression in `physics.test.mjs`.
+
+Verification: smoother tests 13/13; controller tests 2/2; physics/config tests 15/15; `npm run test:air-hockey-duel` passed 31/31; `git diff --check` passed. Lint, build, browser gameplay, and physical-device checks were not run for this task. Changes remain uncommitted in the isolated worktree.
+
+**Next:** Task 4 — build the analytical mirror-unfolded crossing predictor with drag/restitution handling, bounded event work, and analytic-versus-simulation tests.
+
+## Air Hockey Duel — Task 2 reviewed — 2026-12-20
+
+Task 2 added the distinct `Air Hockey Duel` solo card and lazy route, CircleDot icon mapping, responsive Canvas screen, capped fixed-step browser loop, interpolation, pointer/touch and canvas-focused keyboard input, accessible score/status, and match controls. Independent source review approved the changes and confirmed the existing Air Hockey puzzle/multiplayer routes remain separate.
+
+Verification: catalog test 1/1; `npm run test:air-hockey-duel` passed 18/18; `npm run lint` passed with 0 warnings/errors; `npm run build` passed with the existing WordHunt chunk-size warning; `git diff --check` passed. Real browser/gameplay checks remain unverified: terminal-browser could not display graphics and the CUA daemon was not running, so touch/keyboard play, controls, goals, DPR resize, responsive layout, and screen-reader behavior were not exercised. The review approval is code-level only.
+
+**Next:** Task 3 — implement the EMA velocity/spin smoother with immediate wall-bounce reset and tests, then run the focused suite.
+
+## Air Hockey Duel — Task 1 reviewed — 2026-12-20
+
+Task 1 added the deterministic 120 Hz headless physics core, match state and seeded serve/reset transitions, capped mallets, goal and contact handling, the HOME baseline controller, focused tests, and `test:air-hockey-duel`. Independent review approved the current Task 1 diff after regressions for covered goals, moving mallets, invalid bounds/state, simultaneous mallet contact, wall/mallet overlap, and correction-induced goal-mouth scoring.
+
+Verification: `npm run test:air-hockey-duel` passed 17/17; targeted contact and goal regressions passed; `git diff --check` passed. Lint, build, website route, browser gameplay, and physical-device behavior have not yet been checked. Changes remain uncommitted and isolated from the user's original checkout.
+
+**Next:** Task 2 — add the separate Air Hockey Duel solo catalog entry, website Canvas match screen, accessible score/status and controls, then run focused tests, lint, build, and record actual browser verification or limitations.
+
 ## Latest state — Fermi integration — 2026-12-18
 
 The owner approved including all four local base commits. Commit `d7a1c4a` merged the fetched `origin/main` history into `codex/fermi-estimation`; `b0ae9bc` stabilized the server suite by limiting test concurrency to two and disabling external Songless catalog initialization in spawned integration-test servers. The merged history was pushed directly to `origin/main`. The remote and local `HEAD` were confirmed at `b0ae9bc8227bfa056ddd31b3c40d62ab276c4f0f`; this is not a deployment.

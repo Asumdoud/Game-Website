@@ -88,6 +88,10 @@ export const multiplayer = [
 ]
 export const solo = [
   {
+    id: 'air-hockey-duel', name: 'Air Hockey Duel', category: 'Sports', icon: '◉',
+    description: 'Face a quick scripted opponent in a local air hockey match. First to seven goals wins.',
+  },
+  {
     id: 'fermi-solo',
     name: 'Fermi',
     category: 'Estimation',

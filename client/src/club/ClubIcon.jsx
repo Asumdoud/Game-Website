@@ -64,6 +64,7 @@ const icons = {
   'coin-solo': CircleDollarSign,
   'air-hockey': CircleDot,
   'air-solo': CircleDot,
+  'air-hockey-duel': CircleDot,
   traffic: CarFront,
   'traffic-solo': CarFront,
   songless: Music2,
