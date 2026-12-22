@@ -1,5 +1,13 @@
 # Resume checkpoint — main integration
 
+## Breakout follow-up — remote-main integration — 2026-12-22
+
+The Breakout solo/private-room implementation was already present on `origin/main` at `b25721a` (PR #28), but competitive winner detection was unreachable after the rules reset cleared bricks, and rooms could start with one player. The server now consumes the rules engine's `wallCleared` signal and enforces the two-player minimum. Added eight focused unit tests and one deterministic in-process room-function test for level progression, scoring/lives, competitive/co-op behavior, restart, leave, and validation. The in-process test is not a real Socket.IO transport or signed-in browser test.
+
+Verification on the Breakout-only branch based on `origin/main`: `node --test server/breakout.test.js server/breakout.integration.test.js` — 12/12; `npm test` — 304 passed, 0 failed, 2 skipped (306 total); `npm run lint` — passed with no diagnostics; `npm run build` — passed (2,315 modules; existing index and Word Hunt >500 kB chunk advisories). `git diff --check` passed. No deployment.
+
+The owner chose Breakout-only publication; Air Hockey Duel and unrelated untracked OpenFront files are excluded. Physical touch and signed-in browser private-room play remain unverified. Next implementation work remains the requirements matrix, beginning with Krillion.
+
 ## Breakout implementation — 2026-12-21
 
 Completed the approved Breakout polish within the existing solo entry point and private-room contract. Added an original animated mosaic-to-bricks entrance, explicit serve plus pause/resume/restart states, responsive mouse/touch/keyboard controls, accessible instructions and focus, and restrained impact feedback while preserving score, lives, levels, and competitive/co-op room play. No Google branding, Doodle assets, copied images, or exact reproduction.

@@ -1,6 +1,7 @@
 import { createBreakout, breakoutStep } from '../../shared/breakout-rules.mjs'
 
 export function startBreakout(room) {
+  if (room.players.length < 2) throw Error('Invite one friend to begin.')
   room.game = {
     mode: room.breakoutMode,
     players: Object.fromEntries(room.players.map((p) => [p.id, createBreakout(p.id)])),
@@ -15,9 +16,13 @@ export function breakoutAction(room, player, data) {
     else room.game.players[player.id] = createBreakout(player.id)
   } else if (data.type === 'breakout-input') {
     if (!Number.isFinite(data.paddle)) throw Error('Move the paddle with a valid position.')
-    if (room.game.mode === 'cooperative') room.game.shared = breakoutStep(room.game.shared, data, 1)
-    else room.game.players[player.id] = breakoutStep(room.game.players[player.id], data, 1)
-    if (room.game.mode === 'competitive' && room.game.players[player.id].bricks.every((b) => !b.alive)) room.game.winner = player.id
+    if (room.game.mode === 'cooperative') {
+      room.game.shared = breakoutStep(room.game.shared, data, 1)
+    } else {
+      const { wallCleared, ...nextPlayer } = breakoutStep(room.game.players[player.id], data, 1)
+      room.game.players[player.id] = nextPlayer
+      if (wallCleared) room.game.winner = player.id
+    }
   } else throw Error('Unknown Breakout move.')
 }
 export function breakoutView(room, player) {
