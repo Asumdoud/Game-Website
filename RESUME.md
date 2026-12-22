@@ -1,5 +1,21 @@
 # Resume checkpoint — main integration
 
+## Breakout implementation — 2026-12-21
+
+Completed the approved Breakout polish within the existing solo entry point and private-room contract. Added an original animated mosaic-to-bricks entrance, explicit serve plus pause/resume/restart states, responsive mouse/touch/keyboard controls, accessible instructions and focus, and restrained impact feedback while preserving score, lives, levels, and competitive/co-op room play. No Google branding, Doodle assets, copied images, or exact reproduction.
+
+Verification: focused Breakout tests 7/7, lint 0 warnings/errors, build passed with the existing Word Hunt chunk advisory. Restored the already-declared `web-push@3.6.7` to local `node_modules` without changing manifests/lockfile; `npm test` now passes 299, fails 0, skips 2. The server starts on 127.0.0.1:3001. Ardia solo smoke at 390×844 verified ArrowLeft paddle movement (center 360→322), Space serve/pause, Resume, Restart to 0 score/3 lives/level 1, pointer movement/serve, no horizontal overflow, and a live 10-point brick score; no browser errors at `http://localhost:5173`. The `127.0.0.1:5173` origin triggers CORS errors; localhost connects. Private-room play remains untested because the browser was not signed in; physical touch and later-level progression remain untested. Fixed unreachable competitive winner detection (`breakoutStep` now sets a `wallCleared` flag read by `breakoutAction`) and added a server-side two-player start guard to `startBreakout` (throws 'Invite one friend to begin.'), both covered by focused tests. Room tick-rate coupling remains a concern, not yet reproduced. No deployment, push, or commit.
+
+## Latest state — Named club sign-in and live roster — 2026-12-19
+
+PR #27, “Add named club sign-in and live online roster,” was merged into `main` as `63ee2c6`. It requires display names at shared-password sign-in, uses session names for Afterhours rooms, broadcasts authenticated session presence, and shows the live homepage roster only after a ready snapshot. The upstream push-notification behavior was retained during integration.
+
+**Post-merge verification:** `npm test` — 292 passed, 2 skipped; `node --test client/src/club/*.test.js` — 6 passed; `npm run lint` and `npm run build` passed (the existing large-chunk warning remains); the OpenFront private-club smoke test passed 1/1 under Node 24. The Cloudflare Pages PR check succeeded. No browser UI QA was performed, and production deployment status was not independently verified.
+
+**Local checkout:** `main` was fast-forwarded from `f9743ef` to `63ee2c6` with `git pull --ff-only origin main`. The local `RESUME.md` notes were merged with the incoming checkpoint. Unrelated untracked OpenFront files and the CAH draft remain untouched. The previous local Fermi plan variant is preserved in `/private/var/folders/c0/6ppkflzj5sbf0c98svxykkcm0000gn/T/opencode/game-website-local-main-recovery-2026-12-19/`; the tracked plan from `origin/main` is now active.
+
+**Next:** Continue the remaining game-website scope from `docs/requirements.md` and `IMPLEMENTATION_PROGRESS.md`, beginning with Krillion. Preserve unrelated workspace changes. Do not deploy or alter Jellyfin media.
+
 ## Latest state — Fermi integration — 2026-12-18
 
 The owner approved including all four local base commits. Commit `d7a1c4a` merged the fetched `origin/main` history into `codex/fermi-estimation`; `b0ae9bc` stabilized the server suite by limiting test concurrency to two and disabling external Songless catalog initialization in spawned integration-test servers. The merged history was pushed directly to `origin/main`. The remote and local `HEAD` were confirmed at `b0ae9bc8227bfa056ddd31b3c40d62ab276c4f0f`; this is not a deployment.
@@ -191,6 +207,24 @@ The final-review fix wave makes Peaceful block invalid Key/Sokoban/Arrow/Hotdog 
 **Fresh final verification (2026-12-11):** `node --test server/snake-rules.test.js server/solo-rules.test.js` — 119 passed, 0 failed; `npm test` — 241 passed, 0 failed, 2 skipped; `npm run lint` — 0 warnings/errors; `npm run build` — succeeded with Vite chunk advisories (`index` 509.12 kB, `WordHunt` 2,062.73 kB minified). The earlier Songless timing failure did not recur on the fresh full-suite run, and no unrelated Songless change was made. No browser, Safari, CUA, live keyboard/pad or high-score persistence checks, physical-device/hosted gameplay, or Google parity checks were performed. A successful build does not establish live gameplay. Final-review fix RED/GREEN and focused validation: `.superpowers/sdd/2026-12-10-google-snake-modes/final-review-fix-report.md`; the logged earlier full-suite run is `.superpowers/sdd/2026-12-10-google-snake-modes/final-npm-test.log`.
 
 **Next:** No additional Snake implementation, merge, or push is planned. The separate local `main` checkout remains at `6a29416` with two modified tracked files and 3,133 untracked files; it was left untouched. Preserve all of that work, including unrelated OpenFront files and the CAH draft. Do not deploy. Broader Blender gameplay, live gameplay/persistence, physical-device/hosted checks, and exact Google parity remain unverified; browser checks remain forbidden. Board/speed presets remain out of scope.
+
+## Route, stage, and difficulty selection design — 2026-12-11
+
+The owner approved the design for start-stage, route-length, and existing-difficulty selection. Reviewed spec: `docs/superpowers/specs/2026-12-11-route-stage-selection-design.md`. Implementation plan: `docs/superpowers/plans/2026-12-11-route-stage-selection.md`. A fresh GPT-6 Luna reader check found no unresolved ambiguity.
+
+Scope: add start tier and consecutive route length to Air Hockey, Coin Maze, and Traffic Jam; keep Traffic Jam board size independent; retain Minesweeper Easy/Medium. Route length is capped by the remaining tiers and does not wrap. CAH and Bandle clue reveals are excluded. Multiplayer route settings are host-selected and server-validated. Defaults remain tier 1 / all three stages / Traffic Jam 6×6. Preserve legacy saves and default best-time records.
+
+**Current state:** Design and plan only; no gameplay source has changed and no tests, lint, build, or Safari checks have been run for this feature. Existing working-tree changes were preserved. The implementation plan is uncommitted; no source commit, push, deploy, or publish occurred.
+
+**Next:** choose subagent-driven or inline execution for the approved plan. Then implement task-by-task with TDD; verify `npm test`, `npm run lint`, `npm run build`, and record selected-stage solo/multiplayer gameplay as untested; browser and physical-device checks are not required. Keep `IMPLEMENTATION_PROGRESS.md` unchanged until behavior is implemented and verified. Preserve the unrelated OpenFront duplicates and other existing changes.
+
+## Google Snake modes design — 2026-12-10
+
+The owner approved implementing the 23 current entries listed on the Google Snake Game Wiki: Classic, Wall, Portal, Cheese, Borderless, Twin, Winged, Yin Yang, Key, Sokoban, Poison, Dimension, Minesweeper, Statue, Light, Shield, Arrow, Hotdog, Magnet, Gate, Bridge, Peaceful, and Blender. Exclude removed Multi and mod-only Chess/Candy. The composable engine, mechanics/fidelity boundary, selector/Blender UI, and validation design were approved. The approved spec is `docs/superpowers/specs/2026-12-10-google-snake-modes-design.md`; the implementation plan is `docs/superpowers/plans/2026-12-10-google-snake-modes.md`. **No Snake implementation has started.** Await the owner's choice of subagent-driven or inline execution; before implementation, isolate the feature as directed by the worktree skill. Do not run Safari checks or use CUA.
+
+Research is based on the community-maintained [Fandom mode index](https://google-snake.fandom.com/wiki/Game_Modes) and individual pages, cross-checked against the user-provided [NeuraPulse guide](https://neuraplus-ai.github.io/blog/google-snake-game-tricks.html), which lists 17 and omits six modes in the current Fandom index. Google does not publish an authoritative public mode list. Statue degradation timing and some Blender interactions are unclear; the design calls for documented core behavior plus clearly labeled, deterministic interpretations where references are incomplete.
+
+**Next:** owner selects subagent-driven or inline plan execution; then isolate the feature and implement/test task by task. Preserve the current 20×20 board, 130 ms tick, 1/3/5 fruit setting (default 3), keyboard controls, and direction pad. Do not run a Safari check or use CUA. Keep untracked OpenFront files and the CAH draft untouched; do not deploy, push, merge, or commit without a separate request.
 
 ## Google Snake fruit behavior — 2026-12-10
 
