@@ -1,4 +1,5 @@
 export const multiplayer = [
+  { id: 'breakout', name: 'Breakout', min: 2, max: 10, category: 'Arcade', icon: '▤', description: 'Bounce through original image-inspired tiles. Race private boards or share one paddle in co-op.' },
   { id: 'fermi', name: 'Fermi', min: 2, max: 10, category: 'Logic', icon: 'fermi', description: 'Estimate original real-world questions. Play an untimed private race or build a shared answer together.' },
   { id: 'tile-fit', name: 'Block Blast', reference: 'Play Daily Tile Fit', min: 2, max: 10, category: 'Logic', icon: '▦', description: 'Place blocks on an 8×8 board, clear rows and columns, and make room for a smaller large piece every 20 placements. Race privately or share a board.' },
   { id: 'word-hunt', name: 'Word Hunt', reference: 'Play Daily Word Hunt', min: 2, max: 10, category: 'Words', icon: 'Aa', description: 'Two minutes, sixteen letters. Race your own board or find words together, with three same-letter shuffles.' },
@@ -87,6 +88,7 @@ export const multiplayer = [
   },
 ]
 export const solo = [
+  { id: 'breakout-solo', name: 'Breakout · Solo', category: 'Arcade', icon: '▤', description: 'A polished paddle-and-ball arcade rally with score, lives, levels and instant restart.' },
   {
     id: 'fermi-solo',
     name: 'Fermi',
