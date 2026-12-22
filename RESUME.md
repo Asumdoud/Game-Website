@@ -1,5 +1,11 @@
 # Resume checkpoint — main integration
 
+## Breakout implementation — 2026-12-21
+
+Completed the approved Breakout polish within the existing solo entry point and private-room contract. Added an original animated mosaic-to-bricks entrance, explicit serve plus pause/resume/restart states, responsive mouse/touch/keyboard controls, accessible instructions and focus, and restrained impact feedback while preserving score, lives, levels, and competitive/co-op room play. No Google branding, Doodle assets, copied images, or exact reproduction.
+
+Verification: focused Breakout tests 3/3, lint 0 warnings/errors, build passed with the existing Word Hunt chunk advisory. Restored the already-declared `web-push@3.6.7` to local `node_modules` without changing manifests/lockfile; `npm test` now passes 295, fails 0, skips 2. The server starts on 127.0.0.1:3001. Ardia solo smoke at 390×844 verified ArrowLeft paddle movement (center 360→322), Space serve/pause, Resume, Restart to 0 score/3 lives/level 1, pointer movement/serve, no horizontal overflow, and a live 10-point brick score; no browser errors at `http://localhost:5173`. The `127.0.0.1:5173` origin triggers CORS errors; localhost connects. Private-room play remains untested because the browser was not signed in; physical touch and later-level progression remain untested. Source review found unreachable competitive winner detection and no server-side two-player start guard; room tick-rate coupling is a concern, not yet reproduced. No deployment, push, or commit.
+
 ## Latest state — Fermi integration — 2026-12-18
 
 The owner approved including all four local base commits. Commit `d7a1c4a` merged the fetched `origin/main` history into `codex/fermi-estimation`; `b0ae9bc` stabilized the server suite by limiting test concurrency to two and disabling external Songless catalog initialization in spawned integration-test servers. The merged history was pushed directly to `origin/main`. The remote and local `HEAD` were confirmed at `b0ae9bc8227bfa056ddd31b3c40d62ab276c4f0f`; this is not a deployment.

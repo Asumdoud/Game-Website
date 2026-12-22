@@ -21,6 +21,7 @@ import { Snake, Minesweeper } from './games/SoloClassics'
 const TileFit = lazy(() => import('./games/TileFit'))
 const WordHunt = lazy(() => import('./games/WordHunt'))
 const Fermi = lazy(() => import('./games/Fermi'))
+const Breakout = lazy(() => import('./games/Breakout'))
 
 const serverUrl =
   import.meta.env.VITE_SERVER_URL ||
@@ -565,12 +566,12 @@ function App() {
             <button className="text-button" onClick={() => setPage('hub')}><ClubIcon name="arrow-right" size={16} className="icon-back" /> Back to hub</button>
             <BandleSolo />
           </section>
-        ) : ['snake', 'mines', 'adarkroom', 'rhythm-plus', 'songless', 'traffic-solo', 'air-solo', 'coin-solo', 'hunt-solo', 'tile-solo', 'fermi-solo'].includes(page) ? (
+        ) : ['snake', 'mines', 'adarkroom', 'rhythm-plus', 'songless', 'traffic-solo', 'air-solo', 'coin-solo', 'hunt-solo', 'tile-solo', 'fermi-solo', 'breakout-solo'].includes(page) ? (
           <section className={`panel solo-panel ${page === 'adarkroom' ? 'full-game' : ''} ${page === 'songless' ? 'songless-shell' : ''}`}>
             <button className="text-button" onClick={() => setPage('hub')}>
               <ClubIcon name="arrow-right" size={16} className="icon-back" /> Back to hub
             </button>
-            {page === 'fermi-solo' ? <Suspense fallback={<p role="status">Loading Fermi…</p>}><Fermi /></Suspense> : page === 'tile-solo' ? <Suspense fallback={<p role="status">Loading Block Blast…</p>}><TileFit /></Suspense> : page === 'hunt-solo' ? <Suspense fallback={<p role="status">Loading Word Hunt…</p>}><WordHunt /></Suspense> : page === 'coin-solo' ? <CoinSolo /> : page === 'air-solo' ? <AirSolo /> : page === 'traffic-solo' ? <TrafficSolo /> : page === 'songless' ? (
+            {page === 'breakout-solo' ? <Suspense fallback={<p role="status">Loading Breakout…</p>}><Breakout /></Suspense> : page === 'fermi-solo' ? <Suspense fallback={<p role="status">Loading Fermi…</p>}><Fermi /></Suspense> : page === 'tile-solo' ? <Suspense fallback={<p role="status">Loading Block Blast…</p>}><TileFit /></Suspense> : page === 'hunt-solo' ? <Suspense fallback={<p role="status">Loading Word Hunt…</p>}><WordHunt /></Suspense> : page === 'coin-solo' ? <CoinSolo /> : page === 'air-solo' ? <AirSolo /> : page === 'traffic-solo' ? <TrafficSolo /> : page === 'songless' ? (
               <SonglessSolo />
             ) : page === 'rhythm-plus' ? (
               <RhythmPlus />
@@ -630,7 +631,7 @@ function App() {
             </div>
             <div className="room-layout">
               <section className="panel game-panel">
-                {room.type === 'fermi' ? <Suspense fallback={<p role="status">Loading Fermi…</p>}><Fermi room={room} action={action} connected={connected} /></Suspense> : room.type === 'tile-fit' ? <Suspense fallback={<p role="status">Loading Block Blast…</p>}><TileFit room={room} action={action} connected={connected} /></Suspense> : room.type === 'word-hunt' ? <Suspense fallback={<p role="status">Loading Word Hunt…</p>}><WordHunt room={room} action={action} connected={connected} /></Suspense> : room.type === 'coin-maze' ? (
+                {room.type === 'breakout' ? <Suspense fallback={<p role="status">Loading Breakout…</p>}><Breakout room={room} action={action} connected={connected} /></Suspense> : room.type === 'fermi' ? <Suspense fallback={<p role="status">Loading Fermi…</p>}><Fermi room={room} action={action} connected={connected} /></Suspense> : room.type === 'tile-fit' ? <Suspense fallback={<p role="status">Loading Block Blast…</p>}><TileFit room={room} action={action} connected={connected} /></Suspense> : room.type === 'word-hunt' ? <Suspense fallback={<p role="status">Loading Word Hunt…</p>}><WordHunt room={room} action={action} connected={connected} /></Suspense> : room.type === 'coin-maze' ? (
                   room.phase === 'lobby' ? <CoinLobby room={room} action={action} connected={connected} /> : <CoinLive room={room} action={action} connected={connected} />
                 ) : room.type === 'air-hockey' ? (
                   room.phase === 'lobby' ? <AirLobby room={room} action={action} connected={connected} /> : <AirLive room={room} action={action} connected={connected} />

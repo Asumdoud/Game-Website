@@ -1,5 +1,6 @@
 import { originAllowed, parseAllowedOrigins } from '../shared/origin-rules.mjs'
 import { startTileFit, tileFitAction, tileFitView, tileFitLeave, tileFitTick } from './games/tile-fit.js'
+import { startBreakout, breakoutAction, breakoutView, breakoutLeave } from './games/breakout.js'
 import { fermiAction, fermiLeave, fermiView, startFermi } from './games/fermi.js'
 import { startWordHunt, wordHuntAction, wordHuntView, wordHuntTick, wordHuntLeave } from './games/word-hunt.js'
 import express from 'express'
@@ -237,6 +238,7 @@ function snapshot(room, player) {
     coinMode: room.coinMode,
     huntMode: room.huntMode,
     tileMode: room.tileMode,
+    breakoutMode: room.breakoutMode,
     fermiMode: room.fermiMode,
     cardOptions: room.cardOptions,
     songOptions: room.songOptions,
@@ -262,6 +264,7 @@ function snapshot(room, player) {
   }
   if (room.type === 'cards' && room.game) state.game = cardView(room, player)
   if (room.type === 'tile-fit' && room.game) state.game = tileFitView(room, player)
+  if (room.type === 'breakout' && room.game) state.game = breakoutView(room, player)
   if (room.type === 'fermi' && room.game) state.game = fermiView(room, player)
   if (room.type === 'word-hunt' && room.game) state.game = wordHuntView(room, player)
   if (room.type === 'traffic' && room.game) state.game = trafficView(room, player)
@@ -295,6 +298,7 @@ function removePlayer(room, player) {
     room.hostId = (room.players.find((p) => p.socketId) || room.players.find((p) => !p.bot)).id
   if (room.type === 'cards' && room.game) cardLeave(room, player)
   if (room.type === 'tile-fit' && room.game) tileFitLeave(room, player)
+  if (room.type === 'breakout' && room.game) breakoutLeave(room, player)
   if (room.type === 'word-hunt' && room.game) wordHuntLeave(room, player)
   if (room.type === 'traffic' && room.game) trafficLeave(room, player)
   if (room.type === 'air-hockey' && room.game) airLeave(room, player)
@@ -474,6 +478,7 @@ io.on('connection', (socket) => {
       coinMode: data.type === 'coin-maze' ? 'competitive' : undefined,
       huntMode: data.type === 'word-hunt' ? 'competitive' : undefined,
       tileMode: data.type === 'tile-fit' ? 'competitive' : undefined,
+      breakoutMode: data.type === 'breakout' ? 'competitive' : undefined,
       fermiMode: data.type === 'fermi' ? 'competitive' : undefined,
       game: null,
       settings: { rounds: 3, seconds: 60, target: 7 },
@@ -625,6 +630,11 @@ io.on('connection', (socket) => {
     } else if (room.type === 'tile-fit' && data.type === 'tile-options' && room.phase === 'lobby' && room.hostId === player.id) {
       if (!['competitive', 'cooperative'].includes(data.mode)) return fail('Choose score race or cooperative mode.')
       room.tileMode = data.mode
+    } else if (room.type === 'breakout' && data.type === 'breakout-options' && room.phase === 'lobby' && room.hostId === player.id) {
+      if (!['competitive', 'cooperative'].includes(data.mode)) return fail('Choose race or co-op mode.')
+      room.breakoutMode = data.mode
+    } else if (room.type === 'breakout' && room.game && room.phase === 'playing') {
+      try { breakoutAction(room, player, data) } catch (error) { return fail(error.message) }
     } else if (room.type === 'tile-fit' && room.game && !['lobby', 'start'].includes(data.type)) {
       try { tileFitAction(room, player, data, now) } catch (error) { return fail(error.message) }
     } else if (room.type === 'word-hunt' && data.type === 'hunt-options' && room.phase === 'lobby' && room.hostId === player.id) {
@@ -776,6 +786,8 @@ io.on('connection', (socket) => {
         return fail('Wait for players to reconnect or leave before starting.')
       if (room.type === 'tile-fit') {
         try { startTileFit(room, now) } catch (error) { return fail(error.message) }
+      } else if (room.type === 'breakout') {
+        startBreakout(room)
       } else if (room.type === 'fermi') {
         try { startFermi(room) } catch (error) { return fail(error.message) }
       } else if (room.type === 'word-hunt') {
