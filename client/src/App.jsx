@@ -22,6 +22,7 @@ const TileFit = lazy(() => import('./games/TileFit'))
 const WordHunt = lazy(() => import('./games/WordHunt'))
 const Fermi = lazy(() => import('./games/Fermi'))
 const Breakout = lazy(() => import('./games/Breakout'))
+const AirHockeyDuel = lazy(() => import('./games/AirHockeyDuel'))
 
 const serverUrl =
   import.meta.env.VITE_SERVER_URL ||
@@ -565,6 +566,15 @@ function App() {
           <section className="bandle-solo-shell">
             <button className="text-button" onClick={() => setPage('hub')}><ClubIcon name="arrow-right" size={16} className="icon-back" /> Back to hub</button>
             <BandleSolo />
+          </section>
+        ) : page === 'air-hockey-duel' ? (
+          <section className="panel solo-panel duel-panel">
+            <button className="text-button" onClick={() => setPage('hub')}>
+              <ClubIcon name="arrow-right" size={16} className="icon-back" /> Back to hub
+            </button>
+            <Suspense fallback={<p role="status">Loading Air Hockey Duel…</p>}>
+              <AirHockeyDuel />
+            </Suspense>
           </section>
         ) : ['snake', 'mines', 'adarkroom', 'rhythm-plus', 'songless', 'traffic-solo', 'air-solo', 'coin-solo', 'hunt-solo', 'tile-solo', 'fermi-solo', 'breakout-solo'].includes(page) ? (
           <section className={`panel solo-panel ${page === 'adarkroom' ? 'full-game' : ''} ${page === 'songless' ? 'songless-shell' : ''}`}>
