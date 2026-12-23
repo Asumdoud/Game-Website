@@ -468,16 +468,21 @@ function App() {
         }
       })
   }
-  function action(data) {
+  function action(data, onResult) {
     setError('')
     if (!socketRef.current?.connected) {
       setError('Reconnecting. Please wait before making a move.')
+      onResult?.({ error: 'Reconnecting. Please wait before making a move.' })
       return
     }
     socketRef.current.timeout(5000).emit('action', data, (timeout, result) => {
-      if (timeout)
+      if (timeout) {
         setError('The action was not acknowledged. Check the game state before retrying.')
-      else if (result.error) setError(result.error)
+        onResult?.({ error: 'The action was not acknowledged. Check the game state before retrying.', uncertain: true })
+      } else if (result.error) {
+        setError(result.error)
+        onResult?.(result)
+      } else onResult?.(result)
     })
   }
   async function copyInvite() {

@@ -1,5 +1,15 @@
 # Resume checkpoint — main integration
 
+## Coin Maze first-input timing and buffered movement — 2026-12-22
+
+Play now leaves a new run dormant: invalid directions do not start elapsed time or pursuit, and the first legal slide starts both immediately. Movement is accepted on a 100 ms cadence matching the runner transition. Arrow/WASD, buttons, and swipes share a FIFO buffer; each queued move is checked against the latest board. Room inputs wait for authoritative revision updates, retry a definitively rejected stale co-op action only against fresh state, and are cleared rather than replayed after an ambiguous timeout. User reset, stage change, disconnect, and hidden-tab handling clear queued input. Version-one solo saves retain their original 250 ms movement timing and replay path.
+
+TDD: the observable-buffer test first failed because subscriptions were absent, then passed after the buffer published state changes. Review caught a reset-state retry that could remain queued without a movement timestamp; its regression test first failed because no drain-readiness rule existed, then passed after released queued moves were scheduled independently of `lastMoveAt`. `node --test server/coin-rules.test.js` passed 17/17; `node --test server/coin.integration.test.js` passed 1/1. Final standalone `npm test` passed 337, failed 0, skipped 2 (339 total). `npm run lint` passed without warnings. `npm run build` passed (2,334 modules; existing chunk advisories for index at 540.09 kB and Enable2K at 2,047.81 kB). `git diff --check` passed after code and checkpoint edits.
+
+Intermediate full-suite runs reported unrelated transient failures: one run flagged the Air Hockey rules and Daily Five tests, both of which passed individually; another run concurrent with lint/build hit `server/traffic.integration.test.js:115` before the second socket received a broadcast. Traffic integration passed 2/2 alone and a subsequent standalone full suite passed. No Traffic Jam code was changed.
+
+Gameplay/UI, screen-reader, physical-device, hosted and exact visual/animation parity checks remain unverified; a passing build does not establish gameplay. No Safari QA, deployment, push, merge or Jellyfin change. No pending Coin Maze implementation decision; continue the broader project backlog below.
+
 ## Daily Five word validation — 2026-12-22
 
 Daily Five now accepts only five-letter words found in the existing public-domain ENABLE2K data. `shared/daily-five-rules.mjs` keeps the curated answer cycle separate, filters/normalizes the candidate list, validates answers and submitted guesses, and filters saved guesses on restore. Its answer bank now has 220 entries (20 original plus 200 niche ENABLE2K words). The expanded cycle starts 2026-12-23 UTC, preserving the prior day’s answer mapping and saved progress. `client/src/App.jsx` loads these rules only when Daily Five opens; the six-guess flow and puzzle UI are retained, and invalid words show feedback without changing saved progress.
