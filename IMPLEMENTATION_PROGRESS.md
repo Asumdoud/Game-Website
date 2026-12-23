@@ -1,5 +1,12 @@
 # Game Website progress — 2026-11-11
 
+## Tomb of the Mask — visible rename and rapid input — 2026-12-22
+
+- The sliding-puck maze now appears as Tomb of the Mask in solo and room catalogs, headings, instructions and accessible labels. Internal route/catalog IDs, server room protocol IDs, route-best key and local save key are preserved; Air Hockey Duel remains separate.
+- Distinct quick keyboard presses buffer during the 180 ms puck slide and dispatch one at a time after the authoritative run revision/transition. Moves are revalidated with the existing shared collision rules; disconnected keyboard/swipe input is dropped, and a monotonic authoritative reset counter clears queued/in-flight input even when a later move arrives before the next client render. Version-one save replay reconstructs the counter, and stale co-op input can still be retried after ordinary competing moves.
+- Focused queue/rules/room integration: 19/19; `npm test`: 337 passed, 0 failed, 2 skipped; build passed (2,334 modules). Full lint exits successfully with no warnings. `git diff --check` passed. Intermediate full-suite failures in unrelated Daily Five/Coin Maze tests passed on standalone reruns; the final full suite passed.
+- No live gameplay, screen-reader, physical-device or hosted check was performed. Tomb of the Mask timing/animation parity is unverified; its name was used as an input-feel reference only. No code/art was copied. The current no-pause-control behavior is unchanged; existing saved runs still resume after reload.
+
 ## Coin Maze first-input timing and buffered movement — 2026-12-22
 - A new solo or room route stays idle until its first legal slide; invalid input cannot start the clock or chase. Pursuit starts immediately with that accepted move. New runs use a 100 ms slide cadence aligned to the runner transition; version-one saves retain their original timing and replay behavior.
 - Directional input is FIFO-buffered and revalidated at each authoritative board state. Acknowledgments prevent accepted room moves from replaying; stale cooperative rejections can retry only after a newer revision. Ambiguous timeouts clear the queue. Solo, competitive and cooperative rules plus real socket flow are covered.

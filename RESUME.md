@@ -1,5 +1,15 @@
 # Resume checkpoint — main integration
 
+## Tomb of the Mask rename and buffered input — 2026-12-22
+
+Renamed the visible sliding-maze title in the solo and room catalog/UI to **Tomb of the Mask**, including active/finished headings, lobby copy, instructions and accessible board/control names. The internal `air-solo` and `air-hockey` IDs, room action/mode IDs, route-best ID and `afterhours-air-run-v1` / `afterhours-air-best` storage keys remain unchanged; Air Hockey Duel is untouched. The Play Daily source reference remains as attribution metadata.
+
+Quick discrete arrow/WASD presses now queue during puck movement and drain after the authoritative revision and visual transition. Each direction is rechecked against the latest shared rules; blocked moves are discarded, stale co-op moves can be retried against the new board, input while disconnected is dropped, and an authoritative reset clears queued/in-flight state. A monotonic reset counter in the authoritative run snapshot detects a reset even if a later move arrives before the next client render; version-one saves reconstruct it from their validated replay log. No room identifiers, server collision checks or room authority were weakened. Tomb of the Mask movement/animation parity is unverified; only input feel informed this work, and no reference code or art was copied. No in-game pause control was added; the existing saved run still resumes after reload/re-entry.
+
+Verification: `npm run test:tomb-of-the-mask` — 19/19; `npm test` — 337 passed, 0 failed, 2 skipped (339 total); `npm run lint` — exit 0 with no warnings; `npm run build` — passed (2,334 modules; existing >500 kB advisories for index and Enable2K); `git diff --check` — passed. Intermediate full-suite runs reported failures in unrelated Daily Five and Coin Maze tests; each passed when rerun alone, and the final full suite passed.
+
+No browser/gameplay, screen-reader, physical-device or hosted verification was performed. No push, merge, deployment or Jellyfin media change. No pending Tomb of the Mask decisions; broader project work remains at the prior backlog/checkpoint.
+
 ## Coin Maze first-input timing and buffered movement — 2026-12-22
 
 Play now leaves a new run dormant: invalid directions do not start elapsed time or pursuit, and the first legal slide starts both immediately. Movement is accepted on a 100 ms cadence matching the runner transition. Arrow/WASD, buttons, and swipes share a FIFO buffer; each queued move is checked against the latest board. Room inputs wait for authoritative revision updates, retry a definitively rejected stale co-op action only against fresh state, and are cleared rather than replayed after an ambiguous timeout. User reset, stage change, disconnect, and hidden-tab handling clear queued input. Version-one solo saves retain their original 250 ms movement timing and replay path.

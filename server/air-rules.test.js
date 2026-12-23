@@ -1,7 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { airPuzzles, airPuzzle, initialAirBoard, slideAir, createAirRun, advanceAir, restoreAirRun } from '../shared/air-rules.mjs'
+import { multiplayer, solo } from '../shared/catalog.mjs'
 import { startAir, airAction, airView, airLeave } from './games/air.js'
+
+test('the sliding maze is labeled Tomb of the Mask without changing its protocol IDs or Duel', () => {
+  assert.equal(multiplayer.find((game) => game.id === 'air-hockey').name, 'Tomb of the Mask')
+  assert.equal(solo.find((game) => game.id === 'air-solo').name, 'Tomb of the Mask · Solo')
+  assert.equal(solo.find((game) => game.id === 'air-hockey-duel').name, 'Air Hockey Duel')
+})
 
 test('all twelve original ice mazes have valid ordered-key solutions across three tiers', () => {
   assert.equal(airPuzzles.length, 12)
@@ -60,6 +67,36 @@ test('three-stage ice routes preserve total timer through resets and recover ord
   assert.equal(restoreAirRun({ ...run, startedAt: clock + 200 }, clock + 100), null)
   assert.throws(() => advanceAir(createAirRun('ice-test'), { type: 'traffic-reset' }))
 })
+test('legacy version-one solo saves still restore without changing route identities', () => {
+  const startedAt = 1794430000000
+  const saved = createAirRun('legacy-ice-save', startedAt, 1)
+  const direction = airPuzzle(saved.puzzleIds[0]).solution[0]
+  const progressed = advanceAir(saved, { type: 'air-move', direction }, startedAt + 50)
+
+  const restored = restoreAirRun(JSON.parse(JSON.stringify(progressed)), startedAt + 100)
+  assert.equal(restored.version, 1)
+  assert.deepEqual(restored.puzzleIds, saved.puzzleIds)
+  assert.deepEqual(restored.board, progressed.board)
+  assert.equal(restored.resetCount, 0)
+})
+test('air resets publish an epoch through room views and legacy save replay', () => {
+  const startedAt = 1794430000000
+  let run = createAirRun('reset-epoch', startedAt, 1)
+  assert.equal(run.resetCount, 0)
+  run = advanceAir(run, { type: 'air-move', direction: airPuzzle(run.puzzleIds[0]).solution[0] }, startedAt + 1)
+  run = advanceAir(run, { type: 'air-reset' }, startedAt + 2)
+  assert.equal(run.resetCount, 1)
+  assert.deepEqual(restoreAirRun(JSON.parse(JSON.stringify(run)), startedAt + 100), run)
+
+  const room = { phase: 'lobby', airMode: 'cooperative', players: [{ id: 'a', score: 0 }, { id: 'b', score: 0 }] }
+  startAir(room, 2000)
+  const [player] = room.players, game = room.game
+  const direction = airPuzzle(game.team.puzzleIds[0]).solution[0]
+  airAction(room, player, { type: 'air-move', direction, matchId: game.matchId, revision: 0 }, 2100)
+  airAction(room, player, { type: 'air-reset', matchId: game.matchId, revision: 1 }, 2200)
+  assert.equal(airView(room, player).run.resetCount, 1)
+})
+
 test('ice race results use authoritative boards and clocks, with old match/revision and false completion rejected', () => {
   const r = { phase: 'lobby', airMode: 'competitive', players: [{ id: 'a', score: 0 }, { id: 'b', score: 0 }] }
   startAir(r, 1000)
@@ -90,6 +127,7 @@ test('cooperative ice keeps a single puck and key order through simultaneous mov
   r.players.splice(0, 1); airLeave(r, a)
   assert.deepEqual(g.team, saved)
   airAction(r, b, { type: 'air-reset', matchId: g.matchId, revision: 1 }, 1200)
+  assert.equal(airView(r, b).run.resetCount, 1)
   let clock = 1300
   solve(g.team, (data) => airAction(r, b, { ...data, matchId: g.matchId, revision: g.team.revision }, ++clock))
   assert.equal(r.phase, 'finished')
