@@ -176,7 +176,7 @@ Launch Word Hunt · Solo or create a Word Hunt room. Trace adjacent tiles in any
 
 Rooms support private-board races and a shared co-op word set/three-shuffle budget. The server validates paths, word membership, score, layout/match identity and deadline. Different co-op words can arrive concurrently; duplicate words score once. Departed-player contributions persist, tokens reclaim seats within the normal grace period, and host control transfers. Race words stay private until the deadline, when scores and word comparisons appear. Highest score wins, ties share the win. Host returns to lobby for another round.
 
-The public-domain ENABLE2K lexicon has171,108 playable entries with source notices in shared/data/. Boards are original seeded, quality-checked layouts, not copied reference boards. Exact word acceptance/layout selection can differ from Play Daily. Word Hunt and its lexicon load on demand; the first production load is about479KB compressed, separate from the hub bundle. No backend is needed for solo play after the frontend loads.
+The public-domain ENABLE2K lexicon has171,108 playable entries with source notices in shared/data/. Daily Five uses its five-letter subset to validate guesses against a separate curated 220-answer bank, including 200 niche entries. The expanded answer cycle starts on 2026-12-23 UTC to preserve the prior day’s answer and saved progress; the answer bank and Word Hunt’s boards are original. Exact Word Hunt acceptance/layout selection can differ from Play Daily. Daily Five and Word Hunt load the lexicon on demand, separate from the hub bundle. No backend is needed for solo play after the frontend loads.
 
 ## Room behavior and limits
 

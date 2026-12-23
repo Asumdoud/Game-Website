@@ -1,5 +1,15 @@
 # Resume checkpoint — main integration
 
+## Daily Five word validation — 2026-12-22
+
+Daily Five now accepts only five-letter words found in the existing public-domain ENABLE2K data. `shared/daily-five-rules.mjs` keeps the curated answer cycle separate, filters/normalizes the candidate list, validates answers and submitted guesses, and filters saved guesses on restore. Its answer bank now has 220 entries (20 original plus 200 niche ENABLE2K words). The expanded cycle starts 2026-12-23 UTC, preserving the prior day’s answer mapping and saved progress. `client/src/App.jsx` loads these rules only when Daily Five opens; the six-guess flow and puzzle UI are retained, and invalid words show feedback without changing saved progress.
+
+The existing pinned ENABLE2K source and full release notice remain unchanged. Updated `shared/data/README.md`, `THIRD_PARTY_NOTICES.md` and the project README to record Daily Five's use. No new source/licensing decision is pending.
+
+Verification: `node --test server/daily-five.test.js` — 7/7; `npm test` — 333 passed, 0 failed, 2 skipped; `npm run lint` — passed with five warnings in concurrent `client/src/games/CoinMaze.jsx` changes, none in Daily Five; `npm run build` — passed, 2,333 modules. The word data stays in the separately loaded ENABLE2K chunk (473.02 KB gzip); the rules chunk is 1.45 KB gzip. Existing >500 KB build advisories remain. `git diff --check` — passed. Interactive gameplay/UI, physical-device and hosted behavior remain untested; no Safari QA was run.
+
+No push, merge, deployment or Jellyfin media change. Next full-project work remains the existing unfinished game-list/plan work recorded below; no Daily Five input is pending.
+
 ## Air Hockey Duel — merged checkpoint — 2026-12-22
 
 Air Hockey Duel is now integrated into `main` alongside Breakout. The merge preserves both the new solo `air-hockey-duel` Canvas route/entry and the existing sliding-key Air Hockey game, plus the merged Breakout fixes. Worktree commit `f421332` carried the deterministic shared physics/controller, five difficulty profiles, opt-in frame profiler, cached premium rink rendering, goal feedback/live region, input cleanup, and controls/docs. The prior BREAKOUT history and the newer untracked plan/spec edits were preserved during conflict resolution.

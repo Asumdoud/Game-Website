@@ -51,29 +51,6 @@ const writeStorage = (storage, key, value) => {
     /* Storage is optional. */
   }
 }
-const words = [
-  'APPLE',
-  'BEACH',
-  'BRAVE',
-  'CLOUD',
-  'DREAM',
-  'FLAME',
-  'GRAPE',
-  'HOUSE',
-  'LIGHT',
-  'MOUSE',
-  'OCEAN',
-  'PLANT',
-  'RIVER',
-  'SMILE',
-  'STONE',
-  'TIGER',
-  'TRAIN',
-  'WATER',
-  'WORLD',
-  'ZEBRA',
-]
-
 function DailyPuzzle({ onBack }) {
   const [day, setDay] = useState('')
   useEffect(() => {
@@ -86,29 +63,55 @@ function DailyPuzzle({ onBack }) {
 }
 
 function DailyPuzzleGame({ day, onBack }) {
-  const answer = words[Math.floor(Date.parse(`${day}T00:00:00Z`) / 86400000) % words.length]
-  const [guesses, setGuesses] = useState(() => {
-    try {
-      return (() => {
-        const saved = JSON.parse(readStorage(localStorage, `daily-${day}`))
-        return Array.isArray(saved)
-          ? saved.filter((w) => typeof w === 'string' && /^[A-Z]{5}$/.test(w)).slice(0, 6)
-          : []
-      })()
-    } catch {
-      return []
-    }
-  })
+  const [dailyRules, setDailyRules] = useState(null)
+  const [lexiconUnavailable, setLexiconUnavailable] = useState(false)
+  const [guesses, setGuesses] = useState([])
   const [guess, setGuess] = useState('')
-  const finished = guesses.includes(answer) || guesses.length >= 6
+  const [feedback, setFeedback] = useState('')
+  const answer = dailyRules?.getDailyFiveAnswer(day)
+  const finished = Boolean(answer && (guesses.includes(answer) || guesses.length >= 6))
+
+  useEffect(() => {
+    let active = true
+    import('../../shared/daily-five-rules.mjs')
+      .then((rules) => {
+        if (!active) return
+        const dailyAnswer = rules.getDailyFiveAnswer(day)
+        if (!dailyAnswer || !rules.isDailyFiveGuess(dailyAnswer)) {
+          setLexiconUnavailable(true)
+          return
+        }
+        let saved
+        try {
+          saved = JSON.parse(readStorage(localStorage, `daily-${day}`))
+        } catch {
+          saved = null
+        }
+        setGuesses(rules.restoreDailyFiveGuesses(saved))
+        setDailyRules(rules)
+      })
+      .catch(() => {
+        if (active) setLexiconUnavailable(true)
+      })
+    return () => {
+      active = false
+    }
+  }, [day])
+
   function submit(event) {
     event.preventDefault()
-    if (!/^[A-Z]{5}$/.test(guess) || finished) return
-    const next = [...guesses, guess]
+    if (!dailyRules || !answer || finished) return
+    const next = dailyRules.appendDailyFiveGuess(guesses, guess)
+    if (!next) {
+      setFeedback('That word is not in the list, so it will not use a guess.')
+      return
+    }
     setGuesses(next)
     writeStorage(localStorage, `daily-${day}`, JSON.stringify(next))
     setGuess('')
+    setFeedback('')
   }
+
   function tiles(word) {
     const remaining = answer.split('')
     const result = Array(5).fill('miss')
@@ -151,7 +154,13 @@ function DailyPuzzleGame({ day, onBack }) {
           )
         })}
       </div>
-      {finished ? (
+      {lexiconUnavailable ? (
+        <p className="notice" role="status">
+          Daily Five could not load its word list. Please reload and try again.
+        </p>
+      ) : !dailyRules ? (
+        <p className="notice" role="status">Loading today’s word list…</p>
+      ) : finished ? (
         <p className="notice">
           {guesses.includes(answer) ? 'Nicely done' : `Today’s word was ${answer}.`} Come back
           tomorrow.
@@ -162,9 +171,10 @@ function DailyPuzzleGame({ day, onBack }) {
             aria-label="Five letter guess"
             maxLength="5"
             value={guess}
-            onChange={(event) =>
+            onChange={(event) => {
               setGuess(event.target.value.toUpperCase().replace(/[^A-Z]/g, ''))
-            }
+              setFeedback('')
+            }}
             placeholder="Your guess"
           />
           <button className="primary" disabled={guess.length !== 5}>
@@ -172,6 +182,7 @@ function DailyPuzzleGame({ day, onBack }) {
           </button>
         </form>
       )}
+      {feedback && <p className="notice" role="status">{feedback}</p>}
       <p className="hint">
         <span className="dot correct" /> Right spot <span className="dot present" /> In the word{' '}
         <span className="dot miss" /> Not in the word
