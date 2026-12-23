@@ -69,6 +69,26 @@ test('unknown cards, malformed events, and malformed persisted data throw withou
   assert.equal(readFileSync(file, 'utf8'), '{broken')
 })
 
+test('rejects a submitted event ID ending in a line terminator', (t) => {
+  const { store } = createTestStore(t)
+  assert.throws(() => store.record('snake', 'run-1\n'))
+})
+
+test('rejects a persisted processed key ending in a line terminator', (t) => {
+  const { file } = createTestStore(t)
+  const contents = JSON.stringify({
+    version: 1,
+    counts: { snake: 1 },
+    processed: { 'snake:run-1\n': 1 },
+  })
+  writeFileSync(file, contents)
+
+  assert.throws(
+    () => createPlayCountStore({ file, gameIds: ['snake', 'openfront'] }).getAll(),
+  )
+  assert.equal(readFileSync(file, 'utf8'), contents)
+})
+
 test('malformed persisted versions, IDs, totals, and processed keys are rejected', (t) => {
   const { file } = createTestStore(t)
   const malformedStates = [
