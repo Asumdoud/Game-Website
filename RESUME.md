@@ -1,5 +1,13 @@
 # Resume checkpoint — main integration
 
+## Shared Play Counters and Game Shelf — implementation setup — 2026-12-23
+
+The owner approved the shared play-count and exclusive shelf design, clarified the Snake fresh-start actions, and chose subagent-driven execution. The implementation plan is `docs/superpowers/plans/2026-12-22-shared-play-counters-and-game-shelf.md`; the approved spec is `docs/superpowers/specs/2026-12-22-shared-play-counters-and-game-shelf-design.md`. Work is isolated at `/Users/sgranados/.local/share/opencode/worktree/6be1b8/shared-play-counters-2026-12-23` on `codex/shared-play-counters`, based on `c4a944a`.
+
+**Current state:** Preflight is complete and Task 1 has not started. The baseline `npm test` passed 304 tests, 0 failed, 2 skipped after installing the lockfile dependencies with `npm ci --include=dev --no-audit --no-fund`. The initial pre-install baseline could not resolve `express` and `socket.io-client`; this was fixed by dependency setup. No gameplay source, service configuration, Jellyfin media, or deployment has been changed. The SDD ledger is `.superpowers/sdd/2026-12-22-shared-play-counters-and-game-shelf/progress.md`.
+
+**Next:** Begin Task 1 with a failing catalog membership/filter test, implement the explicit sections, run its focused test, and review before moving on. Continue task-by-task with TDD; keep each report/review and decision in the plan-specific ledger. Do not push, merge, deploy, run Safari QA, or alter Jellyfin media.
+
 ## Air Hockey Duel — merged checkpoint — 2026-12-22
 
 Air Hockey Duel is now integrated into `main` alongside Breakout. The merge preserves both the new solo `air-hockey-duel` Canvas route/entry and the existing sliding-key Air Hockey game, plus the merged Breakout fixes. Worktree commit `f421332` carried the deterministic shared physics/controller, five difficulty profiles, opt-in frame profiler, cached premium rink rendering, goal feedback/live region, input cleanup, and controls/docs. The prior BREAKOUT history and the newer untracked plan/spec edits were preserved during conflict resolution.
