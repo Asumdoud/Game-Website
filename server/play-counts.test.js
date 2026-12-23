@@ -36,10 +36,13 @@ test('records runs once, returns the original duplicate result, and persists tot
   assert.equal(store.record('snake', 'run-2').count, 2)
   assert.deepEqual(store.record('snake', 'run-1'), { count: 1, duplicate: true })
   assert.equal(store.record('openfront', 'run-1').count, 1)
-  assert.deepEqual(createPlayCountStore({ file, gameIds }).getAll(), {
+  const reloaded = createPlayCountStore({ file, gameIds })
+  assert.deepEqual(reloaded.getAll(), {
     snake: 2,
     openfront: 1,
   })
+  assert.deepEqual(reloaded.record('snake', 'run-1'), { count: 1, duplicate: true })
+  assert.equal(reloaded.getAll().snake, 2)
 })
 
 test('repeated submissions for one key increment once', (t) => {

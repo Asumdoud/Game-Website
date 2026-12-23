@@ -57,7 +57,9 @@ import {
   initializeExternalSonglessCatalog,
 } from './games/songless.js'
 import { normalizeSongOptions, filterSongs } from '../shared/songless-rules.mjs'
-import { roomTypes } from '../shared/catalog.mjs'
+import { gameShelfSections, roomTypes } from '../shared/catalog.mjs'
+import { createPlayCountStore, defaultPlayCountFile } from './play-counts.js'
+import { registerPlayCountRoutes } from './play-count-routes.js'
 import {
   isDrawing,
   startDrawing,
@@ -74,6 +76,9 @@ const allowedOrigins = parseAllowedOrigins(
 )
 app.use(createOpenFrontAccess({ access, origins: allowedOrigins, secret: process.env.OPENFRONT_BRIDGE_SECRET }))
 app.use(access.middleware)
+const gameIds = gameShelfSections.flatMap(({ games }) => games.map(({ id }) => id))
+const playCountStore = createPlayCountStore({ file: defaultPlayCountFile(), gameIds })
+registerPlayCountRoutes(app, { store: playCountStore, allowedOrigins, gameIds })
 const push = registerPush(app, { access, allowedOrigins })
 registerOpenFrontLaunch(app, { gameOrigin: process.env.OPENFRONT_PUBLIC_ORIGIN })
 const http = createServer(app)
