@@ -1,7 +1,7 @@
 # Shared Play Counters and Game Shelf Design
 
 **Date:** 2026-12-22
-**Status:** Approved for spec review; implementation has not started.
+**Status:** Revised for user review; implementation has not started.
 
 ## Goal
 
@@ -82,6 +82,12 @@ refreshing, or resuming does not produce a new event.
 
 - Games with an explicit start action report after that action successfully
   creates or begins a run.
+- Breakout reports when the ready board is first launched by Serve ball or
+  board input. Resetting to a ready board is not itself a start; a later launch
+  begins the next counted run.
+- Daily Five reports on the first valid accepted guess for that day. Opening
+  the puzzle, submitting invalid input, and later guesses in the same daily
+  puzzle do not count.
 - Snake reports on the initial Play/Space transition into a new run, but not
   when resuming a paused run.
 - Minesweeper reports on the first actual reveal of a new board, not on flag
@@ -157,8 +163,8 @@ Add tests before implementation and make each test fail first:
   increments again; Songless Live creation increments once.
 - **Solo start hooks:** each explicit solo start counts once; opening a card,
   entering a setup/lobby, restoring, pause/resume, and refresh do not count.
-  Include the special Snake, Minesweeper, Rhythm Plus, Bandle, and A Dark Room
-  boundaries.
+  Include Breakout's first serve, Daily Five's first valid guess, and the
+  special Snake, Minesweeper, Rhythm Plus, Bandle, and A Dark Room boundaries.
 - **OpenFront:** the outbound click increments `launches`; opening the card,
   refreshing, or returning from the external application does not.
 - **Shelf:** each card appears in one section; filters and search produce the
