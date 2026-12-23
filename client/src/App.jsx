@@ -17,6 +17,7 @@ import AnimatedNumber from './club/AnimatedNumber'
 import SonglessSolo, { SonglessLive, SonglessRoomSetup } from './games/Songless'
 import BandleSolo, { BandleLive, BandleLobby, BandleRoomSetup } from './games/Bandle'
 import { Snake, Minesweeper } from './games/SoloClassics'
+import { startAdarkRoomWakeLock } from './games/adarkroom-wake-lock.mjs'
 
 const TileFit = lazy(() => import('./games/TileFit'))
 const WordHunt = lazy(() => import('./games/WordHunt'))
@@ -289,6 +290,15 @@ function App() {
   const sessionUsernameRef = useRef(null)
   const restoredSocketIdRef = useRef(null)
   useGameAudioFocus(room && page === 'room' ? room.type : page)
+  useEffect(
+    () =>
+      startAdarkRoomWakeLock({
+        active: page === 'adarkroom',
+        documentTarget: document,
+        navigatorObject: navigator,
+      }),
+    [page],
+  )
 
   function restoreSavedRoom(connection, verifiedUsername = sessionUsernameRef.current) {
     const canJoin = !isProduction || typeof verifiedUsername === 'string'
