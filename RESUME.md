@@ -1,5 +1,15 @@
 # Resume checkpoint — main integration
 
+## Traffic Jam motion and pause behavior — 2026-12-22
+
+Traffic Jam now interpolates legal vehicle moves over 320 ms while keeping board positions, collision checks and move authority discrete. Rapid moves wait for their ordered authoritative revisions; input remains disabled during animation, pending actions, pause or stale state. Dragged cars settle from the fractional pointer position. Reduced-motion transitions apply immediately. Solo Pause/Resume and background auto-pause are replayable and exclude paused time; race pauses affect only that player, co-op pause is shared, and a backgrounded room client pauses only its local animation and snaps to the current board on return.
+
+Final review caught room action errors being collapsed to a definitive rejection, which could unlock a move before the authoritative state arrived. Uncertain acknowledgements and stale-board errors now stay locked until a fresh snapshot arrives (including a same-revision snapshot after reconnect); definitive rejections still unlock. The regression test first failed because the pending-snapshot helper was absent, then passed after implementation.
+
+Verification: focused motion/background/best-time/staged-route/Traffic Jam/Air Hockey/Coin Maze suite passed 56/56; `npm test` passed 337, failed 0, skipped 2 (339 total); `npm run lint` passed without warnings; `npm run build` passed with the existing large-chunk advisories (index 540.41 kB, Enable2K 2,047.81 kB); `git diff --check` passed.
+
+Current pause and animation UI, real browser background/resume behavior, reduced-motion runtime, physical touch, keyboard-focus navigation and hosted play remain unverified. The review finding is covered by a regression test and the full checks below; no live UI verification was done. No Safari QA, commit, push, merge, deployment or Jellyfin change. Remaining Traffic Jam fidelity gaps are in `docs/REFERENCE_FIDELITY.md`; preserve the wider project backlog and unrelated work.
+
 ## Tomb of the Mask rename and buffered input — 2026-12-22
 
 Renamed the visible sliding-maze title in the solo and room catalog/UI to **Tomb of the Mask**, including active/finished headings, lobby copy, instructions and accessible board/control names. The internal `air-solo` and `air-hockey` IDs, room action/mode IDs, route-best ID and `afterhours-air-run-v1` / `afterhours-air-best` storage keys remain unchanged; Air Hockey Duel is untouched. The Play Daily source reference remains as attribution metadata.

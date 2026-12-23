@@ -1,5 +1,11 @@
 # Game Website progress — 2026-11-11
 
+## Traffic Jam motion and pause behavior — 2026-12-22
+- Added discrete-authority vehicle interpolation, revision-ordered transitions, fractional drag settling, animation/input gating, pause/resume timing and reduced-motion immediate updates. Solo backgrounding pauses/resumes the saved route; race pause is per-player, co-op pause is shared, and backgrounding a room pauses only that client's animation before snapping to the current board on return.
+- Final review found uncertain timeouts and stale-revision errors could unlock a move before the authoritative snapshot arrived. They now remain locked until a fresh snapshot, including one with the same revision after reconnect; definitive rejection still unlocks. Regression coverage added.
+- Focused motion/background/best-time/staged-route/Traffic Jam/Air Hockey/Coin Maze suite: 56/56. `npm test`: 337 passed, 0 failed, 2 skipped; `npm run lint`: passed without warnings; `npm run build`: passed with existing index/Enable2K chunk advisories; `git diff --check`: passed.
+- Browser gameplay, background/resume, reduced-motion runtime, physical touch, keyboard-focus navigation and hosted verification remain untested. No Safari QA, commit, push, merge, deployment or Jellyfin change. Remaining Traffic Jam fidelity gaps are recorded in `docs/REFERENCE_FIDELITY.md`.
+
 ## Tomb of the Mask — visible rename and rapid input — 2026-12-22
 
 - The sliding-puck maze now appears as Tomb of the Mask in solo and room catalogs, headings, instructions and accessible labels. Internal route/catalog IDs, server room protocol IDs, route-best key and local save key are preserved; Air Hockey Duel remains separate.

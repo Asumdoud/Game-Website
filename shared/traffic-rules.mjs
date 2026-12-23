@@ -121,6 +121,7 @@ function engineForSize(size) {
       move: (puzzle, board, action) => moveTraffic(puzzle, board, action.carId, action.to),
       prefix: 'traffic',
       eventData: ({ carId, to }) => ({ carId, to }),
+      pausable: true,
     })
     engines.set(dimension, engine)
   }
@@ -147,4 +148,4 @@ export function restoreTrafficRun(saved, now = Date.now()) {
   }
 }
 
-export { publicRouteRun as publicTrafficRun, routeTime as trafficTime } from './staged-run.mjs'
+export { publicRouteRun as publicTrafficRun, routeElapsed as trafficElapsed, routeTime as trafficTime } from './staged-run.mjs'
