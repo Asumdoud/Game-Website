@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import {
   dailyFiveEventId,
   dailyFiveSavedRunId,
+  isBandleAudioModeChangeAllowed,
   isFreshDuelStart,
   isFirstAcceptedAction,
   isFirstBoardReveal,
@@ -154,4 +155,19 @@ test('a Bandle start keeps its pending ID until the count write is confirmed', (
   })
   assert.equal(afterRecordedCount, null)
   assert.equal(generated, 1)
+})
+
+test('Bandle audio mode can only change after the session is complete and counted', () => {
+  assert.equal(
+    isBandleAudioModeChangeAllowed({ phase: 'reveal', countNeedsRetry: false }),
+    true,
+  )
+  assert.equal(
+    isBandleAudioModeChangeAllowed({ phase: 'reveal', countNeedsRetry: true }),
+    false,
+  )
+  assert.equal(
+    isBandleAudioModeChangeAllowed({ phase: 'playing', countNeedsRetry: false }),
+    false,
+  )
 })

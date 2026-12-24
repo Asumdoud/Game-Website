@@ -23,6 +23,10 @@ export function isFreshDuelStart({ action, previousPhase, nextPhase }) {
   return action === 'start' && previousPhase === 'ready' && nextPhase === 'playing'
 }
 
+export function isBandleAudioModeChangeAllowed({ phase, countNeedsRetry }) {
+  return phase === 'reveal' && countNeedsRetry === false
+}
+
 export function isFirstBoardReveal({ isSolo, isFreshBoard, action }) {
   return isSolo === true && isFreshBoard === true && action === 'reveal'
 }

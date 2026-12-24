@@ -7,7 +7,10 @@ import {
 } from '../../../shared/bandle-rules.mjs'
 import { BandleAudioEngine, resolveBandleClipUrls } from './bandle-audio.js'
 import { createPlayEventId } from '../play-counts.mjs'
-import { updatePendingStartRequest } from '../game-start-boundaries.mjs'
+import {
+  isBandleAudioModeChangeAllowed,
+  updatePendingStartRequest,
+} from '../game-start-boundaries.mjs'
 import { MusicFilterGroup } from './MusicFilters'
 import './bandle.css'
 import './music-filters.css'
@@ -498,13 +501,17 @@ export default function BandleSolo() {
         <BandleRound game={game} catalog={tracks} onAction={action} totalScore={game.totalScore} solo />
         {countNeedsRetry && (
           <div role="status" className="error">
-            <p>The play count could not be saved yet. Your game is active; retrying will not start another game.</p>
+            <p>The play count could not be saved yet. Your game is active; retrying will not start another game. Save the count before changing audio mode.</p>
             <button type="button" disabled={loading} onClick={() => start()}>
               {loading ? 'Retrying count save…' : 'Retry count save'}
             </button>
           </div>
         )}
-        {game.phase === 'reveal' && <button className="text-button" onClick={() => { setSessionId(''); setGame(null) }}>Change audio mode</button>}
+        {isBandleAudioModeChangeAllowed({ phase: game.phase, countNeedsRetry }) && (
+          <button className="text-button" onClick={() => { setSessionId(''); setGame(null) }}>
+            Change audio mode
+          </button>
+        )}
         {error && <p role="alert" className="error">{error}</p>}
       </div>
     )
