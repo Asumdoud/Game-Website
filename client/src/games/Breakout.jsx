@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BRICK_COLS, HEIGHT, WIDTH, createBreakout, breakoutStep } from '../../../shared/breakout-rules.mjs'
+import { isFreshReadyLaunch } from '../game-start-boundaries.mjs'
+import { createPlayEventId, reportPlayStart } from '../play-counts.mjs'
 import './breakout.css'
 
 const BRICK_COLORS = ['#ff6b6b', '#ff9f43', '#ffd166', '#06d6a0', '#4cc9f0']
@@ -211,6 +213,7 @@ export default function Breakout({ room, action, connected = true }) {
   const [solo, setSolo] = useState(createBreakout)
   const game = room?.game || solo
   const last = useRef(0)
+  const soloLaunchReported = useRef(false)
   const send = useCallback((input) => {
     const now = performance.now()
     const critical = input.launch || input.pause
@@ -219,9 +222,26 @@ export default function Breakout({ room, action, connected = true }) {
     if (room) action({ type: 'breakout-input', ...input })
     else setSolo((current) => breakoutStep(current, input, 1))
   }, [room, action])
-  const launch = useCallback((input = {}) => send({ paddle: game.paddle + 50, ...input, launch: true }), [game.paddle, send])
+  const launch = useCallback((input = {}) => {
+    const launchInput = { paddle: game.paddle + 50, ...input, launch: true }
+    const freshSoloLaunch = isFreshReadyLaunch({
+      solo: !room,
+      status: game.status,
+      alreadyReported: soloLaunchReported.current,
+    })
+    const started = !room && breakoutStep(game, launchInput, 1).status === 'playing'
+    send(launchInput)
+    if (freshSoloLaunch && started) {
+      soloLaunchReported.current = true
+      void reportPlayStart({ gameId: 'breakout-solo', eventId: createPlayEventId() })
+    }
+  }, [game, room, send])
   const pause = useCallback((input = {}) => send({ paddle: game.paddle + 50, ...input, pause: true }), [game.paddle, send])
-  const reset = () => room ? action({ type: 'breakout-restart' }) : setSolo(createBreakout())
+  const reset = () => {
+    if (room) return action({ type: 'breakout-restart' })
+    soloLaunchReported.current = false
+    setSolo(createBreakout())
+  }
 
   if (room?.phase === 'lobby') return <section className="breakout" aria-label="Breakout room setup">
     <span className="eyebrow">ARCADE · BREAKOUT</span>

@@ -7,6 +7,7 @@ import {
 } from '../../../shared/bandle-rules.mjs'
 import { BandleAudioEngine, resolveBandleClipUrls } from './bandle-audio.js'
 import { createPlayEventId } from '../play-counts.mjs'
+import { updatePendingStartRequest } from '../game-start-boundaries.mjs'
 import { MusicFilterGroup } from './MusicFilters'
 import './bandle.css'
 import './music-filters.css'
@@ -434,25 +435,38 @@ export default function BandleSolo() {
   const [game, setGame] = useState(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const pendingStartEventId = useRef(null)
+  const pendingStartRequest = useRef(null)
   const matchingTracks = useMemo(() => filterBandleTracks(tracks, songOptions), [tracks, songOptions])
   async function start(nextMode = mode) {
     setLoading(true)
     setError('')
     try {
-      pendingStartEventId.current ||= createPlayEventId()
+      pendingStartRequest.current = updatePendingStartRequest(pendingStartRequest.current, {
+        mode: nextMode,
+        songOptions,
+        createEventId: createPlayEventId,
+      })
+      const request = pendingStartRequest.current
       const response = await fetch(`${serverUrl}/api/bandle/solo/start`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode: nextMode, songOptions, eventId: pendingStartEventId.current }),
+        body: JSON.stringify({
+          mode: request.mode,
+          songOptions: request.songOptions,
+          eventId: request.eventId,
+        }),
       })
       const body = await response.json()
       if (!response.ok) throw Error(body.error || 'Could not start Bandle.')
       setSessionId(body.sessionId)
       setGame(body)
-      setMode(nextMode)
-      pendingStartEventId.current = null
+      setMode(request.mode)
+      setSongOptions(request.songOptions)
+      pendingStartRequest.current = updatePendingStartRequest(pendingStartRequest.current, {
+        completed: true,
+        createEventId: createPlayEventId,
+      })
     } catch (cause) {
       setError(cause.message)
     } finally {

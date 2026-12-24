@@ -6,6 +6,12 @@ import { ClubIcon } from './club/ClubIcon'
 import LobbyVisibilitySetting from './club/LobbyVisibilitySetting'
 import { useGameAudioFocus } from './club/club-state'
 import { OnlineMembers } from './club/OnlineMembers'
+import {
+  dailyFiveEventId,
+  dailyFiveSavedRunId,
+  isFirstAcceptedAction,
+} from './game-start-boundaries.mjs'
+import { createPlayEventId, reportPlayStart } from './play-counts.mjs'
 import './club/online-members.css'
 import DrawingGame from './games/DrawingGame'
 import RhythmPlus from './games/RhythmPlus'
@@ -86,27 +92,52 @@ function DailyPuzzle({ onBack }) {
 
 function DailyPuzzleGame({ day, onBack }) {
   const answer = words[Math.floor(Date.parse(`${day}T00:00:00Z`) / 86400000) % words.length]
-  const [guesses, setGuesses] = useState(() => {
+  const [savedRun] = useState(() => {
     try {
-      return (() => {
-        const saved = JSON.parse(readStorage(localStorage, `daily-${day}`))
-        return Array.isArray(saved)
-          ? saved.filter((w) => typeof w === 'string' && /^[A-Z]{5}$/.test(w)).slice(0, 6)
-          : []
-      })()
+      return JSON.parse(readStorage(localStorage, `daily-${day}`))
     } catch {
-      return []
+      return null
     }
   })
+  const [guesses, setGuesses] = useState(() => {
+    const savedGuesses = Array.isArray(savedRun) ? savedRun : savedRun?.guesses
+    return Array.isArray(savedGuesses)
+      ? savedGuesses.filter((w) => typeof w === 'string' && /^[A-Z]{5}$/.test(w)).slice(0, 6)
+      : []
+  })
+  const [startRunId, setStartRunId] = useState(() => dailyFiveSavedRunId(savedRun))
   const [guess, setGuess] = useState('')
   const finished = guesses.includes(answer) || guesses.length >= 6
+  useEffect(() => {
+    let saved
+    try {
+      saved = JSON.parse(readStorage(localStorage, `daily-${day}`))
+    } catch {
+      saved = null
+    }
+    const runId = dailyFiveSavedRunId(saved)
+    if (runId)
+      void reportPlayStart({ gameId: 'puzzle', eventId: dailyFiveEventId(day, runId) })
+  }, [day])
   function submit(event) {
     event.preventDefault()
     if (!/^[A-Z]{5}$/.test(guess) || finished) return
     const next = [...guesses, guess]
+    const startsRun = isFirstAcceptedAction({
+      accepted: true,
+      alreadyStarted: guesses.length > 0 || Boolean(startRunId),
+    })
+    const nextRunId = startsRun ? createPlayEventId() : startRunId
     setGuesses(next)
-    writeStorage(localStorage, `daily-${day}`, JSON.stringify(next))
+    if (startsRun) setStartRunId(nextRunId)
+    writeStorage(
+      localStorage,
+      `daily-${day}`,
+      JSON.stringify({ guesses: next, ...(nextRunId ? { startRunId: nextRunId } : {}) }),
+    )
     setGuess('')
+    if (startsRun)
+      void reportPlayStart({ gameId: 'puzzle', eventId: dailyFiveEventId(day, nextRunId) })
   }
   function tiles(word) {
     const remaining = answer.split('')
@@ -279,6 +310,7 @@ function App() {
   const [connectionStatus, setConnectionStatus] = useState('Not connected')
   const [room, setRoom] = useState(null)
   const [page, setPage] = useState('hub')
+  const [darkRoomEntered, setDarkRoomEntered] = useState(false)
   const [error, setError] = useState('')
   const [connected, setConnected] = useState(false)
   const [selected, setSelected] = useState(null)
@@ -288,7 +320,15 @@ function App() {
   const socketRef = useRef(null)
   const sessionUsernameRef = useRef(null)
   const restoredSocketIdRef = useRef(null)
+  const darkRoomEntryReported = useRef(false)
   useGameAudioFocus(room && page === 'room' ? room.type : page)
+
+  function enterDarkRoom() {
+    if (darkRoomEntryReported.current) return
+    darkRoomEntryReported.current = true
+    setDarkRoomEntered(true)
+    void reportPlayStart({ gameId: 'adarkroom', eventId: createPlayEventId() })
+  }
 
   function restoreSavedRoom(connection, verifiedUsername = sessionUsernameRef.current) {
     const canJoin = !isProduction || typeof verifiedUsername === 'string'
@@ -597,21 +637,27 @@ function App() {
                   on this device. <a href="/games/adarkroom/LICENSE.md">MPL-2.0 license</a> ·{' '}
                   <a href="/games/adarkroom/README.md">Source information</a>
                 </p>
-                <iframe
-                  data-club-game
-                  onLoad={(e) =>
-                    e.currentTarget.contentWindow.postMessage(
-                      {
-                        type: 'afterhours-theme',
-                        theme: document.documentElement.dataset.theme,
-                      },
-                      location.origin,
-                    )
-                  }
-                  title="A Dark Room game"
-                  src="/games/adarkroom/index.html?lang=en"
-                  className="embedded-game"
-                />
+                {darkRoomEntered ? (
+                  <iframe
+                    data-club-game
+                    onLoad={(e) =>
+                      e.currentTarget.contentWindow.postMessage(
+                        {
+                          type: 'afterhours-theme',
+                          theme: document.documentElement.dataset.theme,
+                        },
+                        location.origin,
+                      )
+                    }
+                    title="A Dark Room game"
+                    src="/games/adarkroom/index.html?lang=en"
+                    className="embedded-game"
+                  />
+                ) : (
+                  <button className="primary" type="button" onClick={enterDarkRoom}>
+                    Enter A Dark Room
+                  </button>
+                )}
               </>
             )}
           </section>
@@ -1072,7 +1118,18 @@ function App() {
                       )}
                       {game.id === 'openfront' ? <>
                         <small className="reference-label">OpenFrontIO fork · AGPL-3.0 · separate from Frontier</small>
-                        <a className="game-link" href={openFrontUrl} target="_blank" rel="noopener noreferrer">
+                        <a
+                          className="game-link"
+                          href={openFrontUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() =>
+                            void reportPlayStart({
+                              gameId: 'openfront',
+                              eventId: createPlayEventId(),
+                            })
+                          }
+                        >
                           {import.meta.env.VITE_OPENFRONT_URL ? 'Play OpenFront fork' : 'Open official OpenFront'} <ClubIcon name="arrow-up-right" size={16} />
                         </a>
                       </> : <button
@@ -1083,6 +1140,10 @@ function App() {
                           else if (game.multi) enter('create', { type: game.id })
                           else {
                             setError('')
+                            if (game.id === 'adarkroom') {
+                              setDarkRoomEntered(false)
+                              darkRoomEntryReported.current = false
+                            }
                             setPage(game.id)
                           }
                         }}
