@@ -435,6 +435,7 @@ export default function BandleSolo() {
   const [game, setGame] = useState(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [countNeedsRetry, setCountNeedsRetry] = useState(false)
   const pendingStartRequest = useRef(null)
   const matchingTracks = useMemo(() => filterBandleTracks(tracks, songOptions), [tracks, songOptions])
   async function start(nextMode = mode) {
@@ -465,8 +466,10 @@ export default function BandleSolo() {
       setSongOptions(request.songOptions)
       pendingStartRequest.current = updatePendingStartRequest(pendingStartRequest.current, {
         completed: true,
+        countRecorded: body.playCountRecorded === true,
         createEventId: createPlayEventId,
       })
+      setCountNeedsRetry(body.playCountRecorded !== true)
     } catch (cause) {
       setError(cause.message)
     } finally {
@@ -493,6 +496,14 @@ export default function BandleSolo() {
     return (
       <div className="bandle-page">
         <BandleRound game={game} catalog={tracks} onAction={action} totalScore={game.totalScore} solo />
+        {countNeedsRetry && (
+          <div role="status" className="error">
+            <p>The play count could not be saved yet. Your game is active; retrying will not start another game.</p>
+            <button type="button" disabled={loading} onClick={() => start()}>
+              {loading ? 'Retrying count save…' : 'Retry count save'}
+            </button>
+          </div>
+        )}
         {game.phase === 'reveal' && <button className="text-button" onClick={() => { setSessionId(''); setGame(null) }}>Change audio mode</button>}
         {error && <p role="alert" className="error">{error}</p>}
       </div>

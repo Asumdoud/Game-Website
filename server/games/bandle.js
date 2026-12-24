@@ -444,11 +444,13 @@ export function registerBandle(app, rooms, {
     res.json({ tracks: catalog.map(({ id, name, artist, genres }) => ({ id, name, artist, genres: genres || [] })) })
   })
   const recordSoloStart = (eventId) => {
-    if (!playCounts) return
+    if (!playCounts) return false
     try {
       playCounts.record('bandle', eventId)
+      return true
     } catch (error) {
       console.error('Failed to record Bandle solo start play count:', error)
+      return false
     }
   }
   app.post('/api/bandle/solo/start', (req, res) => {
@@ -460,8 +462,8 @@ export function registerBandle(app, rooms, {
       const activeId = soloStartSessions.get(eventId)
       const activeSession = activeId ? soloSessions.get(activeId) : null
       if (activeSession && activeSession.expiresAt > Date.now()) {
-        recordSoloStart(eventId)
-        return res.json({ sessionId: activeSession.id, ...soloView(activeSession) })
+        const playCountRecorded = recordSoloStart(eventId)
+        return res.json({ sessionId: activeSession.id, ...soloView(activeSession), playCountRecorded })
       }
       if (activeId) soloStartSessions.delete(eventId)
 
@@ -483,8 +485,8 @@ export function registerBandle(app, rooms, {
       startSoloRound(session)
       soloSessions.set(id, session)
       soloStartSessions.set(eventId, id)
-      recordSoloStart(eventId)
-      return res.json({ sessionId: id, ...soloView(session) })
+      const playCountRecorded = recordSoloStart(eventId)
+      return res.json({ sessionId: id, ...soloView(session), playCountRecorded })
     } catch (error) {
       return res.status(error.message.startsWith('No Bandle-ready') ? 503 : 400).json({ error: error.message })
     }

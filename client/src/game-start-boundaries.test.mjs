@@ -116,7 +116,11 @@ test('a Bandle start retry keeps its event ID and original settings', () => {
   })
   assert.equal(generated, 1)
 
-  pending = updatePendingStartRequest(pending, { completed: true, createEventId })
+  pending = updatePendingStartRequest(pending, {
+    completed: true,
+    countRecorded: true,
+    createEventId,
+  })
   assert.equal(pending, null)
   pending = updatePendingStartRequest(null, {
     mode: 'one-at-a-time',
@@ -125,4 +129,29 @@ test('a Bandle start retry keeps its event ID and original settings', () => {
   })
   assert.equal(pending.eventId, 'bandle-run-2')
   assert.equal(generated, 2)
+})
+
+test('a Bandle start keeps its pending ID until the count write is confirmed', () => {
+  let generated = 0
+  const createEventId = () => `bandle-run-${++generated}`
+  const pending = updatePendingStartRequest(null, {
+    mode: 'layered',
+    songOptions: {},
+    createEventId,
+  })
+
+  const afterFailedCount = updatePendingStartRequest(pending, {
+    completed: true,
+    countRecorded: false,
+    createEventId,
+  })
+  assert.equal(afterFailedCount, pending)
+
+  const afterRecordedCount = updatePendingStartRequest(afterFailedCount, {
+    completed: true,
+    countRecorded: true,
+    createEventId,
+  })
+  assert.equal(afterRecordedCount, null)
+  assert.equal(generated, 1)
 })

@@ -33,9 +33,9 @@ export function isSuccessfulFreshAudioStart({ succeeded, resuming }) {
 
 export function updatePendingStartRequest(
   pendingRequest,
-  { mode, songOptions, completed = false, createEventId },
+  { mode, songOptions, completed = false, countRecorded = false, createEventId },
 ) {
-  if (completed === true) return null
+  if (completed === true && countRecorded === true) return null
   if (pendingRequest) return pendingRequest
   return {
     eventId: createEventId(),
