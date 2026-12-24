@@ -274,6 +274,42 @@ test('counts accepted multiplayer starts once and persists them across server re
   assert.equal(persisted['songless-multiplayer'], 1)
 })
 
+test('returns a Fermi match to the lobby and counts only the next accepted start', {
+  timeout: 20000,
+}, async (t) => {
+  const resources = testDirectory(t)
+  const server = await startServer(resources)
+  const hostCookie = await login(server.base, 'Host')
+  const guestCookie = await login(server.base, 'Guest')
+  const host = await connect(clientFor(t, server.base, hostCookie))
+  const guest = await connect(clientFor(t, server.base, guestCookie))
+
+  const created = await emitAck(host, 'create', { type: 'fermi', name: 'Host' })
+  assert.ok(created.token)
+  const joined = await emitAck(guest, 'join', {
+    code: created.code,
+    name: 'Guest',
+  })
+  assert.equal(joined.code, created.code)
+  await Promise.all([
+    waitForState(host, (state) => state.phase === 'lobby' && state.players.length === 2),
+    waitForState(guest, (state) => state.phase === 'lobby' && state.players.length === 2),
+  ])
+  assert.equal((await playCounts(server.base, hostCookie)).fermi, 0)
+
+  assert.deepEqual(await emitAck(host, 'action', { type: 'start' }), { ok: true })
+  await waitForState(host, (state) => state.phase === 'playing')
+  assert.equal((await playCounts(server.base, hostCookie)).fermi, 1)
+
+  assert.deepEqual(await emitAck(host, 'action', { type: 'lobby' }), { ok: true })
+  await waitForState(host, (state) => state.phase === 'lobby')
+  assert.equal((await playCounts(server.base, hostCookie)).fermi, 1)
+
+  assert.deepEqual(await emitAck(host, 'action', { type: 'start' }), { ok: true })
+  await waitForState(host, (state) => state.phase === 'playing')
+  assert.equal((await playCounts(server.base, hostCookie)).fermi, 2)
+})
+
 test('a failed play-count write is logged without undoing a successful multiplayer start', {
   timeout: 20000,
 }, async (t) => {
