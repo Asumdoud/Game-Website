@@ -2,6 +2,8 @@ import TimedRouteView from './TimedRoute'
 import { displayBestTime, readRouteBestTimes } from './best-times'
 import { useEffect, useRef, useState } from 'react'
 import { trafficPuzzle, trafficMoves, trafficTime, trafficBoardSizes, createTrafficRun, advanceTraffic, restoreTrafficRun } from '../../../shared/traffic-rules.mjs'
+import { isFreshRunId } from '../game-start-boundaries.mjs'
+import { reportPlayStart } from '../play-counts.mjs'
 import './traffic.css'
 
 const storageKey = 'afterhours-traffic-run-v1'
@@ -128,7 +130,13 @@ export default function TrafficSolo() {
     if (!run) return
     store(storageKey, run)
   }, [run])
-  function start() { setError(''); setRun(createTrafficRun(crypto.randomUUID(), Date.now(), boardSize)) }
+  function start() {
+    setError('')
+    const nextRun = createTrafficRun(crypto.randomUUID(), Date.now(), boardSize)
+    setRun(nextRun)
+    if (isFreshRunId(run?.seed, nextRun.seed))
+      void reportPlayStart({ gameId: 'traffic-solo', eventId: nextRun.seed })
+  }
   function act(data) {
     try {
       const next = advanceTraffic(run, data)

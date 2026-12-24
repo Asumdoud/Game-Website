@@ -5,6 +5,8 @@ import {
   parseFermiExpression,
 } from '../../../shared/fermi-rules.mjs'
 import { ClubIcon } from '../club/ClubIcon'
+import { isFreshRunId } from '../game-start-boundaries.mjs'
+import { reportPlayStart } from '../play-counts.mjs'
 import {
   restoreFermiRun,
   shouldMarkFermiRunNewBest,
@@ -170,6 +172,8 @@ function FermiSolo() {
       setDraft('')
       setSubmitError(null)
       saveRun(nextRun)
+      if (isFreshRunId(run?.seed, nextRun.seed))
+        void reportPlayStart({ gameId: 'fermi-solo', eventId: nextRun.seed })
     } catch (cause) {
       setSubmitError(cause.message || 'Could not start a new run.')
     }

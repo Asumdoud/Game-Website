@@ -1,5 +1,6 @@
 import AnimatedNumber from '../club/AnimatedNumber'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import { createPlayEventId, reportPlayStart } from '../play-counts.mjs'
 import './songless-ui.css'
 import {
   clampSonglessUnlockTarget,
@@ -875,9 +876,12 @@ function SonglessSoloReady({ tracks }) {
   }
   function start() {
     try {
-      update(createSoloRun(tracks, options))
+      const nextRun = createSoloRun(tracks, options)
+      const eventId = createPlayEventId()
+      update(nextRun)
       setShowOptions(false)
       setMessage('')
+      void reportPlayStart({ gameId: 'songless', eventId })
     } catch (e) {
       setMessage(e.message)
     }

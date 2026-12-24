@@ -4,6 +4,8 @@ import { coinSlidePath } from '../../../shared/coin-board.mjs'
 import { routeTime } from '../../../shared/staged-run.mjs'
 import { displayBestTime, readRouteBestTimes, useRouteBestTimes } from './best-times'
 import { useRouteClock } from './route-clock'
+import { isFreshRunId } from '../game-start-boundaries.mjs'
+import { reportPlayStart } from '../play-counts.mjs'
 import './coin.css'
 const read = (key) => { try { return JSON.parse(localStorage.getItem(key)) } catch { return null } }
 const store = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* Saving is optional. */ } }
@@ -88,7 +90,13 @@ export default function CoinSolo() {
     document.addEventListener('visibilitychange', visibility)
     return () => { clearInterval(timer); document.removeEventListener('visibilitychange', visibility) }
   }, [])
-  function start() { setError(''); const next = createCoinRun(crypto.randomUUID()); setGame((s) => ({ ...s, run: next })) }
+  function start() {
+    setError('')
+    const next = createCoinRun(crypto.randomUUID())
+    setGame((s) => ({ ...s, run: next }))
+    if (isFreshRunId(run?.seed, next.seed))
+      void reportPlayStart({ gameId: 'coin-solo', eventId: next.seed })
+  }
   function action(data) {
     try { const next = advanceCoin(run, data); setGame(updated(game, next)); setError('') } catch (e) { setError(e.message) }
   }
