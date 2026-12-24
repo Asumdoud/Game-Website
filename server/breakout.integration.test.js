@@ -86,10 +86,11 @@ test('private room: two-player start guard, competitive private boards, co-op sh
   afterC.bricks.forEach((brick) => { brick.alive = false })
   breakoutAction(cooperative, cooperative.players[0], { type: 'breakout-input', paddle: 360 })
   assert.equal(cooperative.game.winner, null)
+  assert.equal(cooperative.game.shared.level, 2)
   assert.equal(breakoutView(cooperative, cooperative.players[0]).winner, null)
 
   // Invalid input is rejected.
-  assert.throws(() => breakoutAction(competitive, competitive.players[0], {
+  assert.throws(() => breakoutAction(competitive, competitive.players[1], {
     type: 'breakout-input', paddle: NaN,
   }), /valid position/)
 

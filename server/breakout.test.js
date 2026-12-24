@@ -77,6 +77,7 @@ test('cooperative play does not declare a winner', () => {
   room.game.shared.bricks.forEach((brick) => { brick.alive = false })
   breakoutAction(room, room.players[0], { type: 'breakout-input', paddle: 310 })
   assert.equal(room.game.winner, null)
+  assert.equal(room.game.shared.level, 2)
   assert.equal(room.game.shared.bricks.some((brick) => brick.alive), true)
 })
 
