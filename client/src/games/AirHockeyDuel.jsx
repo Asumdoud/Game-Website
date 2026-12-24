@@ -20,6 +20,7 @@ import {
 import { createDuelProfiler } from './air-hockey-duel-profiler.mjs'
 import { goalAnnouncement } from './air-hockey-duel-feedback.mjs'
 import { createPlayEventId, reportPlayStart } from '../play-counts.mjs'
+import { isFreshDuelStart } from '../game-start-boundaries.mjs'
 import './air-hockey-duel.css'
 
 const MAX_CATCH_UP_STEPS = 8
@@ -294,8 +295,15 @@ export default function AirHockeyDuel() {
     const current = simulationRef.current
     const next = startDuelMatch(current)
     if (next === current) return
+    const freshStart = isFreshDuelStart({
+      action: 'start',
+      previousPhase: current.phase,
+      nextPhase: next.phase,
+    })
     replaceSimulation(next)
-    void reportPlayStart({ gameId: 'air-hockey-duel', eventId: createPlayEventId() })
+    if (freshStart) {
+      void reportPlayStart({ gameId: 'air-hockey-duel', eventId: createPlayEventId() })
+    }
   }
 
   function pauseMatch() {
@@ -308,8 +316,8 @@ export default function AirHockeyDuel() {
 
   function restartMatch() {
     seedRef.current += 1
-    replaceSimulation(restartDuelMatch(config, seedRef.current), true)
-    void reportPlayStart({ gameId: 'air-hockey-duel', eventId: createPlayEventId() })
+    const next = restartDuelMatch(config, seedRef.current)
+    replaceSimulation(next, true)
   }
 
   function changeDifficulty(event) {

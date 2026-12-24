@@ -19,6 +19,10 @@ export function isFreshReadyLaunch({ solo, status, alreadyReported }) {
   return solo === true && status === 'ready' && alreadyReported === false
 }
 
+export function isFreshDuelStart({ action, previousPhase, nextPhase }) {
+  return action === 'start' && previousPhase === 'ready' && nextPhase === 'playing'
+}
+
 export function isFirstBoardReveal({ isSolo, isFreshBoard, action }) {
   return isSolo === true && isFreshBoard === true && action === 'reveal'
 }

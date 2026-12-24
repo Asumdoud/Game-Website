@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import {
   dailyFiveEventId,
   dailyFiveSavedRunId,
+  isFreshDuelStart,
   isFirstAcceptedAction,
   isFirstBoardReveal,
   isFreshReadyLaunch,
@@ -42,6 +43,25 @@ test('only a fresh solo ready launch is reported', () => {
   assert.equal(isFreshReadyLaunch({ solo: false, status: 'ready', alreadyReported: false }), false)
   assert.equal(isFreshReadyLaunch({ solo: true, status: 'playing', alreadyReported: false }), false)
   assert.equal(isFreshReadyLaunch({ solo: true, status: 'ready', alreadyReported: true }), false)
+})
+
+test('only an explicit ready-to-playing Duel start is counted', () => {
+  assert.equal(
+    isFreshDuelStart({ action: 'start', previousPhase: 'ready', nextPhase: 'playing' }),
+    true,
+  )
+  assert.equal(
+    isFreshDuelStart({ action: 'restart', previousPhase: 'ready', nextPhase: 'ready' }),
+    false,
+  )
+  assert.equal(
+    isFreshDuelStart({ action: 'restart', previousPhase: 'playing', nextPhase: 'ready' }),
+    false,
+  )
+  assert.equal(
+    isFreshDuelStart({ action: 'resume', previousPhase: 'paused', nextPhase: 'playing' }),
+    false,
+  )
 })
 
 test('only the first reveal on a fresh solo board is reported', () => {
