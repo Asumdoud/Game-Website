@@ -3,6 +3,9 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { createServer as createNetServer } from 'node:net'
 import { once } from 'node:events'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { io } from 'socket.io-client'
 
@@ -56,6 +59,8 @@ test('Socket.IO Bandle rooms preserve co-op and competitive authority and privac
   skip: !process.env.GAME_ARCHIVE_ROOT,
 }, async (t) => {
   const root = process.env.GAME_ARCHIVE_ROOT
+  const temporaryDirectory = mkdtempSync(join(tmpdir(), 'club-bandle-counts-'))
+  t.after(() => rmSync(temporaryDirectory, { recursive: true, force: true }))
   const port = await unusedPort()
   const child = spawn(process.execPath, [fileURLToPath(new URL('./index.js', import.meta.url))], {
     cwd: process.cwd(),
@@ -66,6 +71,7 @@ test('Socket.IO Bandle rooms preserve co-op and competitive authority and privac
       PORT: String(port),
       NODE_ENV: 'test',
       CLUB_PASSWORD: '',
+      CLUB_SESSION_FILE: join(temporaryDirectory, 'sessions.json'),
       CLIENT_ORIGIN: `http://localhost:${port}`,
       SONGLESS_EXTERNAL_CATALOG: '0',
     },
@@ -100,9 +106,15 @@ test('Socket.IO Bandle rooms preserve co-op and competitive authority and privac
   async function emit(client, event, payload) {
     return new Promise((resolve, reject) => client.socket.timeout(5000).emit(event, payload, (error, result) => error ? reject(error) : resolve(result)))
   }
+  async function bandleCount() {
+    const response = await fetch(`${base}/api/play-counts`)
+    assert.equal(response.status, 200)
+    return (await response.json()).counts['bandle-multiplayer']
+  }
 
   const host = await connect()
   const guest = await connect()
+  assert.equal(await bandleCount(), 0)
   const created = await emit(host, 'create', {
     type: 'bandle-multiplayer',
     name: 'Host',
@@ -112,16 +124,19 @@ test('Socket.IO Bandle rooms preserve co-op and competitive authority and privac
   })
   assert.ok(created.code)
   const lobby = await host.wait((state) => state.phase === 'lobby' && state.players.length === 1)
+  assert.equal(await bandleCount(), 0)
   const joined = await emit(guest, 'join', { code: created.code, name: 'Guest' })
   assert.equal(joined.code, created.code)
   await Promise.all([
     host.wait((state) => state.phase === 'lobby' && state.players.length === 2),
     guest.wait((state) => state.phase === 'lobby' && state.players.length === 2),
   ])
+  assert.equal(await bandleCount(), 0)
   const publicRooms = await new Promise((resolve, reject) => host.socket.timeout(5000).emit('lobbies:list', (error, result) => error ? reject(error) : resolve(result)))
   assert.ok(publicRooms.rooms.some((room) => room.code === created.code && room.mode === 'cooperative'))
 
   assert.deepEqual(await action(host, { type: 'start' }), { ok: true })
+  assert.equal(await bandleCount(), 1)
   const [hostRound, guestRound] = await Promise.all([
     host.wait((state) => state.phase === 'playing' && state.game?.round === 1),
     guest.wait((state) => state.phase === 'playing' && state.game?.round === 1),
@@ -150,11 +165,15 @@ test('Socket.IO Bandle rooms preserve co-op and competitive authority and privac
   assert.equal(reveal.game.score.total, 0)
   assert.deepEqual(await action(host, { type: 'next' }), { ok: true })
   await host.wait((state) => state.phase === 'playing' && state.game?.round === 2)
+  assert.equal(await bandleCount(), 1)
 
   await action(host, { type: 'lobby' })
   await host.wait((state) => state.phase === 'lobby' && state.game === undefined)
+  assert.equal(await bandleCount(), 1)
   assert.deepEqual(await action(host, { type: 'bandle-settings', bandleMode: 'layered', groupMode: 'competitive' }), { ok: true })
+  assert.equal(await bandleCount(), 1)
   assert.deepEqual(await action(host, { type: 'start' }), { ok: true })
+  assert.equal(await bandleCount(), 2)
   const competitive = await guest.wait((state) => state.phase === 'playing' && state.game?.groupMode === 'competitive')
   const initialStage = competitive.game.stage
   await action(host, { type: 'advance' })

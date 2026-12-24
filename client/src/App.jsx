@@ -1,11 +1,22 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { io } from 'socket.io-client'
-import { multiplayer, solo, roomTypes } from '../../shared/catalog.mjs'
+import { multiplayer, roomTypes } from '../../shared/catalog.mjs'
+import GameShelf from './GameShelf'
 import { ClubControls } from './club/ClubContext'
 import { ClubIcon } from './club/ClubIcon'
 import LobbyVisibilitySetting from './club/LobbyVisibilitySetting'
 import { useGameAudioFocus } from './club/club-state'
 import { OnlineMembers } from './club/OnlineMembers'
+import {
+  dailyFiveEventId,
+  dailyFiveSavedRunId,
+  isFirstAcceptedAction,
+} from './game-start-boundaries.mjs'
+import {
+  createPlayCountsReader,
+  createPlayEventId,
+  reportPlayStart,
+} from './play-counts.mjs'
 import './club/online-members.css'
 import DrawingGame from './games/DrawingGame'
 import RhythmPlus from './games/RhythmPlus'
@@ -22,17 +33,13 @@ const TileFit = lazy(() => import('./games/TileFit'))
 const WordHunt = lazy(() => import('./games/WordHunt'))
 const Fermi = lazy(() => import('./games/Fermi'))
 const Breakout = lazy(() => import('./games/Breakout'))
+const AirHockeyDuel = lazy(() => import('./games/AirHockeyDuel'))
 
 const serverUrl =
   import.meta.env.VITE_SERVER_URL ||
   (import.meta.env.PROD ? location.origin : 'http://localhost:3001')
 const isProduction = import.meta.env.PROD
 const openFrontUrl = import.meta.env.VITE_OPENFRONT_URL || 'https://openfront.io'
-const openFrontGame = {
-  id: 'openfront', name: 'OpenFront', multi: true, solo: true,
-  category: 'Strategy', icon: 'flag',
-  description: 'Build a nation, expand across the map, and outplay your rivals. OpenFront runs its own game server.',
-}
 const names = Object.fromEntries(multiplayer.map((game) => [game.id, game.name]))
 const readStorage = (storage, key) => {
   try {
@@ -85,27 +92,52 @@ function DailyPuzzle({ onBack }) {
 
 function DailyPuzzleGame({ day, onBack }) {
   const answer = words[Math.floor(Date.parse(`${day}T00:00:00Z`) / 86400000) % words.length]
-  const [guesses, setGuesses] = useState(() => {
+  const [savedRun] = useState(() => {
     try {
-      return (() => {
-        const saved = JSON.parse(readStorage(localStorage, `daily-${day}`))
-        return Array.isArray(saved)
-          ? saved.filter((w) => typeof w === 'string' && /^[A-Z]{5}$/.test(w)).slice(0, 6)
-          : []
-      })()
+      return JSON.parse(readStorage(localStorage, `daily-${day}`))
     } catch {
-      return []
+      return null
     }
   })
+  const [guesses, setGuesses] = useState(() => {
+    const savedGuesses = Array.isArray(savedRun) ? savedRun : savedRun?.guesses
+    return Array.isArray(savedGuesses)
+      ? savedGuesses.filter((w) => typeof w === 'string' && /^[A-Z]{5}$/.test(w)).slice(0, 6)
+      : []
+  })
+  const [startRunId, setStartRunId] = useState(() => dailyFiveSavedRunId(savedRun))
   const [guess, setGuess] = useState('')
   const finished = guesses.includes(answer) || guesses.length >= 6
+  useEffect(() => {
+    let saved
+    try {
+      saved = JSON.parse(readStorage(localStorage, `daily-${day}`))
+    } catch {
+      saved = null
+    }
+    const runId = dailyFiveSavedRunId(saved)
+    if (runId)
+      void reportPlayStart({ gameId: 'puzzle', eventId: dailyFiveEventId(day, runId) })
+  }, [day])
   function submit(event) {
     event.preventDefault()
     if (!/^[A-Z]{5}$/.test(guess) || finished) return
     const next = [...guesses, guess]
+    const startsRun = isFirstAcceptedAction({
+      accepted: true,
+      alreadyStarted: guesses.length > 0 || Boolean(startRunId),
+    })
+    const nextRunId = startsRun ? createPlayEventId() : startRunId
     setGuesses(next)
-    writeStorage(localStorage, `daily-${day}`, JSON.stringify(next))
+    if (startsRun) setStartRunId(nextRunId)
+    writeStorage(
+      localStorage,
+      `daily-${day}`,
+      JSON.stringify({ guesses: next, ...(nextRunId ? { startRunId: nextRunId } : {}) }),
+    )
     setGuess('')
+    if (startsRun)
+      void reportPlayStart({ gameId: 'puzzle', eventId: dailyFiveEventId(day, nextRunId) })
   }
   function tiles(word) {
     const remaining = answer.split('')
@@ -272,12 +304,16 @@ function App() {
         .toUpperCase() || '',
   )
   const [query, setQuery] = useState('')
-  const [category, setCategory] = useState('All')
+  const [sectionFilter, setSectionFilter] = useState('all')
+  const [playCounts, setPlayCounts] = useState(null)
+  const [playCountsStatus, setPlayCountsStatus] = useState('loading')
+  const [readPlayCounts] = useState(() => createPlayCountsReader({ serverUrl }))
   const [pending, setPending] = useState(false)
   const [copied, setCopied] = useState(false)
   const [connectionStatus, setConnectionStatus] = useState('Not connected')
   const [room, setRoom] = useState(null)
   const [page, setPage] = useState('hub')
+  const [darkRoomEntered, setDarkRoomEntered] = useState(false)
   const [error, setError] = useState('')
   const [connected, setConnected] = useState(false)
   const [selected, setSelected] = useState(null)
@@ -287,7 +323,16 @@ function App() {
   const socketRef = useRef(null)
   const sessionUsernameRef = useRef(null)
   const restoredSocketIdRef = useRef(null)
+  const darkRoomEntryReported = useRef(false)
+  const hasLoadedPlayCountsRef = useRef(false)
   useGameAudioFocus(room && page === 'room' ? room.type : page)
+
+  function enterDarkRoom() {
+    if (darkRoomEntryReported.current) return
+    darkRoomEntryReported.current = true
+    setDarkRoomEntered(true)
+    void reportPlayStart({ gameId: 'adarkroom', eventId: createPlayEventId() })
+  }
 
   function restoreSavedRoom(connection, verifiedUsername = sessionUsernameRef.current) {
     const canJoin = !isProduction || typeof verifiedUsername === 'string'
@@ -376,6 +421,18 @@ function App() {
     connection.connect()
     return connection
   }
+  const refreshPlayCounts = useCallback(async (isCurrent = () => true) => {
+    const counts = await readPlayCounts()
+    if (!isCurrent() || counts === undefined) return false
+    if (counts === null) {
+      if (!hasLoadedPlayCountsRef.current) setPlayCountsStatus('unavailable')
+      return false
+    }
+    hasLoadedPlayCountsRef.current = true
+    setPlayCounts(counts)
+    setPlayCountsStatus('ready')
+    return true
+  }, [readPlayCounts])
   useEffect(() => {
     if (readStorage(sessionStorage, 'room')) socket()
     return () => {
@@ -383,6 +440,14 @@ function App() {
       socketRef.current = null
     }
   }, [])
+  useEffect(() => {
+    if (page !== 'hub') return
+    let active = true
+    void Promise.resolve().then(() => refreshPlayCounts(() => active))
+    return () => {
+      active = false
+    }
+  }, [page, refreshPlayCounts])
   useEffect(() => {
     if (page !== 'hub') return
     const connection = socket()
@@ -488,6 +553,27 @@ function App() {
     restoredSocketIdRef.current = null
     setError('')
   }
+  function selectGame(game) {
+    if (game.id === 'songless-multiplayer') setPage('songless-setup')
+    else if (game.id === 'bandle-multiplayer') setPage('bandle-setup')
+    else if (game.multi) enter('create', { type: game.id })
+    else {
+      setError('')
+      if (game.id === 'adarkroom') {
+        setDarkRoomEntered(false)
+        darkRoomEntryReported.current = false
+      }
+      setPage(game.id)
+    }
+  }
+  function openFront(game) {
+    void reportPlayStart({
+      gameId: game.id,
+      eventId: createPlayEventId(),
+    }).then((count) => {
+      if (count !== null) void refreshPlayCounts()
+    })
+  }
   const playerName = (id) => room?.players.find((player) => player.id === id)?.name || 'Unknown'
   const host = room?.hostId === room?.me
 
@@ -566,6 +652,15 @@ function App() {
             <button className="text-button" onClick={() => setPage('hub')}><ClubIcon name="arrow-right" size={16} className="icon-back" /> Back to hub</button>
             <BandleSolo />
           </section>
+        ) : page === 'air-hockey-duel' ? (
+          <section className="panel solo-panel duel-panel">
+            <button className="text-button" onClick={() => setPage('hub')}>
+              <ClubIcon name="arrow-right" size={16} className="icon-back" /> Back to hub
+            </button>
+            <Suspense fallback={<p role="status">Loading Air Hockey Duel…</p>}>
+              <AirHockeyDuel />
+            </Suspense>
+          </section>
         ) : ['snake', 'mines', 'adarkroom', 'rhythm-plus', 'songless', 'traffic-solo', 'air-solo', 'coin-solo', 'hunt-solo', 'tile-solo', 'fermi-solo', 'breakout-solo'].includes(page) ? (
           <section className={`panel solo-panel ${page === 'adarkroom' ? 'full-game' : ''} ${page === 'songless' ? 'songless-shell' : ''}`}>
             <button className="text-button" onClick={() => setPage('hub')}>
@@ -587,21 +682,27 @@ function App() {
                   on this device. <a href="/games/adarkroom/LICENSE.md">MPL-2.0 license</a> ·{' '}
                   <a href="/games/adarkroom/README.md">Source information</a>
                 </p>
-                <iframe
-                  data-club-game
-                  onLoad={(e) =>
-                    e.currentTarget.contentWindow.postMessage(
-                      {
-                        type: 'afterhours-theme',
-                        theme: document.documentElement.dataset.theme,
-                      },
-                      location.origin,
-                    )
-                  }
-                  title="A Dark Room game"
-                  src="/games/adarkroom/index.html?lang=en"
-                  className="embedded-game"
-                />
+                {darkRoomEntered ? (
+                  <iframe
+                    data-club-game
+                    onLoad={(e) =>
+                      e.currentTarget.contentWindow.postMessage(
+                        {
+                          type: 'afterhours-theme',
+                          theme: document.documentElement.dataset.theme,
+                        },
+                        location.origin,
+                      )
+                    }
+                    title="A Dark Room game"
+                    src="/games/adarkroom/index.html?lang=en"
+                    className="embedded-game"
+                  />
+                ) : (
+                  <button className="primary" type="button" onClick={enterDarkRoom}>
+                    Enter A Dark Room
+                  </button>
+                )}
               </>
             )}
           </section>
@@ -998,94 +1099,19 @@ function App() {
               </section>
               <OnlineMembers users={onlineUsers} status={presenceStatus} />
             </div>
-            <section className="catalog">
-              <div className="catalog-head">
-                <div>
-                  <div className="eyebrow">Pick a game</div>
-                  <h2>
-                    The game shelf
-                  </h2>
-                </div>
-                <p>Choose a game for tonight</p>
-              </div>
-              <div className="shelf-tools">
-                <label>
-                  Search games
-                  <input
-                    aria-label="Search games"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search"
-                  />
-                </label>
-                <div className="filter-tabs" aria-label="Filter games">
-                  {['All', 'Multiplayer', 'Solo'].map((c) => (
-                    <button
-                      key={c}
-                      aria-pressed={category === c}
-                      onClick={() => setCategory(c)}
-                    >
-                      {c}
-                    </button>
-                  ))}
-                </div>
-                <p role="status">{connectionStatus}</p>
-              </div>
-              <div className="game-grid expanded-shelf">
-                {[...multiplayer.map((g) => ({ ...g, multi: true })), openFrontGame, ...solo]
-                  .filter(
-                    (g) =>
-                      (category === 'All' ||
-                        (category === 'Multiplayer' ? !!g.multi : !g.multi || g.solo)) &&
-                      `${g.name} ${g.description} ${g.reference || ''}`
-                        .toLowerCase()
-                        .includes(query.toLowerCase()),
-                  )
-                  .map((game) => (
-                    <article
-                      className={`game-card ${game.category === 'Drawing' ? 'blue' : game.multi ? 'purple' : 'orange'}`}
-                      key={game.id}
-                    >
-                      <div className="game-icon" aria-hidden="true"><ClubIcon name={game.id} size={20} /></div>
-                      <span className="game-label">
-                        {game.category} ·{' '}
-                        {game.id === 'openfront' ? 'Solo + multiplayer · separate app' : game.multi ? `${game.min}–${game.max} players` : 'Solo'}
-                      </span>
-                      <h3>{game.name}</h3>
-                      <p>{game.description}</p>
-                      {game.reference && (
-                        <small className="reference-label">
-                          {game.reference === 'Original territory game'
-                            ? 'Original territory game'
-                            : `Based on ${game.reference} rules · original code`}
-                        </small>
-                      )}
-                      {game.id === 'openfront' ? <>
-                        <small className="reference-label">OpenFrontIO fork · AGPL-3.0 · separate from Frontier</small>
-                        <a className="game-link" href={openFrontUrl} target="_blank" rel="noopener noreferrer">
-                          {import.meta.env.VITE_OPENFRONT_URL ? 'Play OpenFront fork' : 'Open official OpenFront'} <ClubIcon name="arrow-up-right" size={16} />
-                        </a>
-                      </> : <button
-                        disabled={pending && game.multi}
-                        onClick={() => {
-                          if (game.id === 'songless-multiplayer') setPage('songless-setup')
-                          else if (game.id === 'bandle-multiplayer') setPage('bandle-setup')
-                          else if (game.multi) enter('create', { type: game.id })
-                          else {
-                            setError('')
-                            setPage(game.id)
-                          }
-                        }}
-                      >
-                        {game.multi ? 'Create room' : 'Play game'} <ClubIcon name={game.multi ? 'arrow-up-right' : 'arrow-right'} size={16} />
-                      </button>}
-                    </article>
-                  ))}
-              </div>
-              <p className="shelf-note">
-                Pick a game, bring your people, and make a night of it.
-              </p>
-            </section>
+            <GameShelf
+              query={query}
+              sectionFilter={sectionFilter}
+              counts={playCounts}
+              countsStatus={playCountsStatus}
+              onQueryChange={setQuery}
+              onSectionChange={setSectionFilter}
+              onSelectGame={selectGame}
+              onOpenFront={openFront}
+              openFrontUrl={openFrontUrl}
+              connectionStatus={connectionStatus}
+              pending={pending}
+            />
           </>
         )}
       </main>

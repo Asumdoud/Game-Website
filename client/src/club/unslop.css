@@ -370,12 +370,93 @@ main {
   font-size: 12px;
 }
 
+.shelf-tools > .shelf-connection-status {
+  margin: 0;
+}
+
 .expanded-shelf {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
+}
+
+.shelf-results {
+  margin: -8px 0 20px;
+  color: var(--club-muted);
+  font-size: 12px;
+}
+
+.shelf-section {
+  margin-top: 24px;
+}
+
+.shelf-section + .shelf-section {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--club-border);
+}
+
+.shelf-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.shelf-section-heading h3 {
+  margin: 0;
+  color: var(--club-text);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -.02em;
+}
+
+.shelf-section-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid var(--club-border);
+  border-radius: 999px;
+  color: var(--club-text);
+  background: var(--club-raised);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.shelf-section--multiplayer {
+  --shelf-accent: #86c8cf;
+}
+
+.shelf-section--special {
+  --shelf-accent: #e2ae70;
+}
+
+:root[data-theme="light"] .shelf-section--multiplayer {
+  --shelf-accent: #286b75;
+}
+
+:root[data-theme="light"] .shelf-section--special {
+  --shelf-accent: #875021;
+}
+
+.shelf-section--multiplayer .shelf-section-badge,
+.shelf-section--special .shelf-section-badge {
+  border-color: color-mix(in srgb, var(--shelf-accent) 58%, var(--club-border));
+  color: var(--shelf-accent);
+  background: color-mix(in srgb, var(--shelf-accent) 12%, var(--club-panel));
+}
+
+.shelf-section--multiplayer .game-card,
+.shelf-section--special .game-card {
+  border-color: color-mix(in srgb, var(--shelf-accent) 48%, var(--club-border));
+  background: color-mix(in srgb, var(--shelf-accent) 7%, var(--club-panel));
 }
 
 .game-card {
   --card-accent: var(--club-muted);
+  display: flex;
+  flex-direction: column;
   min-height: 248px;
   padding: 24px;
   border: 1px solid var(--club-border);
@@ -436,15 +517,41 @@ main {
 
 .game-card p {
   max-width: 38ch;
+  flex: 1;
   color: var(--club-muted);
   font-size: 14px;
   line-height: 1.55;
 }
 
 .game-card .reference-label {
+  display: block;
+  margin-top: 8px;
   color: var(--club-muted);
   font-size: 12px;
   letter-spacing: 0;
+}
+
+.game-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+.game-count {
+  flex: 0 0 auto;
+  color: var(--shelf-accent, var(--club-muted));
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.game-card-footer .game-action {
+  min-width: 0;
+  align-self: center;
+  text-align: center;
 }
 
 .game-card button,
@@ -997,6 +1104,12 @@ textarea:focus-visible {
   }
 }
 
+@media (max-width: 1100px) {
+  .expanded-shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 600px) {
   .topbar {
     min-height: 64px;
@@ -1202,6 +1315,28 @@ textarea:focus-visible {
     padding-top: 48px;
   }
 
+  .shelf-results {
+    margin: 0 0 16px;
+  }
+
+  .shelf-section {
+    margin-top: 20px;
+  }
+
+  .shelf-section + .shelf-section {
+    margin-top: 24px;
+    padding-top: 20px;
+  }
+
+  .shelf-section-heading {
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .shelf-section-heading h3 {
+    font-size: 18px;
+  }
+
   .catalog-head {
     align-items: start;
     margin-bottom: 12px;
@@ -1252,6 +1387,21 @@ textarea:focus-visible {
   .game-card .game-link {
     width: 100%;
     min-height: 44px;
+  }
+
+  .game-card-footer {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 16px;
+  }
+
+  .game-count {
+    align-self: flex-start;
+  }
+
+  .game-card-footer .game-action {
+    align-self: stretch;
   }
 
   .room-heading {

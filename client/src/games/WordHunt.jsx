@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { advanceHunt, createHuntRun, finishHunt, restoreHuntRun, publicHuntRun, huntAdjacent, isHuntWord, huntPoints, huntSolutions } from '../../../shared/word-hunt-rules.mjs'
 import { routeTime } from '../../../shared/staged-run.mjs'
+import { isFreshRunId } from '../game-start-boundaries.mjs'
+import { reportPlayStart } from '../play-counts.mjs'
 import './word-hunt.css'
 
 const saveKey = 'afterhours-word-hunt-v1', bestKey = 'afterhours-word-hunt-best-v1'
@@ -100,7 +102,12 @@ function SoloHunt() {
     return () => clearInterval(t)
   }, [run, best])
   const bestScore = Math.max(Number.isFinite(best) ? best : 0, run?.endedAt !== null && run ? run.score : 0)
-  function start() { setBest(bestScore); setError(''); setRun(createHuntRun(crypto.randomUUID())) }
+  function start() {
+    const nextRun = createHuntRun(crypto.randomUUID())
+    setBest(bestScore); setError(''); setRun(nextRun)
+    if (isFreshRunId(run?.seed, nextRun.seed))
+      void reportPlayStart({ gameId: 'hunt-solo', eventId: nextRun.seed })
+  }
   function act(action) { try { setRun(advanceHunt(run, action)); setError('') } catch (e) { setError(e.message) } }
   return <>
     {!run ? <div className="word-hunt"><div className="hunt-title"><h1>Word Hunt</h1><p>Two minutes. Sixteen letters. How many words can you find?</p></div><div className="hunt-start"><p>Trace neighboring tiles in any direction. Longer words score more. You have three shuffles, using the same letters.</p><button className="primary" onClick={start}>Play →</button></div></div>

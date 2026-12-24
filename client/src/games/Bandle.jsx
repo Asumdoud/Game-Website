@@ -6,6 +6,11 @@ import {
   scoreBreakdown,
 } from '../../../shared/bandle-rules.mjs'
 import { BandleAudioEngine, resolveBandleClipUrls } from './bandle-audio.js'
+import { createPlayEventId } from '../play-counts.mjs'
+import {
+  isBandleAudioModeChangeAllowed,
+  updatePendingStartRequest,
+} from '../game-start-boundaries.mjs'
 import { MusicFilterGroup } from './MusicFilters'
 import './bandle.css'
 import './music-filters.css'
@@ -433,22 +438,41 @@ export default function BandleSolo() {
   const [game, setGame] = useState(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [countNeedsRetry, setCountNeedsRetry] = useState(false)
+  const pendingStartRequest = useRef(null)
   const matchingTracks = useMemo(() => filterBandleTracks(tracks, songOptions), [tracks, songOptions])
   async function start(nextMode = mode) {
     setLoading(true)
     setError('')
     try {
+      pendingStartRequest.current = updatePendingStartRequest(pendingStartRequest.current, {
+        mode: nextMode,
+        songOptions,
+        createEventId: createPlayEventId,
+      })
+      const request = pendingStartRequest.current
       const response = await fetch(`${serverUrl}/api/bandle/solo/start`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode: nextMode, songOptions }),
+        body: JSON.stringify({
+          mode: request.mode,
+          songOptions: request.songOptions,
+          eventId: request.eventId,
+        }),
       })
       const body = await response.json()
       if (!response.ok) throw Error(body.error || 'Could not start Bandle.')
       setSessionId(body.sessionId)
       setGame(body)
-      setMode(nextMode)
+      setMode(request.mode)
+      setSongOptions(request.songOptions)
+      pendingStartRequest.current = updatePendingStartRequest(pendingStartRequest.current, {
+        completed: true,
+        countRecorded: body.playCountRecorded === true,
+        createEventId: createPlayEventId,
+      })
+      setCountNeedsRetry(body.playCountRecorded !== true)
     } catch (cause) {
       setError(cause.message)
     } finally {
@@ -475,7 +499,19 @@ export default function BandleSolo() {
     return (
       <div className="bandle-page">
         <BandleRound game={game} catalog={tracks} onAction={action} totalScore={game.totalScore} solo />
-        {game.phase === 'reveal' && <button className="text-button" onClick={() => { setSessionId(''); setGame(null) }}>Change audio mode</button>}
+        {countNeedsRetry && (
+          <div role="status" className="error">
+            <p>The play count could not be saved yet. Your game is active; retrying will not start another game. Save the count before changing audio mode.</p>
+            <button type="button" disabled={loading} onClick={() => start()}>
+              {loading ? 'Retrying count save…' : 'Retry count save'}
+            </button>
+          </div>
+        )}
+        {isBandleAudioModeChangeAllowed({ phase: game.phase, countNeedsRetry }) && (
+          <button className="text-button" onClick={() => { setSessionId(''); setGame(null) }}>
+            Change audio mode
+          </button>
+        )}
         {error && <p role="alert" className="error">{error}</p>}
       </div>
     )

@@ -90,6 +90,10 @@ export const multiplayer = [
 export const solo = [
   { id: 'breakout-solo', name: 'Breakout · Solo', category: 'Arcade', icon: '▤', description: 'A polished paddle-and-ball arcade rally with score, lives, levels and instant restart.' },
   {
+    id: 'air-hockey-duel', name: 'Air Hockey Duel', category: 'Sports', icon: '◉',
+    description: 'Face a quick scripted opponent in a local air hockey match. First to seven goals wins.',
+  },
+  {
     id: 'fermi-solo',
     name: 'Fermi',
     category: 'Estimation',
@@ -168,4 +172,57 @@ export const solo = [
       'Light a fire. Build a village. Explore a strange world. Full licensed game, saved locally.',
   },
 ]
+
+export const openFrontGame = {
+  id: 'openfront',
+  name: 'OpenFront',
+  multi: true,
+  solo: true,
+  category: 'Strategy',
+  icon: 'flag',
+  description: 'Build a nation, expand across the map, and outplay your rivals. OpenFront runs its own game server.',
+}
+
+export const gameShelfSections = [
+  {
+    id: 'solo',
+    title: 'Solo',
+    games: solo.filter(({ id }) => !['bandle', 'rhythm-plus', 'adarkroom'].includes(id)),
+  },
+  {
+    id: 'multiplayer',
+    title: 'Multiplayer',
+    games: multiplayer
+      .filter(({ id }) => id !== 'bandle-multiplayer')
+      .map((game) => ({ ...game, multi: true })),
+  },
+  {
+    id: 'special',
+    title: 'Special',
+    games: [
+      ...solo.filter(({ id }) => id === 'bandle'),
+      ...multiplayer
+        .filter(({ id }) => id === 'bandle-multiplayer')
+        .map((game) => ({ ...game, multi: true })),
+      openFrontGame,
+      ...solo.filter(({ id }) => ['rhythm-plus', 'adarkroom'].includes(id)),
+    ],
+  },
+]
+
+export function filterShelfSections({ section = 'all', query = '' } = {}) {
+  const needle = query.trim().toLowerCase()
+  return gameShelfSections
+    .filter((item) => section === 'all' || item.id === section)
+    .map((item) => ({
+      ...item,
+      games: item.games.filter((game) =>
+        `${game.name} ${game.description} ${game.reference || ''}`
+          .toLowerCase()
+          .includes(needle),
+      ),
+    }))
+    .filter((item) => item.games.length > 0)
+}
+
 export const roomTypes = Object.fromEntries(multiplayer.map((g) => [g.id, g]))

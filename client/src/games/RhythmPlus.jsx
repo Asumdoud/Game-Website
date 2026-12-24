@@ -1,4 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { isSuccessfulFreshAudioStart } from '../game-start-boundaries.mjs'
+import { createPlayEventId, reportPlayStart } from '../play-counts.mjs'
 import {
   advanceRun,
   chartKey,
@@ -233,6 +235,8 @@ export default function RhythmPlus() {
       await audio.current.play()
       setPhase('playing')
       arena.current?.focus()
+      if (isSuccessfulFreshAudioStart({ succeeded: true, resuming: !restart }))
+        void reportPlayStart({ gameId: 'rhythm-plus', eventId: createPlayEventId() })
     } catch (e) {
       setMessage(e.message || 'Press play again to enable audio.')
       setPhase('ready')
@@ -255,6 +259,8 @@ export default function RhythmPlus() {
       await audio.current.play()
       setPhase('recording')
       arena.current?.focus()
+      if (isSuccessfulFreshAudioStart({ succeeded: true, resuming: false }))
+        void reportPlayStart({ gameId: 'rhythm-plus', eventId: createPlayEventId() })
     } catch {
       setMessage('Press record again to enable audio.')
     }

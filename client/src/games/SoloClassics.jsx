@@ -4,6 +4,8 @@ import { createSnakeState, snakeBestScoreKey, stepSnakeInput } from '../../../sh
 import { isSnakeCellVisible, SNAKE_BLEND_MODE_IDS, SNAKE_MODE_META } from '../../../shared/snake-modes.mjs'
 import './snake.css'
 import { ClubIcon } from '../club/ClubIcon'
+import { isFirstBoardReveal, isInitialRunActivation } from '../game-start-boundaries.mjs'
+import { createPlayEventId, reportPlayStart } from '../play-counts.mjs'
 function read(key, fallback) {
   try {
     return JSON.parse(localStorage.getItem(key)) ?? fallback
@@ -130,6 +132,7 @@ export function Snake() {
   const [best, setBest] = useState(() => read('snake-best', 0))
   const queued = useRef(null)
   const board = useRef(null)
+  const runStarted = useRef(false)
   const helpId = useId()
   const controlsId = useId()
   const bestKey = snakeBestScoreKey(game.selection)
@@ -141,10 +144,24 @@ export function Snake() {
   }
   function reset(selection = game.selection, foodCount = game.foodCount) {
     const next = createSnakeState({ selection, foodCount })
+    runStarted.current = false
     setBest(read(snakeBestScoreKey(next.selection), 0))
     setRunning(false)
     setGame(next)
     queued.current = null
+  }
+  function toggleRunning() {
+    const willRun = !running
+    if (isInitialRunActivation({
+      wasRunning: running,
+      alreadyStarted: runStarted.current,
+      willRun,
+      canStart: !game.over && !incomplete,
+    })) {
+      runStarted.current = true
+      void reportPlayStart({ gameId: 'snake', eventId: createPlayEventId() })
+    }
+    setRunning(willRun)
   }
   function selectMode(next) {
     setMode(next)
@@ -240,8 +257,11 @@ export function Snake() {
                 turn(next)
               } else if (e.code === 'Space') {
                 e.preventDefault()
-                if (!e.repeat && !game.over) setRunning((value) => !value)
+                if (!e.repeat && !game.over) toggleRunning()
               }
+            }}
+            onClick={() => {
+              if (!running && !game.over && !incomplete) toggleRunning()
             }}
           >
             <SnakeTiles game={game} />
@@ -253,7 +273,7 @@ export function Snake() {
           </div>
           <div className="game-controls">
             <button className="primary" disabled={game.over} onClick={() => {
-              setRunning((value) => !value)
+              toggleRunning()
               board.current?.focus()
             }}>{playing ? 'Pause' : 'Play'}</button>
             <button onClick={() => {
@@ -332,6 +352,11 @@ export function Minesweeper() {
       won = !lost && revealed.length === size * size - count,
       start = game.start || Date.now()
     const elapsed = lost || won ? Math.floor((Date.now() - start) / 1000) : 0
+    const firstReveal = isFirstBoardReveal({
+      isSolo: true,
+      isFreshBoard: game.board === null && game.revealed.length === 0,
+      action: 'reveal',
+    }) && revealed.length > game.revealed.length
     if (won) {
       const key = `mines-best-time-${size}x${size}`
       const previous = read(key, null)
@@ -352,6 +377,8 @@ export function Minesweeper() {
       start,
       elapsed,
     })
+    if (firstReveal)
+      void reportPlayStart({ gameId: 'mines', eventId: createPlayEventId() })
   }
   return (
     <>

@@ -3,6 +3,8 @@ import { airPuzzle, legalAirDirections, createAirRun, advanceAir, restoreAirRun 
 import { routeTime } from '../../../shared/staged-run.mjs'
 import { displayBestTime, readRouteBestTimes } from './best-times'
 import TimedRouteView from './TimedRoute'
+import { isFreshRunId } from '../game-start-boundaries.mjs'
+import { reportPlayStart } from '../play-counts.mjs'
 import './air.css'
 const read = (key) => { try { return JSON.parse(localStorage.getItem(key)) } catch { return null } }
 const store = (key, data) => { try { localStorage.setItem(key, JSON.stringify(data)) } catch { /* Optional. */ } }
@@ -56,7 +58,13 @@ export default function AirSolo() {
   const [run, setRun] = useState(() => restoreAirRun(read('afterhours-air-run-v1'))), [error, setError] = useState('')
   const routeBest = readRouteBestTimes('air-hockey', 'afterhours-air-best').total
   useEffect(() => { if (run) store('afterhours-air-run-v1', run) }, [run])
-  function start() { setError(''); setRun(createAirRun(crypto.randomUUID())) }
+  function start() {
+    setError('')
+    const nextRun = createAirRun(crypto.randomUUID())
+    setRun(nextRun)
+    if (isFreshRunId(run?.seed, nextRun.seed))
+      void reportPlayStart({ gameId: 'air-solo', eventId: nextRun.seed })
+  }
   function action(data) {
     try {
       const next = advanceAir(run, data); setRun(next); setError('')

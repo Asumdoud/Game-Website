@@ -57,7 +57,9 @@ import {
   initializeExternalSonglessCatalog,
 } from './games/songless.js'
 import { normalizeSongOptions, filterSongs } from '../shared/songless-rules.mjs'
-import { roomTypes } from '../shared/catalog.mjs'
+import { gameShelfSections, roomTypes } from '../shared/catalog.mjs'
+import { createPlayCountStore, defaultPlayCountFile } from './play-counts.js'
+import { registerPlayCountRoutes } from './play-count-routes.js'
 import {
   isDrawing,
   startDrawing,
@@ -74,6 +76,9 @@ const allowedOrigins = parseAllowedOrigins(
 )
 app.use(createOpenFrontAccess({ access, origins: allowedOrigins, secret: process.env.OPENFRONT_BRIDGE_SECRET }))
 app.use(access.middleware)
+const gameIds = gameShelfSections.flatMap(({ games }) => games.map(({ id }) => id))
+const playCountStore = createPlayCountStore({ file: defaultPlayCountFile(), gameIds })
+registerPlayCountRoutes(app, { store: playCountStore, allowedOrigins, gameIds })
 const push = registerPush(app, { access, allowedOrigins })
 registerOpenFrontLaunch(app, { gameOrigin: process.env.OPENFRONT_PUBLIC_ORIGIN })
 const http = createServer(app)
@@ -122,7 +127,11 @@ app.get('/api/cards/packs/:id', (req, res) => {
 })
 registerLibrary(app, { allowedOrigins, archiveDirectory: process.env.GAME_ARCHIVE_ROOT || '' })
 registerSongless(app, rooms, { allowedOrigins })
-registerBandle(app, rooms, { allowedOrigins, archiveDirectory: process.env.GAME_ARCHIVE_ROOT || '' })
+registerBandle(app, rooms, {
+  allowedOrigins,
+  archiveDirectory: process.env.GAME_ARCHIVE_ROOT || '',
+  playCounts: playCountStore,
+})
 registerMediaRoutes(app, { allowedOrigins })
 app.use(express.static(fileURLToPath(new URL('../client/dist', import.meta.url))))
 
@@ -364,6 +373,14 @@ function respond(callback, result) {
   if (typeof callback === 'function') callback(result)
 }
 
+function recordStartedSession(room) {
+  try {
+    playCountStore.record(room.type, randomUUID())
+  } catch (error) {
+    console.error(`Failed to record multiplayer play count for ${room.type}:`, error)
+  }
+}
+
 function listedRooms(type) {
   return [...rooms.values()]
     .filter(
@@ -502,7 +519,10 @@ io.on('connection', (socket) => {
     room.players.push(player)
     rooms.set(room.code, room)
     join(socket, room, player)
-    if (room.type === 'songless-multiplayer') beginSongless(room)
+    if (room.type === 'songless-multiplayer') {
+      beginSongless(room)
+      recordStartedSession(room)
+    }
     push.notify({ title: 'A room was created', body: `${name} started ${roomTypes[room.type].name || 'a game'}.` }, socket.data.sessionKey)
     respond(callback, { code: room.code, token: player.token })
     broadcast(room)
@@ -568,6 +588,7 @@ io.on('connection', (socket) => {
       socket.data.actionCount = 0
     }
     if (++socket.data.actionCount > 80) return fail('Slow down for a moment.')
+    const startedFromLobby = data.type === 'start' && room.phase === 'lobby'
     if (data.type === 'chat' || data.type === 'reaction') {
       const reaction = data.type === 'reaction'
       const text = reaction
@@ -848,10 +869,11 @@ io.on('connection', (socket) => {
       } else to.troops -= data.troops
       checkStrategyWinner(room)
     } else if (data.type === 'lobby' && room.hostId === player.id && room.phase !== 'lobby') {
-      refundTemporaryWagers(room)
+      if (room.type === 'cards') refundTemporaryWagers(room)
       room.phase = 'lobby'
       room.game = null
     } else return fail('That action is not available.')
+    if (startedFromLobby && room.phase !== 'lobby') recordStartedSession(room)
     respond(callback, { ok: true })
     broadcast(room)
   })

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { BOARD_SIZE, OVERSIZED_INTERVAL, createTileRun, advanceTile, restoreTileRun, publicTileRun, tileBounds, tileFits, tilePlacements, tileClears, tileAnchorFromPointer, tileAnchorForHover, moveTileAnchor, retainValidTileAnchor, tileAnchorAfterClick } from '../../../shared/tile-fit-rules.mjs'
 import { routeTime } from '../../../shared/staged-run.mjs'
+import { isFreshRunId } from '../game-start-boundaries.mjs'
+import { reportPlayStart } from '../play-counts.mjs'
 import { tileBestStorageKey, updateTileBestScores } from './tile-fit-storage.mjs'
 import './tile-fit.css'
 
@@ -165,7 +167,10 @@ function SoloTile() {
   }, [run, bestScore])
   function start() {
     if (run && run.endedAt !== null) setBest((previous) => updateTileBestScores(previous, run))
-    setRun(createTileRun(crypto.randomUUID())); setError('')
+    const nextRun = createTileRun(crypto.randomUUID())
+    setRun(nextRun); setError('')
+    if (isFreshRunId(run?.seed, nextRun.seed))
+      void reportPlayStart({ gameId: 'tile-solo', eventId: nextRun.seed })
   }
   function act(data) { try { setRun(advanceTile(run, data)); setError('') } catch (e) { setError(e.message) } }
   return <>
