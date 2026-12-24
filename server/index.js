@@ -369,6 +369,14 @@ function respond(callback, result) {
   if (typeof callback === 'function') callback(result)
 }
 
+function recordStartedSession(room) {
+  try {
+    playCountStore.record(room.type, randomUUID())
+  } catch (error) {
+    console.error(`Failed to record multiplayer play count for ${room.type}:`, error)
+  }
+}
+
 function listedRooms(type) {
   return [...rooms.values()]
     .filter(
@@ -507,7 +515,10 @@ io.on('connection', (socket) => {
     room.players.push(player)
     rooms.set(room.code, room)
     join(socket, room, player)
-    if (room.type === 'songless-multiplayer') beginSongless(room)
+    if (room.type === 'songless-multiplayer') {
+      beginSongless(room)
+      recordStartedSession(room)
+    }
     push.notify({ title: 'A room was created', body: `${name} started ${roomTypes[room.type].name || 'a game'}.` }, socket.data.sessionKey)
     respond(callback, { code: room.code, token: player.token })
     broadcast(room)
@@ -573,6 +584,7 @@ io.on('connection', (socket) => {
       socket.data.actionCount = 0
     }
     if (++socket.data.actionCount > 80) return fail('Slow down for a moment.')
+    const startedFromLobby = data.type === 'start' && room.phase === 'lobby'
     if (data.type === 'chat' || data.type === 'reaction') {
       const reaction = data.type === 'reaction'
       const text = reaction
@@ -857,6 +869,7 @@ io.on('connection', (socket) => {
       room.phase = 'lobby'
       room.game = null
     } else return fail('That action is not available.')
+    if (startedFromLobby && room.phase !== 'lobby') recordStartedSession(room)
     respond(callback, { ok: true })
     broadcast(room)
   })
