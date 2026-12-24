@@ -127,7 +127,11 @@ app.get('/api/cards/packs/:id', (req, res) => {
 })
 registerLibrary(app, { allowedOrigins, archiveDirectory: process.env.GAME_ARCHIVE_ROOT || '' })
 registerSongless(app, rooms, { allowedOrigins })
-registerBandle(app, rooms, { allowedOrigins, archiveDirectory: process.env.GAME_ARCHIVE_ROOT || '' })
+registerBandle(app, rooms, {
+  allowedOrigins,
+  archiveDirectory: process.env.GAME_ARCHIVE_ROOT || '',
+  playCounts: playCountStore,
+})
 registerMediaRoutes(app, { allowedOrigins })
 app.use(express.static(fileURLToPath(new URL('../client/dist', import.meta.url))))
 

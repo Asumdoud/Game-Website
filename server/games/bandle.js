@@ -58,14 +58,28 @@ function loadBandleCatalog(archiveDirectory) {
 
 export const bandleCatalog = loadBandleCatalog(defaultArchiveDirectory)
 const soloSessions = new Map()
+const soloStartSessions = new Map()
 const clipGrants = new Map()
+
+function removeSoloSession(id, session) {
+  for (const token of Object.values(session.clipKeys || {})) clipGrants.delete(token)
+  soloSessions.delete(id)
+  if (session.startEventId && soloStartSessions.get(session.startEventId) === id)
+    soloStartSessions.delete(session.startEventId)
+}
 
 function pruneSoloSessions(now = Date.now()) {
   for (const [id, session] of soloSessions) {
     if (session.expiresAt > now) continue
-    for (const token of Object.values(session.clipKeys || {})) clipGrants.delete(token)
-    soloSessions.delete(id)
+    removeSoloSession(id, session)
   }
+}
+
+function validSoloStartEventId(eventId) {
+  return typeof eventId === 'string' &&
+    eventId.length >= 1 &&
+    eventId.length <= 128 &&
+    [...eventId].every((character) => /[A-Za-z0-9._:-]/.test(character))
 }
 
 function randomTrack(catalog, random = Math.random, lastTrackId = null) {
@@ -405,6 +419,7 @@ export function registerBandle(app, rooms, {
   allowedOrigins = [],
   archiveDirectory = defaultArchiveDirectory,
   catalog = loadBandleCatalog(archiveDirectory),
+  playCounts = null,
 } = {}) {
   app.use('/api/bandle', express.json({ limit: '16kb', type: 'application/json' }))
   app.use('/api/bandle', (req, res, next) => {
@@ -428,9 +443,28 @@ export function registerBandle(app, rooms, {
     pruneSoloSessions()
     res.json({ tracks: catalog.map(({ id, name, artist, genres }) => ({ id, name, artist, genres: genres || [] })) })
   })
+  const recordSoloStart = (eventId) => {
+    if (!playCounts) return
+    try {
+      playCounts.record('bandle', eventId)
+    } catch (error) {
+      console.error('Failed to record Bandle solo start play count:', error)
+    }
+  }
   app.post('/api/bandle/solo/start', (req, res) => {
     try {
       pruneSoloSessions()
+      const eventId = req.body?.eventId
+      if (!validSoloStartEventId(eventId))
+        throw Error('Choose a valid Bandle start event ID.')
+      const activeId = soloStartSessions.get(eventId)
+      const activeSession = activeId ? soloSessions.get(activeId) : null
+      if (activeSession && activeSession.expiresAt > Date.now()) {
+        recordSoloStart(eventId)
+        return res.json({ sessionId: activeSession.id, ...soloView(activeSession) })
+      }
+      if (activeId) soloStartSessions.delete(eventId)
+
       const mode = normalizeBandleMode(req.body?.mode)
       const songOptions = normalizeBandleFilters(req.body?.songOptions)
       const matchingTracks = filterBandleTracks(catalog, songOptions)
@@ -444,9 +478,12 @@ export function registerBandle(app, rooms, {
         totalScore: 0,
         expiresAt: Date.now() + 2 * 60 * 60 * 1000,
         clipKeys: {},
+        startEventId: eventId,
       }
       startSoloRound(session)
       soloSessions.set(id, session)
+      soloStartSessions.set(eventId, id)
+      recordSoloStart(eventId)
       return res.json({ sessionId: id, ...soloView(session) })
     } catch (error) {
       return res.status(error.message.startsWith('No Bandle-ready') ? 503 : 400).json({ error: error.message })
@@ -455,10 +492,7 @@ export function registerBandle(app, rooms, {
   app.get('/api/bandle/solo/:id', (req, res) => {
     const session = soloSessions.get(req.params.id)
     if (!session || session.expiresAt <= Date.now()) {
-      if (session) {
-        for (const token of Object.values(session.clipKeys || {})) clipGrants.delete(token)
-        soloSessions.delete(session.id)
-      }
+      if (session) removeSoloSession(session.id, session)
       return res.status(404).end()
     }
     if (session.phase === 'playing' && Date.now() >= session.game.deadline) endSolo(session)
@@ -467,10 +501,7 @@ export function registerBandle(app, rooms, {
   app.post('/api/bandle/solo/:id/action', (req, res) => {
     const session = soloSessions.get(req.params.id)
     if (!session || session.expiresAt <= Date.now()) {
-      if (session) {
-        for (const token of Object.values(session.clipKeys || {})) clipGrants.delete(token)
-        soloSessions.delete(session.id)
-      }
+      if (session) removeSoloSession(session.id, session)
       return res.status(404).end()
     }
     try {
