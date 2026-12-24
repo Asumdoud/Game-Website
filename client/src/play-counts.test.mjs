@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { createPlayEventId, reportPlayStart } from './play-counts.mjs'
+import {
+  createPlayCountsReader,
+  createPlayEventId,
+  reportPlayStart,
+} from './play-counts.mjs'
 
 test('createPlayEventId returns a UUID', () => {
   assert.match(
@@ -98,4 +102,38 @@ test('reportPlayStart returns null when response JSON parsing fails', async () =
   })
 
   assert.equal(count, null)
+})
+
+test('an older count refresh cannot replace a newer response', async () => {
+  const pending = []
+  const fetchImpl = (url, options) => {
+    const request = {}
+    request.promise = new Promise((resolve) => {
+      request.resolve = resolve
+    })
+    pending.push({ url, options, request })
+    return request.promise
+  }
+  const readCounts = createPlayCountsReader({
+    serverUrl: 'https://games.example',
+    fetchImpl,
+  })
+
+  const olderRefresh = readCounts()
+  const newerRefresh = readCounts()
+  assert.equal(pending.length, 2)
+  assert.equal(pending[0].options.credentials, 'include')
+  assert.equal(pending[1].options.credentials, 'include')
+
+  pending[1].request.resolve({
+    ok: true,
+    json: async () => ({ counts: { snake: 8 } }),
+  })
+  assert.deepEqual(await newerRefresh, { snake: 8 })
+
+  pending[0].request.resolve({
+    ok: true,
+    json: async () => ({ counts: { snake: 7 } }),
+  })
+  assert.equal(await olderRefresh, undefined)
 })

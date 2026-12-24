@@ -57,7 +57,9 @@ function GameCard({
           <small className="reference-label">
             OpenFrontIO fork · AGPL-3.0 · separate from Frontier
           </small>
-          <small className="reference-label">External matches are not observed.</small>
+          <small className="reference-label">
+            Launches count outbound clicks; external matches are not observed.
+          </small>
         </>
       )}
       <div className="game-card-footer">

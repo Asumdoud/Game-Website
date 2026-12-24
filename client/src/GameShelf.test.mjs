@@ -61,7 +61,7 @@ test('renders the grouped shelf with accessible filters and server-confirmed cou
   assert.match(html, /Plays: 0/)
   assert.match(html, /Plays: 7/)
   assert.match(html, /Launches: 4/)
-  assert.match(html, /External matches are not observed/)
+  assert.match(html, /Launches count outbound clicks; external matches are not observed/)
 })
 
 test('announces an empty shelf search in a polite live region', () => {

@@ -5,6 +5,40 @@ function getDefaultServerUrl() {
   return 'http://localhost:3001'
 }
 
+export function createPlayCountsReader({
+  serverUrl = getDefaultServerUrl(),
+  fetchImpl = globalThis.fetch,
+} = {}) {
+  let latestRequestId = 0
+
+  return async function readPlayCounts() {
+    const requestId = ++latestRequestId
+    try {
+      const response = await fetchImpl(`${serverUrl}/api/play-counts`, {
+        credentials: 'include',
+      })
+      if (requestId !== latestRequestId) return undefined
+      if (!response.ok) return null
+      const payload = await response.json()
+      if (requestId !== latestRequestId) return undefined
+      const counts = payload?.counts
+      if (
+        !counts ||
+        typeof counts !== 'object' ||
+        Array.isArray(counts) ||
+        Object.values(counts).some(
+          (count) => !Number.isSafeInteger(count) || count < 0,
+        )
+      ) {
+        return null
+      }
+      return counts
+    } catch {
+      return requestId === latestRequestId ? null : undefined
+    }
+  }
+}
+
 export function createPlayEventId() {
   return globalThis.crypto.randomUUID()
 }

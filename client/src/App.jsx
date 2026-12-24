@@ -12,7 +12,11 @@ import {
   dailyFiveSavedRunId,
   isFirstAcceptedAction,
 } from './game-start-boundaries.mjs'
-import { createPlayEventId, reportPlayStart } from './play-counts.mjs'
+import {
+  createPlayCountsReader,
+  createPlayEventId,
+  reportPlayStart,
+} from './play-counts.mjs'
 import './club/online-members.css'
 import DrawingGame from './games/DrawingGame'
 import RhythmPlus from './games/RhythmPlus'
@@ -303,6 +307,7 @@ function App() {
   const [sectionFilter, setSectionFilter] = useState('all')
   const [playCounts, setPlayCounts] = useState(null)
   const [playCountsStatus, setPlayCountsStatus] = useState('loading')
+  const [readPlayCounts] = useState(() => createPlayCountsReader({ serverUrl }))
   const [pending, setPending] = useState(false)
   const [copied, setCopied] = useState(false)
   const [connectionStatus, setConnectionStatus] = useState('Not connected')
@@ -417,33 +422,17 @@ function App() {
     return connection
   }
   const refreshPlayCounts = useCallback(async (isCurrent = () => true) => {
-    try {
-      const response = await fetch(`${serverUrl}/api/play-counts`, {
-        credentials: 'include',
-      })
-      if (!response.ok) throw new Error('Play counts could not be loaded.')
-      const payload = await response.json()
-      if (
-        !payload?.counts ||
-        typeof payload.counts !== 'object' ||
-        Array.isArray(payload.counts) ||
-        Object.values(payload.counts).some(
-          (count) => !Number.isSafeInteger(count) || count < 0,
-        )
-      ) {
-        throw new Error('Play counts response was invalid.')
-      }
-      if (!isCurrent()) return false
-      hasLoadedPlayCountsRef.current = true
-      setPlayCounts(payload.counts)
-      setPlayCountsStatus('ready')
-      return true
-    } catch {
-      if (isCurrent() && !hasLoadedPlayCountsRef.current)
-        setPlayCountsStatus('unavailable')
+    const counts = await readPlayCounts()
+    if (!isCurrent() || counts === undefined) return false
+    if (counts === null) {
+      if (!hasLoadedPlayCountsRef.current) setPlayCountsStatus('unavailable')
       return false
     }
-  }, [])
+    hasLoadedPlayCountsRef.current = true
+    setPlayCounts(counts)
+    setPlayCountsStatus('ready')
+    return true
+  }, [readPlayCounts])
   useEffect(() => {
     if (readStorage(sessionStorage, 'room')) socket()
     return () => {
