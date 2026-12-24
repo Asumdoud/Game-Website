@@ -92,14 +92,23 @@ test('Bandle catalog and private clips require club sign-in and support byte ran
   const noMatches = await fetch(`${base}/api/bandle/solo/start`, {
     method: 'POST',
     headers: { cookie, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ mode: 'layered', songOptions: { genres: ['Rock'] } }),
+    body: JSON.stringify({
+      mode: 'layered',
+      songOptions: { genres: ['Rock'] },
+      eventId: 'bandle-media-no-match',
+    }),
   })
   assert.equal(noMatches.status, 400)
+  assert.deepEqual(await noMatches.json(), { error: 'No songs match these Bandle filters.' })
 
   const startResponse = await fetch(`${base}/api/bandle/solo/start`, {
     method: 'POST',
     headers: { cookie, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ mode: 'layered', songOptions: { artists: ['Fixture Artist'], genres: ['Indie'] } }),
+    body: JSON.stringify({
+      mode: 'layered',
+      songOptions: { artists: ['Fixture Artist'], genres: ['Indie'] },
+      eventId: 'bandle-media-start',
+    }),
   })
   assert.equal(startResponse.status, 200)
   const game = await startResponse.json()
