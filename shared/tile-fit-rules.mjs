@@ -78,6 +78,20 @@ export function tileAnchorFromPointer({ clientX, clientY, rect, pieceWidth, piec
   const cell = rect.width / size
   return { row: Math.round((clientY - rect.top) / cell - pieceHeight / 2), col: Math.round((clientX - rect.left) / cell - pieceWidth / 2) }
 }
+export function tileAnchorForClick({ pointerClick, currentAnchor, clientX, clientY, rect, pieceWidth, pieceHeight, boardSize = BOARD_SIZE }) {
+  return pointerClick ? tileAnchorFromPointer({ clientX, clientY, rect, pieceWidth, pieceHeight, boardSize }) : currentAnchor
+}
+export function tilePreviewGeometry({ anchor, firstCellRect, pieceWidth, pieceHeight }) {
+  const cellWidth = firstCellRect.width, cellHeight = firstCellRect.height
+  return {
+    left: firstCellRect.left + anchor.col * cellWidth,
+    top: firstCellRect.top + anchor.row * cellHeight,
+    width: pieceWidth * cellWidth,
+    height: pieceHeight * cellHeight,
+    cellWidth,
+    cellHeight,
+  }
+}
 export function tileAnchorForHover({ currentAnchor, lastValidAnchor = currentAnchor, clientX, clientY, rect, pieceWidth, pieceHeight, boardSize = BOARD_SIZE }) {
   const inside = clientX >= rect.left && clientX <= rect.left + rect.width && clientY >= rect.top && clientY <= rect.top + rect.height
   return inside ? tileAnchorFromPointer({ clientX, clientY, rect, pieceWidth, pieceHeight, boardSize }) : lastValidAnchor ?? currentAnchor

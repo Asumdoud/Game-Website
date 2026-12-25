@@ -31,3 +31,15 @@ test('unfinished routes do not write a total record and ties do not replace reco
   })
   assert.equal(next, current)
 })
+
+test('route best time excludes the cumulative duration of explicit pauses', () => {
+  const next = mergeRunRecords({ levels: {}, total: null }, {
+    puzzleIds: ['first'],
+    splits: [{ elapsed: 600 }],
+    startedAt: 100,
+    finishedAt: 1000,
+    pausedAt: null,
+    pausedMs: 300,
+  })
+  assert.equal(next.total, 600)
+})

@@ -45,11 +45,11 @@ The maze generator,12 layouts/solutions, pursuit/collection rules, game integrat
 Each data adaptation retains its respective noncommercial/share-alike license. Do not relabel historic classic data from 2.0 or Xyzzy data from 3.0 as 4.0. Downloadable packs contain credit, source/hash/license/modification information. Runtime deduplication combines equivalent wording but leaves source files intact and preserves different Pick/Draw variants. See server/data/README.md for provenance and reproduction. No affiliation is claimed, and the catalog is not asserted to contain every current retail/custom card.
 
 
-## Word Hunt / ENABLE2K
+## Word Hunt and Daily Five / ENABLE2K
 
-Word Hunt gameplay code, seeded board/shuffle generator and CSS/vector presentation are original. https://playdaily.org/play/word-hunt was played/inspected for mechanics, timing, scoring and visual layout. No downloaded reference code, dictionary bundle, images or board layouts are part of this build.
+Word Hunt gameplay code, seeded board/shuffle generator and CSS/vector presentation are original. https://playdaily.org/play/word-hunt was played/inspected for mechanics, timing, scoring and visual layout. Daily Five is independently implemented. No Play Daily reference code, word-list bundle, images or board layouts are part of this build; the ENABLE2K list is the separately documented public-domain source.
 
-The ENABLE2K master word list by M. Cooper and Alan Beale was expressly released into the public domain. The complete original release/credit notice is preserved at shared/data/ENABLE-NOTICE.txt. Source mirror: https://github.com/BartMassey/wordlists/tree/af52415c13af809bd8757a40f17f46e79d09583c . shared/data/enable2k.json uppercases/deduplicates/sorts ASCII alphabetic3–16-character entries (171,108 playable words); other entries remain available in the original source. No restrictions on the public-domain word list are asserted. See shared/data/README.md for hashes/reproduction. No reference affiliation or exact-vocabulary parity is claimed.
+The ENABLE2K master word list by M. Cooper and Alan Beale was expressly released into the public domain. The complete original release/credit notice is preserved at shared/data/ENABLE-NOTICE.txt. Source mirror: https://github.com/BartMassey/wordlists/tree/af52415c13af809bd8757a40f17f46e79d09583c . shared/data/enable2k.json uppercases/deduplicates/sorts ASCII alphabetic3–16-character entries (171,108 playable words); other entries remain available in the original source. Word Hunt uses the playable list; Daily Five uses its normalized five-letter subset, separate from its curated answer list. No restrictions on the public-domain word list are asserted. See shared/data/README.md for hashes/reproduction. No reference affiliation or exact-vocabulary parity is claimed.
 
 
 ## Tile Fit original implementation

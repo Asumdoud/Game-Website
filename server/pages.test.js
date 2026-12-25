@@ -7,6 +7,11 @@ const context = (path = '/', options = {}) => ({
   env: { BACKEND_ORIGIN: 'https://node.example' },
   next: async () => new Response('private frontend'),
 })
+const startupScriptFrom = (html) =>
+  [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+    .map(([, script]) => script)
+    .find((script) => script.includes('let deadline, attempt = 0'))
+
 test('Pages fails closed until a portable HTTPS backend is configured and protects all frontend assets', async () => {
   const handler = createPagesHandler(async () => new Response('{}', { status: 401 }))
   for (const value of [
@@ -127,6 +132,38 @@ test('Pages displays a bounded startup screen for failed document and login requ
   assert.equal(post.status, 502)
 })
 
+test('startup screen applies the saved browser theme before its first paint', async () => {
+  const handler = createPagesHandler(async () => new Response('starting', { status: 502 }))
+  const response = await handler(context('/', { headers: { Accept: 'text/html' } }))
+  const html = await response.text()
+  const script = html.match(/<script>\(function\(\)\{var themes=[\s\S]*?<\/script>/)?.[0]
+  const values = new Map()
+  const root = {
+    dataset: {},
+    style: {
+      colorScheme: '',
+      setProperty(name, value) {
+        values.set(name, value)
+      },
+    },
+  }
+
+  assert.ok(script, 'startup page includes the shared theme bootstrap')
+  assert.ok(
+    html.indexOf(script) < html.indexOf('<body'),
+    'startup theme bootstrap runs from the document head before page content can paint',
+  )
+  runInNewContext(script.slice('<script>'.length, -'</script>'.length), {
+    document: { documentElement: root },
+    localStorage: { getItem: () => 'lumon' },
+    matchMedia: () => ({ matches: false }),
+  })
+
+  assert.equal(root.dataset.palette, 'lumon')
+  assert.equal(root.dataset.colorScheme, 'dark')
+  assert.equal(values.get('--club-bg'), '#16242d')
+})
+
 test('startup checks distinguish an available access gate from startup and invalid responses', async () => {
   for (const [upstream, expectedStatus, expectedState] of [
     [() => new Response(null, { status: 401 }), 200, 'ready'],
@@ -191,7 +228,7 @@ test('startup backs off on Render rate limiting and resumes wake after the limit
     return c
   }
   const html = await (await handler(makeContext('/', { headers: { Accept: 'text/html' } }))).text()
-  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1]
+  const script = startupScriptFrom(html)
   const elements = Object.fromEntries(['title', 'message', 'retry'].map((id) => [id, {
     hidden: false, addEventListener() {},
   }]))
@@ -237,7 +274,7 @@ test('a rate-limited wake waits even if an in-flight readiness check says waitin
   const c = context('/', { headers: { Accept: 'text/html' } })
   c.env.WAKE_COORDINATOR = {}
   const html = await (await handler(c)).text()
-  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1]
+  const script = startupScriptFrom(html)
   const elements = Object.fromEntries(['title', 'message', 'retry'].map((id) => [id, {
     hidden: false, addEventListener() {},
   }]))
@@ -274,7 +311,7 @@ test('manual retry does not override a Retry-After longer than the startup deadl
   const c = context('/', { headers: { Accept: 'text/html' } })
   c.env.WAKE_COORDINATOR = {}
   const html = await (await handler(c)).text()
-  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1]
+  const script = startupScriptFrom(html)
   const elements = Object.fromEntries(['title', 'message', 'retry'].map((id) => [id, {
     hidden: false, addEventListener(_type, callback) { this.click = callback },
   }]))
@@ -308,7 +345,7 @@ test('manual retry does not override a Retry-After longer than the startup deadl
 test('startup screen reloads the original page when ready and offers retry after errors or timeout', async () => {
   const handler = createPagesHandler(async () => new Response('starting', { status: 502 }))
   const response = await handler(context('/?room=abc', { headers: { Accept: 'text/html' } }))
-  const script = (await response.text()).match(/<script>([\s\S]*?)<\/script>/)[1]
+  const script = startupScriptFrom(await response.text())
   const elements = Object.fromEntries(['title', 'message', 'retry'].map((id) => [id, {
     textContent: '', hidden: false, addEventListener(_type, callback) { this.click = callback },
   }]))
@@ -376,7 +413,7 @@ test('opaque direct wake responses are retried until the Pages access check succ
     wakeCalls >= 2 ? new Response(null, { status: 401 }) : new Response('no deploy', { status: 502 }),
   )
   const html = await (await handler(context('/', { headers: { Accept: 'text/html' } }))).text()
-  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1]
+  const script = startupScriptFrom(html)
   const elements = Object.fromEntries(['title', 'message', 'retry'].map((id) => [id, {
     hidden: false, addEventListener() {},
   }]))
@@ -418,7 +455,7 @@ test('opaque direct wake responses are retried until the Pages access check succ
 test('a pending wake request is aborted without rescheduling when access becomes ready', async () => {
   const handler = createPagesHandler(async () => new Response('starting', { status: 502 }))
   const html = await (await handler(context('/', { headers: { Accept: 'text/html' } }))).text()
-  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1]
+  const script = startupScriptFrom(html)
   const elements = Object.fromEntries(['title', 'message', 'retry'].map((id) => [id, {
     hidden: false, addEventListener() {},
   }]))
@@ -451,7 +488,7 @@ test('a browser wake request can start a backend that does not start from Pages 
     awake ? new Response(null, { status: 401 }) : new Response('no deploy', { status: 502 }),
   )
   const response = await handler(context('/?room=abc', { headers: { Accept: 'text/html' } }))
-  const script = (await response.text()).match(/<script>([\s\S]*?)<\/script>/)[1]
+  const script = startupScriptFrom(await response.text())
   const elements = Object.fromEntries(['title', 'message', 'retry'].map((id) => [id, {
     hidden: false, addEventListener() {},
   }]))
@@ -524,7 +561,7 @@ test('configured startup page dispatches through Pages and reports limits withou
   const c = context('/', { headers: { Accept: 'text/html' } })
   c.env.WAKE_COORDINATOR = {}
   const html = await (await handler(c)).text()
-  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1]
+  const script = startupScriptFrom(html)
   const elements = Object.fromEntries(['title', 'message', 'retry'].map((id) => [id, {
     hidden: false, addEventListener() {},
   }]))
@@ -568,7 +605,7 @@ test('configured startup recovers through the coordinator without browser access
     return c
   }
   const html = await (await handler(makeContext('/?room=abc', { headers: { Accept: 'text/html' } }))).text()
-  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1]
+  const script = startupScriptFrom(html)
   const elements = Object.fromEntries(['title', 'message', 'retry'].map((id) => [id, {
     hidden: false, addEventListener() {},
   }]))

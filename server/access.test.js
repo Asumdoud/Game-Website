@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { runInNewContext } from 'node:vm'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -123,6 +124,39 @@ test('login form requires a display name before the password field', async (t) =
   assert.match(nameInput, /\brequired(?:\s|>)/)
   assert.match(nameInput, /\bmaxlength="20"/)
   assert.ok(form.indexOf('name="username"') < form.indexOf('name="password"'))
+})
+
+test('login screen applies the browser-saved theme before showing the sign-in form', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'club-access-theme-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const { base } = await startAccessServer(t, {
+    password: 'test-only-password',
+    production: false,
+    sessionFile: join(dir, 'sessions'),
+  })
+  const html = await (await fetch(base + '/login')).text()
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1]
+  const values = new Map()
+  const root = {
+    dataset: {},
+    style: {
+      colorScheme: '',
+      setProperty(name, value) {
+        values.set(name, value)
+      },
+    },
+  }
+
+  assert.ok(script, 'login page includes the shared theme bootstrap')
+  runInNewContext(script, {
+    document: { documentElement: root },
+    localStorage: { getItem: () => 'everforest' },
+    matchMedia: () => ({ matches: false }),
+  })
+
+  assert.equal(root.dataset.palette, 'everforest')
+  assert.equal(root.dataset.colorScheme, 'dark')
+  assert.equal(values.get('--club-bg'), '#2d353b')
 })
 
 test('rejects blank and 21-character display names with a clear login-page message', async (t) => {

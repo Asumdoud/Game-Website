@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { mineBoard, neighbors, uncover } from '../../../shared/solo-rules.mjs'
 import { createSnakeState, snakeBestScoreKey, stepSnakeInput } from '../../../shared/snake-rules.mjs'
 import { isSnakeCellVisible, SNAKE_BLEND_MODE_IDS, SNAKE_MODE_META } from '../../../shared/snake-modes.mjs'
+import { snakeBoardClickAction } from './snake-interactions.mjs'
 import './snake.css'
 import { ClubIcon } from '../club/ClubIcon'
 import { isFirstBoardReveal, isInitialRunActivation } from '../game-start-boundaries.mjs'
@@ -195,10 +196,20 @@ export function Snake() {
     return () => document.removeEventListener('visibilitychange', pause)
   }, [])
   return (
-    <section className="snake-game" aria-label="Snake">
+    <section
+      className="snake-game"
+      aria-label="Snake"
+      onClick={(event) => {
+        if (snakeBoardClickAction(event, board.current, {
+          running, tick: game.tick, over: game.over, incomplete,
+        }) !== 'start') return
+        setRunning(true)
+        board.current?.focus()
+      }}
+    >
       <h2>Snake</h2>
       <p id={controlsId}>
-        Steer with arrow keys, WASD, or the direction pad. Press Space on the board to play or pause.
+        Click or tap the board to start. Steer with arrow keys, WASD, or the direction pad. Press Space on the board to play or pause.
         Changing modes or the apple count starts a new game. Best scores stay on this device.
       </p>
       <div className="game-controls">

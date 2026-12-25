@@ -88,21 +88,6 @@ var Events = {
 
 		$('<div>').text(scene.notification).appendTo(desc);
 
-		// Draw pause button
-		/* Disable for now, because it doesn't work and looks weird
-		var pauseBox = $('<div>').attr('id', 'pauseButton').appendTo(desc);
-		var pause = new Button.Button({
-			id: 'pause',
-			text: '',
-			cooldown: Events._PAUSE_COOLDOWN,
-			click: Events.togglePause
-		}).appendTo(pauseBox);
-		$('<span>').addClass('text').insertBefore(pause.children('.cooldown'));
-		$('<div>').addClass('clear').appendTo(pauseBox);
-		Events.setPause(pause, 'set');
-		Events.removePause(pause, 'set');
-		*/
-
 		var fightBox = $('<div>').attr('id', 'fight').appendTo(desc);
 		// Draw the wanderer
 		Events.createFighterDiv('@', World.health, World.getMaxHealth()).attr('id', 'wanderer').appendTo(fightBox);
@@ -197,87 +182,6 @@ var Events = {
 				fighter.data('status', 'none');
 			}, Events.BOOST_DURATION);
 		}
-	},
-
-	setPause: function(btn, state){
-		if(!btn) {
-			btn = $('#pause');
-		}
-		var event = btn.closest('#event');
-		var string, log;
-		if(state == 'set') {
-			string = 'start.';
-			log = 'loaded';
-		} else {
-			string = 'resume.';
-			log = 'paused';
-		}
-		btn.children('.text').first().text( _(string) );
-		Events.paused = (state == 'auto') ? 'auto' : true;
-		event.addClass('paused');
-		Button.clearCooldown(btn);
-		$('#buttons').find('.button').each(function(i){
-			if($(this).data('onCooldown')){
-				$(this).children('.cooldown').stop(true,false);
-			}
-		});
-		Engine.log('fight '+ log +'.');
-	},
-
-	removePause: function(btn, state){
-		if(!btn) {
-			btn = $('#pause');
-		}
-		var event = btn.closest('#event');
-		var log, time, target;
-		if(state == 'auto' && Events.paused != 'auto') {
-			return;
-		}
-		switch(state){
-			case 'set':
-				Button.cooldown(btn, Events._LEAVE_COOLDOWN);
-				log = 'started';
-				time = Events._LEAVE_COOLDOWN * 1000;
-				target = $();
-				break;
-			case 'end':
-				Button.setDisabled(btn, true);
-				log = 'ended';
-				time = Events._FIGHT_SPEED;
-				target = $();
-				break;
-			case 'auto':
-				Button.cooldown(btn);
-				/* falls through */
-			default:
-				log = 'resumed';
-				time = Events._PAUSE_COOLDOWN * 1000;
-				target = $('#buttons').find('.button');
-				break;
-		}
-		Engine.setTimeout(function(){
-			btn.children('.text').first().text( _('pause.') );
-			Events.paused = false;
-			event.removeClass('paused');
-			target.each(function(i){
-				if($(this).data('onCooldown')){
-					Button.cooldown($(this), 'pause');
-				}
-			});
-			Engine.log('Event '+ log);
-		}, time);
-	},
-
-	togglePause: function(btn, auto){
-		if(!btn) {
-			btn = $('#pause');
-		}
-		if((auto) && (document.hasFocus() == !Events.paused)) {
-			return;
-		}
-		var f = (Events.paused) ? Events.removePause : Events.setPause;
-		var state = (auto) ? 'auto' : false;
-		f(btn, state);
 	},
 
 	createEatMeatButton: function(cooldown) {
@@ -731,8 +635,6 @@ var Events = {
 	},
 
 	enemyAttack: function() {
-		// Events.togglePause($('#pause'),'auto');
-
 		var scene = Events.activeEvent().scenes[Events.activeScene];
 		const enemy = $('#enemy');
 		const stunned = enemy.data('stunned');
@@ -775,7 +677,6 @@ var Events = {
 	endFight: function() {
 		Events.fought = true;
 		Events.clearTimeouts();
-		Events.removePause($('#pause'), 'end');
 	},
 
 	winFight: function() {

@@ -32,6 +32,16 @@ export function legalAirDirections(puzzle, board) {
   return Object.keys(airDirections).filter((direction) => { try { slideAir(puzzle, board, direction); return true } catch { return false } })
 }
 const rules = stagedRunRules({ puzzles, initialBoard: initialAirBoard, move: (p, board, action) => slideAir(p, board, action.direction), prefix: 'air', eventData: ({ direction }) => ({ direction }) })
-export const createAirRun = rules.createRun
-export const advanceAir = rules.advanceRun
-export const restoreAirRun = rules.restoreRun
+const countAirResets = (log) => log.reduce((count, event) => count + (event.type === 'air-reset' ? 1 : 0), 0)
+export function createAirRun(seed, now = Date.now(), version = 2) {
+  return { ...rules.createRun(seed, now, version), resetCount: 0 }
+}
+export function advanceAir(run, action, now = Date.now()) {
+  const next = rules.advanceRun(run, action, now)
+  const resetCount = Number.isInteger(run.resetCount) ? run.resetCount : countAirResets(run.log)
+  return { ...next, resetCount: resetCount + (action.type === 'air-reset' ? 1 : 0) }
+}
+export function restoreAirRun(saved, now = Date.now()) {
+  const run = rules.restoreRun(saved, now)
+  return run ? { ...run, resetCount: countAirResets(run.log) } : null
+}

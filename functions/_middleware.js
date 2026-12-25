@@ -1,20 +1,24 @@
 // Cloudflare Pages hosts the frontend. The Node/WebSocket host can be any HTTPS origin.
 // Keep cookies on the Pages origin by forwarding authenticated API/audio/socket requests.
+import { themeBootstrapScript } from '../shared/club-themes.mjs'
+
 const startupPath = '/__club/startup-status'
 const wakePath = '/__club/wake'
 function startupPage(backend, serverWake) {
   const wakeUrl = JSON.stringify(new URL('/health', backend).href).replaceAll('<', '\\u003c')
   return `<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Starting the club</title>
 <style>
-body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:#111018;color:#f5f2fb;font:16px system-ui,sans-serif}
-main{box-sizing:border-box;width:min(430px,calc(100% - 32px));padding:35px;border:1px solid #454052;border-radius:16px;background:#201d29;box-shadow:0 25px 90px #0003}
-small{letter-spacing:.15em;color:#b89aff}h1{font-size:32px;letter-spacing:-.05em}p{color:#b2aabd;line-height:1.6}
-button{min-height:48px;font:inherit;border:0;border-radius:8px;padding:13px 16px;background:#b89aff;color:#211939;font-weight:700;cursor:pointer}
+ :root{--club-bg:#1a1b26;--club-panel:#1f2230;--club-raised:#24283b;--club-input:#0e0e14;--club-text:#c0caf5;--club-muted:#8b93b8;--club-accent:#9ece6a;--club-accent-ink:#0c0e10;--club-border:#414868;--club-focus:#daecc6}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:var(--club-bg);color:var(--club-text);font:16px system-ui,sans-serif}
+main{box-sizing:border-box;width:min(430px,calc(100% - 32px));padding:35px;border:1px solid var(--club-border);border-radius:16px;background:var(--club-panel);box-shadow:0 25px 90px #0003}
+small{letter-spacing:.15em;color:var(--club-accent)}h1{font-size:32px;letter-spacing:-.05em}p{color:var(--club-muted);line-height:1.6}
+button{min-height:48px;font:inherit;border:0;border-radius:8px;padding:13px 16px;background:var(--club-accent);color:var(--club-accent-ink);font-weight:700;cursor:pointer}
+button:focus-visible{outline:3px solid var(--club-focus);outline-offset:4px}
 @media(max-width:600px){body{padding:16px}main{width:100%;padding:24px}h1{font-size:28px}button{width:100%;font-size:16px}}
 </style>
-<main><small>✳ AFTERHOURS GAME CLUB</small><h1 id="title">Waking up the club</h1>
+<script>${themeBootstrapScript()}</script></head><body><main><small>✳ AFTERHOURS GAME CLUB</small><h1 id="title">Waking up the club</h1>
 <p id="message" role="status" aria-live="polite">The server is starting. This can take a minute or two; we'll bring you to sign-in when it's ready.</p>
 <button id="retry" type="button" hidden>Try again</button>
 <noscript><p>JavaScript is needed to check when the server is ready. Please reload this page in a minute.</p></noscript></main>
@@ -111,7 +115,7 @@ function start() {
 }
 retry.addEventListener('click', start)
 start()
-</script></html>`
+</script></body></html>`
 }
 
 function waitingResponse(backend, serverWake) {

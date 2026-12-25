@@ -2,10 +2,32 @@ import express from 'express'
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { readFileSync, writeFileSync, renameSync, unlinkSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { themeBootstrapScript } from '../shared/club-themes.mjs'
 import { originAllowed, parseAllowedOrigins } from '../shared/origin-rules.mjs'
 const hash = (value) => createHash('sha256').update(String(value)).digest()
 const sessionSeconds = 14 * 24 * 60 * 60
-const loginPage = `<!doctype html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Afterhours · Come on in</title><style>body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:#111018;color:#f5f2fb;font:16px system-ui,sans-serif}main{box-sizing:border-box;width:min(360px,calc(100% - 32px));padding:35px;border:1px solid #454052;border-radius:16px;background:#201d29}small{letter-spacing:.15em;color:#b89aff}h1{font-size:38px;letter-spacing:-.05em}p{color:#b2aabd;line-height:1.6}label{display:block;font-size:13px}input,button{box-sizing:border-box;width:100%;font:inherit;border-radius:8px;padding:13px;margin-top:12px}input{background:#16141e;color:white;border:1px solid #61556e}button{background:#b89aff;color:#211939;border:0;font-weight:700}a{color:#b89aff}body{background-image:radial-gradient(ellipse at top,#b89aff18,transparent 65%)}main{animation:club-enter .5s cubic-bezier(.22,1,.36,1) both;box-shadow:0 25px 90px #0003}input,button{transition:background-color .2s,transform .2s,box-shadow .2s,border-color .2s}input:focus{outline:0;border-color:#b89aff;box-shadow:0 0 0 4px #b89aff20}button:hover{filter:brightness(1.08)}button:active{transform:scale(.98)}@keyframes club-enter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}@media(max-width:600px){body{padding:16px}main{width:100%;padding:24px}h1{font-size:32px}input,button{min-height:48px;font-size:16px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style><main><small>✳ AFTERHOURS GAME CLUB</small><h1>Just our people.</h1><p>Enter the club password your host shared with you.</p><form method="post" action="/login"><label for="password">Club password</label><input type="password" id="password" name="password" autocomplete="current-password" required autofocus><button>Come on in →</button></form></main></html>`
+const loginPage = `<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterhours · Come on in</title>
+<style>
+:root{--club-bg:#1a1b26;--club-panel:#1f2230;--club-input:#0e0e14;--club-text:#c0caf5;--club-muted:#8b93b8;--club-accent:#9ece6a;--club-accent-ink:#0c0e10;--club-border:#414868;--club-focus:#daecc6}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:var(--club-bg);color:var(--club-text);font:16px system-ui,sans-serif}
+main{box-sizing:border-box;width:min(360px,calc(100% - 32px));padding:35px;border:1px solid var(--club-border);border-radius:16px;background:var(--club-panel);box-shadow:0 25px 90px #0003}
+small{letter-spacing:.15em;color:var(--club-accent)}h1{font-size:38px;letter-spacing:-.05em}p{color:var(--club-muted);line-height:1.6}
+label{display:block;font-size:13px}input,button{box-sizing:border-box;width:100%;font:inherit;border-radius:8px;padding:13px;margin-top:12px}
+input{background:var(--club-input);color:var(--club-text);border:1px solid var(--club-border)}
+button{background:var(--club-accent);color:var(--club-accent-ink);border:0;font-weight:700;cursor:pointer}
+button:focus-visible{outline:3px solid var(--club-focus);outline-offset:3px}
+input:focus{outline:0;border-color:var(--club-accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--club-accent) 18%,transparent)}
+main{animation:club-enter .5s cubic-bezier(.22,1,.36,1) both}
+input,button{transition:background-color .2s,transform .2s,box-shadow .2s,border-color .2s}
+button:hover{filter:brightness(1.08)}button:active{transform:scale(.98)}
+@keyframes club-enter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){body{padding:16px}main{width:100%;padding:24px}h1{font-size:32px}input,button{min-height:48px;font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>${themeBootstrapScript()}</script></head><body><main><small>✳ AFTERHOURS GAME CLUB</small><h1>Just our people.</h1><p>Enter the club password your host shared with you.</p><form method="post" action="/login"><label for="password">Club password</label><input type="password" id="password" name="password" autocomplete="current-password" required autofocus><button>Come on in →</button></form></main></body></html>`
 export function safeReturn(value) {
   if (
     typeof value !== 'string' ||
