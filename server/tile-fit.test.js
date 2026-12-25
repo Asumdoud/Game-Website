@@ -100,6 +100,61 @@ test('mouse targeting centers a piece on the pointer without a mobile lift offse
     clientX: 450, clientY: 550, rect: { left: 100, top: 200, width: 800, height: 800 }, pieceWidth: 2, pieceHeight: 3, boardSize: 8,
   }), { row: 2, col: 3 })
 })
+test('pointer board clicks use their click point while keyboard activation keeps the selected anchor', () => {
+  assert.equal(typeof tileFitRules.tileAnchorForClick, 'function')
+  const click = {
+    pointerClick: true,
+    currentAnchor: { row: 0, col: 0 },
+    clientX: 450,
+    clientY: 550,
+    rect: { left: 100, top: 200, width: 800, height: 800 },
+    pieceWidth: 2,
+    pieceHeight: 3,
+    boardSize: 8,
+  }
+  assert.deepEqual(tileFitRules.tileAnchorForClick(click), { row: 2, col: 3 })
+  assert.deepEqual(tileFitRules.tileAnchorForClick({ ...click, pointerClick: false }), click.currentAnchor)
+  const edge = tileFitRules.tileAnchorForClick({ ...click, clientX: 900 })
+  assert.deepEqual(edge, { row: 2, col: 7 })
+  assert.equal(tileFits(Array(64).fill(0), [[0, 0], [0, 1]], edge.row, edge.col), false)
+})
+test('piece preview geometry follows the mapped board cells across viewport offsets, borders, scrolling, resizing and CSS scaling', () => {
+  assert.equal(typeof tileFitRules.tilePreviewGeometry, 'function')
+  const anchor = { row: 2, col: 3 }, pieceWidth = 2, pieceHeight = 3, boardSize = 8
+  const layouts = [
+    { name: 'panel offset and board border', rect: { left: 190, top: 310, width: 450, height: 450 }, firstCell: { left: 192, top: 312, width: 55.75, height: 55.75 } },
+    { name: 'scrolled viewport', rect: { left: 12, top: 36, width: 382, height: 382 }, firstCell: { left: 13, top: 37, width: 47.5, height: 47.5 } },
+    { name: 'uniform CSS scale', rect: { left: 110, top: 78, width: 562.5, height: 562.5 }, firstCell: { left: 111.25, top: 79.25, width: 70, height: 70 } },
+    { name: 'responsive resize', rect: { left: 250, top: 440, width: 330, height: 330 }, firstCell: { left: 251, top: 441, width: 41, height: 41 } },
+  ]
+
+  for (const { name, rect, firstCell } of layouts) {
+    const cell = rect.width / boardSize
+    const clientX = rect.left + (anchor.col + pieceWidth / 2 + 0.35) * cell
+    const clientY = rect.top + (anchor.row + pieceHeight / 2 - 0.25) * cell
+    const mapped = tileFitRules.tileAnchorFromPointer({ clientX, clientY, rect, pieceWidth, pieceHeight, boardSize })
+    assert.deepEqual(mapped, anchor, `${name}: preserve the existing pointer-to-placement mapping`)
+
+    const preview = tileFitRules.tilePreviewGeometry({ anchor: mapped, firstCellRect: firstCell, pieceWidth, pieceHeight })
+    assert.deepEqual(preview, {
+      left: firstCell.left + anchor.col * firstCell.width,
+      top: firstCell.top + anchor.row * firstCell.height,
+      width: pieceWidth * firstCell.width,
+      height: pieceHeight * firstCell.height,
+      cellWidth: firstCell.width,
+      cellHeight: firstCell.height,
+    }, `${name}: align the ghost to the exact rendered cells used by placement`)
+    assert.notEqual(preview.left, clientX - preview.width / 2, `${name}: snap the ghost to the placement cell, not the unsnapped cursor`)
+  }
+  const offBoard = tileFitRules.tilePreviewGeometry({
+    anchor: { row: -1, col: 7 },
+    firstCellRect: layouts[0].firstCell,
+    pieceWidth,
+    pieceHeight,
+  })
+  assert.equal(offBoard.left, layouts[0].firstCell.left + 7 * layouts[0].firstCell.width)
+  assert.equal(offBoard.top, layouts[0].firstCell.top - layouts[0].firstCell.height)
+})
 test('only fit-valid hover targets replace the remembered mouse target', () => {
   const board = Array(64).fill(0), cells = [[0, 0], [0, 1], [1, 0]]
   const previous = { row: 2, col: 3 }, next = { row: 3, col: 3 }, invalid = { row: 7, col: 7 }

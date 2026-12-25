@@ -41,3 +41,11 @@ test('new route hashes reach all 64 tier combinations while version-one saves re
     assert.notDeepEqual(game.create('legacy-check', at).puzzleIds, old.puzzleIds)
   }
 })
+
+test('routes without pause fields are not considered paused', async () => {
+  const { routePaused } = await import('../shared/staged-run.mjs')
+  assert.equal(typeof routePaused, 'function')
+  assert.equal(routePaused({ startedAt: 100 }), false)
+  assert.equal(routePaused({ pausedAt: null }), false)
+  assert.equal(routePaused({ pausedAt: 150 }), true)
+})

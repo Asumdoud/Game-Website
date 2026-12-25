@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { trafficPuzzles, trafficPuzzlesForSize, initialTrafficBoard, validateTrafficBoard, moveTraffic, trafficMoves, trafficPuzzle, createTrafficRun, advanceTraffic, restoreTrafficRun } from '../shared/traffic-rules.mjs'
+import { trafficPuzzles, trafficPuzzlesForSize, initialTrafficBoard, validateTrafficBoard, moveTraffic, trafficMoves, trafficPuzzle, createTrafficRun, advanceTraffic, restoreTrafficRun, trafficElapsed } from '../shared/traffic-rules.mjs'
 import { startTraffic, trafficAction, trafficView, trafficLeave } from './games/traffic.js'
 
 test('all twelve original traffic puzzles have legal solutions, blockers and three difficulty tiers', () => {
@@ -58,6 +58,22 @@ test('seeded three-stage solo routes reset without stopping time and safely reco
   assert.equal(restoreTrafficRun(corrupt, clock + 1), null)
   assert.equal(restoreTrafficRun({ ...run, startedAt: clock + 20 }, clock), null)
   assert.equal(restoreTrafficRun({ version: 1, seed: 'a', startedAt: now, log: Array(6001).fill({}) }, clock), null)
+})
+test('solo pause and resume freeze route time, block moves, and restore the paused interval from the log', () => {
+  const start = 1794430000000
+  let run = createTrafficRun('pause-test', start)
+  const [carId, to] = trafficPuzzle(run.puzzleIds[0]).solution[0]
+  run = advanceTraffic(run, { type: 'traffic-pause' }, start + 200)
+  assert.equal(run.pausedAt, start + 200)
+  assert.equal(trafficElapsed(run, start + 700), 200)
+  assert.throws(() => advanceTraffic(run, { type: 'traffic-move', carId, to }, start + 300), /paused/)
+  assert.throws(() => advanceTraffic(run, { type: 'traffic-reset' }, start + 300), /paused/)
+
+  run = advanceTraffic(run, { type: 'traffic-resume' }, start + 500)
+  assert.equal(run.pausedAt, null)
+  assert.equal(run.pausedMs, 300)
+  assert.equal(trafficElapsed(run, start + 600), 300)
+  assert.deepEqual(restoreTrafficRun(JSON.parse(JSON.stringify(run)), start + 600), run)
 })
 function findSolution(puzzle, maxStates = 200000) {
   const extraCars = (puzzle.size - 6) * 2
@@ -156,6 +172,41 @@ test('co-op serializes simultaneous moves and survives leave without discarding 
   assert.equal(r.phase, 'finished')
   assert.equal(g.team.splits.length, 3)
   assert.throws(() => trafficAction(r, b, { ...data, matchId: 'old-match' }))
+})
+test('competitive pauses are private, while any co-op player can pause and resume the shared route', () => {
+  const race = room('competitive')
+  startTraffic(race, 1000)
+  const [a, b] = race.players
+  trafficAction(race, a, { type: 'traffic-pause', matchId: race.game.matchId, revision: 0 }, 1100)
+  assert.equal(trafficView(race, a, 1100).run.pausedAt, 1100)
+  assert.equal(trafficView(race, b, 1100).run.pausedAt, null)
+  assert.throws(() => trafficAction(race, a, { type: 'traffic-reset', matchId: race.game.matchId, revision: 1 }, 1200), /paused/)
+  trafficAction(race, a, { type: 'traffic-resume', matchId: race.game.matchId, revision: 1 }, 1600)
+  assert.equal(trafficView(race, a, 1700).run.pausedAt, null)
+
+  const coOp = room('cooperative')
+  startTraffic(coOp, 1000)
+  const [host, guest] = coOp.players
+  trafficAction(coOp, host, { type: 'traffic-pause', matchId: coOp.game.matchId, revision: 0 }, 1100)
+  assert.equal(trafficView(coOp, guest, 1100).run.pausedAt, 1100)
+  assert.throws(() => trafficAction(coOp, guest, { type: 'traffic-reset', matchId: coOp.game.matchId, revision: 1 }, 1200), /paused/)
+  trafficAction(coOp, guest, { type: 'traffic-resume', matchId: coOp.game.matchId, revision: 1 }, 1600)
+  assert.equal(trafficView(coOp, host, 1700).run.pausedAt, null)
+})
+test('finished room standings exclude explicit paused time from the server elapsed score', () => {
+  const start = 1794430000000
+  const r = room('competitive')
+  startTraffic(r, start)
+  const [a] = r.players
+  trafficAction(r, a, { type: 'traffic-pause', matchId: r.game.matchId, revision: 0 }, start + 100)
+  trafficAction(r, a, { type: 'traffic-resume', matchId: r.game.matchId, revision: 1 }, start + 600)
+  let clock = start + 700
+  solveRun(r.game.runs[a.id], (data) => {
+    trafficAction(r, a, { ...data, matchId: r.game.matchId, revision: r.game.runs[a.id].revision }, ++clock)
+  })
+  const finished = r.game.runs[a.id]
+  const standing = trafficView(r, a, clock).standings.find((item) => item.playerId === a.id)
+  assert.equal(standing.elapsed, finished.finishedAt - start - 500)
 })
 test('race and co-op rooms use the host-selected expanded board size', () => {
   for (const mode of ['competitive', 'cooperative']) {

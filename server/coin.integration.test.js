@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process'
 import { createServer } from 'node:net'
 import { io } from 'socket.io-client'
 import { coinPuzzle } from '../shared/coin-rules.mjs'
+import { coinSlidePath } from '../shared/coin-board.mjs'
 const delay = (ms) => new Promise((r) => setTimeout(r, ms))
 const request = (s, event, data) => new Promise((resolve, reject) => {
   const done = (err, value) => err ? reject(err) : resolve(value)
@@ -37,13 +38,21 @@ test('real Coin Maze clients receive autonomous pursuit/catches, complete privat
   await request(a, 'action', { type: 'start' }); await until(() => b.state?.phase === 'playing')
   assert.equal(b.state.game.runs, undefined); assert.equal(b.state.game.run.log, undefined)
   assert.deepEqual(a.state.game.run.puzzleIds, b.state.game.run.puzzleIds)
+  const initialPuzzle = coinPuzzle(a.state.game.run.puzzleIds[0])
+  assert.equal(a.state.game.run.startedAt, null); assert.equal(a.state.game.run.board.chaser, null)
+  const invalid = ['up', 'left', 'down', 'right'].find((direction) => !coinSlidePath(initialPuzzle, initialPuzzle.start, direction).length)
+  assert.match((await request(a, 'action', { type: 'coin-move', direction: invalid, matchId: a.state.game.matchId, revision: 0 })).error, /wall/)
+  assert.equal(a.state.game.run.startedAt, null); assert.equal(a.state.game.run.board.chaser, null)
   async function act(s, type, direction) {
     const { revision } = s.state.game.run
     const result = await request(s, 'action', { type, direction, revision, matchId: s.state.game.matchId, finishedAt: 0, position: -99 })
     assert.equal(result.error, undefined)
     await until(() => s.state.game.run.revision > revision)
   }
-  await act(a, 'coin-move', coinPuzzle(a.state.game.run.puzzleIds[0]).solution[0])
+  await act(a, 'coin-move', initialPuzzle.solution[0])
+  assert.equal(a.state.game.run.startedAt, a.state.game.run.board.lastMoveAt)
+  assert.equal(a.state.game.run.board.chaser, initialPuzzle.start)
+  assert.equal(a.state.game.run.board.nextChaseAt, a.state.game.run.startedAt + 500)
   assert.equal(b.state.game.run.revision, 0)
   await until(() => a.state.game.run.board.chaser !== null, 4500)
   assert.equal(a.state.game.run.revision, 1)

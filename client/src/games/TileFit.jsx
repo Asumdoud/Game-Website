@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { BOARD_SIZE, OVERSIZED_INTERVAL, createTileRun, advanceTile, restoreTileRun, publicTileRun, tileBounds, tileFits, tilePlacements, tileClears, tileAnchorFromPointer, tileAnchorForHover, moveTileAnchor, retainValidTileAnchor, tileAnchorAfterClick } from '../../../shared/tile-fit-rules.mjs'
+import { createPortal } from 'react-dom'
+import { BOARD_SIZE, OVERSIZED_INTERVAL, createTileRun, advanceTile, restoreTileRun, publicTileRun, tileBounds, tileFits, tilePlacements, tileClears, tileAnchorFromPointer, tileAnchorForClick, tilePreviewGeometry, tileAnchorForHover, moveTileAnchor, retainValidTileAnchor, tileAnchorAfterClick } from '../../../shared/tile-fit-rules.mjs'
 import { routeTime } from '../../../shared/staged-run.mjs'
 import { isFreshRunId } from '../game-start-boundaries.mjs'
 import { reportPlayStart } from '../play-counts.mjs'
@@ -12,9 +13,9 @@ function store(key, value) { try { localStorage.setItem(key, JSON.stringify(valu
 function shapeDescription(cells) {
   return Array.from({ length: tileBounds(cells).height }, (_, r) => `row ${r + 1} columns ${cells.filter(([row]) => row === r).map(([, c]) => c + 1).join(',')}`).join('; ')
 }
-function Piece({ cells, shade = 1, size = 12 }) {
+function Piece({ cells, shade = 1, size = 12, cellWidth = size, cellHeight = size }) {
   const { width, height } = tileBounds(cells)
-  return <span className={`tile-piece tone-${shade}`} aria-hidden="true" style={{ width: width * size, height: height * size, '--block-size': `${size}px` }}>{cells.map(([r, c]) => <i key={`${r}-${c}`} style={{ left: c * size, top: r * size }} />)}</span>
+  return <span className={`tile-piece tone-${shade}`} aria-hidden="true" style={{ width: width * cellWidth, height: height * cellHeight, '--block-width': `${cellWidth}px`, '--block-height': `${cellHeight}px` }}>{cells.map(([r, c]) => <i key={`${r}-${c}`} style={{ left: c * cellWidth, top: r * cellHeight }} />)}</span>
 }
 function TileBoard({ run, disabled, onPlace, now }) {
   const grid = useRef(null), pointer = useRef(null), tiles = useRef([]), lastValidAnchor = useRef(null)
@@ -45,22 +46,29 @@ function TileBoard({ run, disabled, onPlace, now }) {
     if (disabled || !p || !target || !tileFits(run.board, p.cells, target.row, target.col)) { setMessage('That piece does not fit there.'); return }
     onPlace({ type: 'tile-place', pieceId: p.id, row: target.row, col: target.col }); cancel(); setMessage('Placement sent.')
   }
-  function pointerTarget(e, dimensions) {
-    return tileAnchorFromPointer({ clientX: e.clientX, clientY: e.clientY, rect: grid.current.getBoundingClientRect(), pieceWidth: dimensions.width, pieceHeight: dimensions.height, boardSize })
+  function pointerTarget(e, dimensions, rect = grid.current.getBoundingClientRect()) {
+    return tileAnchorFromPointer({ clientX: e.clientX, clientY: e.clientY, rect, pieceWidth: dimensions.width, pieceHeight: dimensions.height, boardSize })
+  }
+  function pointerGhost(e, target, dimensions, rect = grid.current.getBoundingClientRect()) {
+    const firstCellRect = tiles.current[0]?.getBoundingClientRect()
+    const cellWidth = firstCellRect?.width || rect.width / boardSize
+    const cellHeight = firstCellRect?.height || rect.height / boardSize
+    if (target && firstCellRect) return { ...tilePreviewGeometry({ anchor: target, firstCellRect, pieceWidth: dimensions.width, pieceHeight: dimensions.height }), centered: false }
+    return { left: e.clientX, top: e.clientY, cellWidth, cellHeight, centered: true }
   }
   function move(e) {
     const drag = pointer.current
     if (drag?.id === e.pointerId) {
-      const target = pointerTarget(e, drag), draggedPiece = run.tray.find((p) => p.id === drag.pieceId)
+      const rect = grid.current.getBoundingClientRect(), target = pointerTarget(e, drag, rect), draggedPiece = run.tray.find((p) => p.id === drag.pieceId)
       if (draggedPiece) lastValidAnchor.current = retainValidTileAnchor(lastValidAnchor.current, target, run.board, draggedPiece.cells)
-      setAnchor(target); setGhost({ x: e.clientX, y: e.clientY, cell: drag.cell })
+      setAnchor(target); setGhost(pointerGhost(e, target, drag, rect))
       return
     }
     if (!piece) return
-    const rect = grid.current.getBoundingClientRect(), cell = rect.width / boardSize, bounds = tileBounds(piece.cells)
+    const rect = grid.current.getBoundingClientRect(), bounds = tileBounds(piece.cells)
     const target = tileAnchorForHover({ currentAnchor: anchor, lastValidAnchor: lastValidAnchor.current, clientX: e.clientX, clientY: e.clientY, rect, pieceWidth: bounds.width, pieceHeight: bounds.height, boardSize })
     lastValidAnchor.current = retainValidTileAnchor(lastValidAnchor.current, target, run.board, piece.cells)
-    setAnchor(target); setGhost({ x: e.clientX, y: e.clientY, cell })
+    setAnchor(target); setGhost(pointerGhost(e, target, bounds, rect))
   }
   function release(e) {
     const drag = pointer.current
@@ -75,9 +83,8 @@ function TileBoard({ run, disabled, onPlace, now }) {
     if (!nextPiece) return
     const centered = centerAnchor(nextPiece), firstFit = tilePlacements(run.board, nextPiece.cells)[0]
     const target = tileFits(run.board, nextPiece.cells, centered.row, centered.col) ? centered : firstFit ? { row: firstFit[0], col: firstFit[1] } : centered
-    const cell = grid.current.getBoundingClientRect().width / boardSize
     lastValidAnchor.current = retainValidTileAnchor(null, target, run.board, nextPiece.cells)
-    setSelected(id); setAnchor(target); setGhost(e?.detail ? { x: e.clientX, y: e.clientY, cell } : null)
+    setSelected(id); setAnchor(target); setGhost(e?.detail ? pointerGhost(e, null, tileBounds(nextPiece.cells)) : null)
     setMessage('Move the preview with the mouse or arrow keys. Click, Enter or Space to place.')
     focusAnchor(target)
   }
@@ -110,10 +117,13 @@ function TileBoard({ run, disabled, onPlace, now }) {
           onClick={(e) => {
             if (!piece) { setMessage('Choose a tray piece first.'); return }
             e.currentTarget.focus()
-            if (valid) { commit(piece, anchor); return }
+            const bounds = tileBounds(piece.cells)
+            const clickAnchor = tileAnchorForClick({ pointerClick: e.detail > 0 || !!e.nativeEvent.pointerType, currentAnchor: anchor, clientX: e.clientX, clientY: e.clientY, rect: grid.current.getBoundingClientRect(), pieceWidth: bounds.width, pieceHeight: bounds.height, boardSize })
+            if (clickAnchor && tileFits(run.board, piece.cells, clickAnchor.row, clickAnchor.col)) { commit(piece, clickAnchor); return }
             const selection = tileAnchorAfterClick(lastValidAnchor.current, { row, col }, run.board, piece.cells)
             lastValidAnchor.current = selection.lastValidAnchor
             setAnchor(selection.anchor)
+            if (ghost) setGhost(pointerGhost(e, selection.anchor, bounds))
             setMessage(selection.status === 'ready' ? 'Position selected. Place the piece here.' : 'That position does not fit. Use the arrows or mouse to find an open space.')
           }}>
           {!!color && <i className={`tile-block tone-${color} ${placed.includes(i) ? 'landing' : ''}`} />}
@@ -131,13 +141,12 @@ function TileBoard({ run, disabled, onPlace, now }) {
         onPointerDown={(e) => {
           if (disabled || !fits || e.button !== 0 || !e.isPrimary) return
           e.preventDefault(); e.currentTarget.focus(); e.currentTarget.setPointerCapture(e.pointerId)
-          const cell = grid.current.getBoundingClientRect().width / boardSize
-          pointer.current = { id: e.pointerId, pieceId: p.id, startX: e.clientX, startY: e.clientY, ...tileBounds(p.cells), cell }
+          pointer.current = { id: e.pointerId, pieceId: p.id, startX: e.clientX, startY: e.clientY, ...tileBounds(p.cells) }
           lastValidAnchor.current = null
-          setSelected(p.id); setAnchor(null); setGhost({ x: e.clientX, y: e.clientY, cell }); setMessage('Drag the piece from the tray onto the board.')
+          setSelected(p.id); setAnchor(null); setGhost(pointerGhost(e, null, tileBounds(p.cells))); setMessage('Drag the piece from the tray onto the board.')
         }}><Piece cells={p.cells} shade={p.shade} size={p.oversized ? 11 : 14} /><small><kbd>{index + 1}</kbd> · {options} fit{options === 1 ? '' : 's'}</small></button> })}
     </div>
-    {ghost && piece && <div className="tile-drag-ghost" style={{ left: ghost.x, top: ghost.y, transform: 'translate(-50%,-50%)' }}><Piece cells={piece.cells} shade={piece.shade} size={ghost.cell} /></div>}
+    {ghost && piece && createPortal(<div className="tile-drag-ghost" aria-hidden="true" style={{ left: ghost.left, top: ghost.top, transform: ghost.centered ? 'translate(-50%,-50%)' : undefined }}><Piece cells={piece.cells} shade={piece.shade} cellWidth={ghost.cellWidth} cellHeight={ghost.cellHeight} /></div>, document.body)}
     <div className="tile-placement-controls"><button className="primary" disabled={disabled || !valid} onClick={() => commit()}>Place piece</button><button disabled={!piece} onClick={cancel}>Cancel selection</button></div>
     <p className="hint">Desktop controls: drag a piece, or click a tray piece and move it with the mouse; click to place. Keyboard: 1–3 select, arrows move, Enter or Space place, Esc cancels.</p>
   </div>

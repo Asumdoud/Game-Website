@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
-import { routeTime } from '../../../shared/staged-run.mjs'
+import { routeElapsed, routeTime } from '../../../shared/staged-run.mjs'
 
 const changedEvent = 'afterhours-best-times-changed'
 
@@ -55,7 +55,7 @@ export function mergeRunRecords(records, run) {
   if (run.finishedAt !== null) {
     const finished = validTime(run.finishedAt), started = validTime(run.startedAt)
     if (finished !== null && started !== null && finished >= started) {
-      const elapsed = finished - started
+      const elapsed = routeElapsed(run)
       if (total === null || elapsed < total) {
         total = elapsed
         changed = true

@@ -73,6 +73,20 @@ for (const game of [
   async function solve(s) {
     for (const id of s.state.game.run.puzzleIds) for (const move of game.puzzle(id).solution) await act(s, { type: game.prefix + '-move', ...game.move(move) })
   }
+  if (game.type === 'traffic') {
+    await act(a, { type: 'traffic-pause' })
+    assert.notEqual(a.state.game.run.pausedAt, null)
+    const [carId, to] = game.puzzle(a.state.game.run.puzzleIds[0]).solution[0]
+    const blocked = await request(a, 'action', {
+      type: 'traffic-move',
+      carId,
+      to,
+      matchId: a.state.game.matchId,
+      revision: a.state.game.run.revision,
+    })
+    assert.match(blocked.error, /paused/)
+    await act(a, { type: 'traffic-resume' })
+  }
   const first = game.puzzle(a.state.game.run.puzzleIds[0]).solution[0]
   await act(a, { type: game.prefix + '-move', ...game.move(first) })
   await until(() => b.state.game.run.revision === 0)
@@ -96,12 +110,23 @@ for (const game of [
   assert.equal(results.filter((v) => v.error).length, 1)
   await until(() => a.state.game.run.revision === 1 && b.state.game.run.revision === 1)
   assert.deepEqual(a.state.game.run.board, b.state.game.run.board)
+  if (game.type === 'traffic') {
+    await act(a, { type: 'traffic-pause' })
+    await until(() => Number.isFinite(b.state?.game?.run?.pausedAt))
+    assert.notEqual(b.state.game.run.pausedAt, null)
+  }
   a.disconnect()
   await until(() => b.state.hostId === b.state.me)
   const rejoined = await connect()
   await request(rejoined, 'join', { code: created.code, token: created.token })
-  await until(() => rejoined.state?.game.run.revision === 1)
+  await until(() => rejoined.state?.game?.run?.revision >= (game.type === 'traffic' ? 2 : 1))
   assert.equal(rejoined.state.me, a.state.me)
+  if (game.type === 'traffic') {
+    await until(() => Number.isFinite(rejoined.state?.game?.run?.pausedAt))
+    assert.notEqual(rejoined.state.game.run.pausedAt, null)
+    await act(b, { type: 'traffic-resume' })
+    await until(() => rejoined.state.game.run.pausedAt === null)
+  }
   await act(b, { type: game.prefix + '-reset' })
   await solve(b)
   await until(() => rejoined.state.phase === 'finished')

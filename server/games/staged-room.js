@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { publicRouteRun } from '../../shared/staged-run.mjs'
+import { publicRouteRun, routeElapsed } from '../../shared/staged-run.mjs'
 export function stagedRoom({ createRun, advanceRun, modeKey, moveType, tickRun, createRunOptions }) {
   function start(room, now = Date.now()) {
     if (room.players.length < 2) throw Error('Invite at least one friend to start a race or team route.')
@@ -16,7 +16,7 @@ export function stagedRoom({ createRun, advanceRun, modeKey, moveType, tickRun, 
   function view(room, player, now = Date.now()) {
     const g = room.game
     return { matchId: g.matchId, mode: g.mode, serverNow: now, run: publicRouteRun(g.mode === 'cooperative' ? g.team : g.runs[player.id]),
-      standings: room.players.map((p) => { const run = g.runs[p.id]; return { playerId: p.id, stage: run.stage, done: run.finishedAt !== null, elapsed: run.finishedAt === null ? null : run.finishedAt - run.startedAt, moves: run.moves } }) }
+      standings: room.players.map((p) => { const run = g.runs[p.id]; return { playerId: p.id, stage: run.stage, done: run.finishedAt !== null, elapsed: run.finishedAt === null ? null : routeElapsed(run), moves: run.moves } }) }
   }
   function action(room, player, data, now = Date.now()) {
     if (tickRun) tick(room, now)

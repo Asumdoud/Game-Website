@@ -1,0 +1,53 @@
+.traffic-car {
+  animation: none;
+  transition: filter .2s;
+}
+
+.traffic-car-body {
+  animation: traffic-car-arrive .32s cubic-bezier(.2,.8,.25,1) both;
+  animation-delay: calc(var(--car-index) * 16ms);
+}
+
+@keyframes traffic-slide-a {
+  from { transform: translate(var(--traffic-dx), var(--traffic-dy)); }
+  to { transform: translate(0, 0); }
+}
+
+@keyframes traffic-slide-b {
+  from { transform: translate(var(--traffic-dx), var(--traffic-dy)); }
+  to { transform: translate(0, 0); }
+}
+
+.traffic-pause {
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid var(--club-border);
+  border-radius: 9px;
+  background: var(--club-bg);
+  color: var(--club-text);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.traffic-pause:disabled {
+  opacity: .45;
+}
+
+.traffic-paused-note {
+  padding: 10px 13px;
+  border: 1px solid var(--club-border);
+  border-radius: 10px;
+  background: var(--club-input);
+  color: var(--club-muted);
+  font-size: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .traffic-car,
+  .traffic-car-body,
+  .traffic-pause {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -18,7 +18,7 @@
 .coin-outline { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 .coin-dot i { position:relative; width:46%; aspect-ratio:1; border:1px solid #b57b0e; border-radius:50%; background:#f7c843; box-shadow:inset -1px -1px #c68b2766; animation:coin-glow 2s ease-in-out infinite alternate; }
 .coin-dot i:before { content:''; position:absolute; left:22%; top:18%; width:17%; height:17%; border-radius:50%; background:#fff9d0; }
-.coin-runner { z-index:3; transition:left 250ms linear,top 250ms linear; }
+.coin-runner { z-index:3; transition:left 100ms linear,top 100ms linear; }
 .coin-runner svg,.coin-chaser svg { display:block; width:90%; height:90%; overflow:visible; }
 .coin-chaser { z-index:4; transition:left var(--chase-ms) linear,top var(--chase-ms) linear; }
 .coin-board.caught { animation:coin-catch 180ms ease-in-out; }

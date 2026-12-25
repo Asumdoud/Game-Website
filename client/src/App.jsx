@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { io } from 'socket.io-client'
 import { multiplayer, roomTypes } from '../../shared/catalog.mjs'
 import GameShelf from './GameShelf'
+import { getThemePreset } from '../../shared/club-themes.mjs'
 import { ClubControls } from './club/ClubContext'
 import { ClubIcon } from './club/ClubIcon'
 import LobbyVisibilitySetting from './club/LobbyVisibilitySetting'
@@ -28,6 +29,7 @@ import AnimatedNumber from './club/AnimatedNumber'
 import SonglessSolo, { SonglessLive, SonglessRoomSetup } from './games/Songless'
 import BandleSolo, { BandleLive, BandleLobby, BandleRoomSetup } from './games/Bandle'
 import { Snake, Minesweeper } from './games/SoloClassics'
+import { startAdarkRoomWakeLock } from './games/adarkroom-wake-lock.mjs'
 
 const TileFit = lazy(() => import('./games/TileFit'))
 const WordHunt = lazy(() => import('./games/WordHunt'))
@@ -56,29 +58,6 @@ const writeStorage = (storage, key, value) => {
     /* Storage is optional. */
   }
 }
-const words = [
-  'APPLE',
-  'BEACH',
-  'BRAVE',
-  'CLOUD',
-  'DREAM',
-  'FLAME',
-  'GRAPE',
-  'HOUSE',
-  'LIGHT',
-  'MOUSE',
-  'OCEAN',
-  'PLANT',
-  'RIVER',
-  'SMILE',
-  'STONE',
-  'TIGER',
-  'TRAIN',
-  'WATER',
-  'WORLD',
-  'ZEBRA',
-]
-
 function DailyPuzzle({ onBack }) {
   const [day, setDay] = useState('')
   useEffect(() => {
@@ -91,38 +70,54 @@ function DailyPuzzle({ onBack }) {
 }
 
 function DailyPuzzleGame({ day, onBack }) {
-  const answer = words[Math.floor(Date.parse(`${day}T00:00:00Z`) / 86400000) % words.length]
-  const [savedRun] = useState(() => {
-    try {
-      return JSON.parse(readStorage(localStorage, `daily-${day}`))
-    } catch {
-      return null
-    }
-  })
-  const [guesses, setGuesses] = useState(() => {
-    const savedGuesses = Array.isArray(savedRun) ? savedRun : savedRun?.guesses
-    return Array.isArray(savedGuesses)
-      ? savedGuesses.filter((w) => typeof w === 'string' && /^[A-Z]{5}$/.test(w)).slice(0, 6)
-      : []
-  })
-  const [startRunId, setStartRunId] = useState(() => dailyFiveSavedRunId(savedRun))
+  const [dailyRules, setDailyRules] = useState(null)
+  const [lexiconUnavailable, setLexiconUnavailable] = useState(false)
+  const [guesses, setGuesses] = useState([])
+  const [startRunId, setStartRunId] = useState(null)
   const [guess, setGuess] = useState('')
-  const finished = guesses.includes(answer) || guesses.length >= 6
+  const [feedback, setFeedback] = useState('')
+  const answer = dailyRules?.getDailyFiveAnswer(day)
+  const finished = Boolean(answer && (guesses.includes(answer) || guesses.length >= 6))
+
   useEffect(() => {
-    let saved
-    try {
-      saved = JSON.parse(readStorage(localStorage, `daily-${day}`))
-    } catch {
-      saved = null
+    let active = true
+    import('../../shared/daily-five-rules.mjs')
+      .then((rules) => {
+        if (!active) return
+        const dailyAnswer = rules.getDailyFiveAnswer(day)
+        if (!dailyAnswer || !rules.isDailyFiveGuess(dailyAnswer)) {
+          setLexiconUnavailable(true)
+          return
+        }
+        let saved
+        try {
+          saved = JSON.parse(readStorage(localStorage, `daily-${day}`))
+        } catch {
+          saved = null
+        }
+        const runId = dailyFiveSavedRunId(saved)
+        setGuesses(rules.restoreDailyFiveGuesses(saved))
+        setStartRunId(runId)
+        setDailyRules(rules)
+        if (runId)
+          void reportPlayStart({ gameId: 'puzzle', eventId: dailyFiveEventId(day, runId) })
+      })
+      .catch(() => {
+        if (active) setLexiconUnavailable(true)
+      })
+    return () => {
+      active = false
     }
-    const runId = dailyFiveSavedRunId(saved)
-    if (runId)
-      void reportPlayStart({ gameId: 'puzzle', eventId: dailyFiveEventId(day, runId) })
   }, [day])
+
   function submit(event) {
     event.preventDefault()
-    if (!/^[A-Z]{5}$/.test(guess) || finished) return
-    const next = [...guesses, guess]
+    if (!dailyRules || !answer || finished) return
+    const next = dailyRules.appendDailyFiveGuess(guesses, guess)
+    if (!next) {
+      setFeedback('That word is not in the list, so it will not use a guess.')
+      return
+    }
     const startsRun = isFirstAcceptedAction({
       accepted: true,
       alreadyStarted: guesses.length > 0 || Boolean(startRunId),
@@ -136,9 +131,11 @@ function DailyPuzzleGame({ day, onBack }) {
       JSON.stringify({ guesses: next, ...(nextRunId ? { startRunId: nextRunId } : {}) }),
     )
     setGuess('')
+    setFeedback('')
     if (startsRun)
       void reportPlayStart({ gameId: 'puzzle', eventId: dailyFiveEventId(day, nextRunId) })
   }
+
   function tiles(word) {
     const remaining = answer.split('')
     const result = Array(5).fill('miss')
@@ -181,7 +178,13 @@ function DailyPuzzleGame({ day, onBack }) {
           )
         })}
       </div>
-      {finished ? (
+      {lexiconUnavailable ? (
+        <p className="notice" role="status">
+          Daily Five could not load its word list. Please reload and try again.
+        </p>
+      ) : !dailyRules ? (
+        <p className="notice" role="status">Loading today’s word list…</p>
+      ) : finished ? (
         <p className="notice">
           {guesses.includes(answer) ? 'Nicely done' : `Today’s word was ${answer}.`} Come back
           tomorrow.
@@ -192,9 +195,10 @@ function DailyPuzzleGame({ day, onBack }) {
             aria-label="Five letter guess"
             maxLength="5"
             value={guess}
-            onChange={(event) =>
+            onChange={(event) => {
               setGuess(event.target.value.toUpperCase().replace(/[^A-Z]/g, ''))
-            }
+              setFeedback('')
+            }}
             placeholder="Your guess"
           />
           <button className="primary" disabled={guess.length !== 5}>
@@ -202,6 +206,7 @@ function DailyPuzzleGame({ day, onBack }) {
           </button>
         </form>
       )}
+      {feedback && <p className="notice" role="status">{feedback}</p>}
       <p className="hint">
         <span className="dot correct" /> Right spot <span className="dot present" /> In the word{' '}
         <span className="dot miss" /> Not in the word
@@ -326,6 +331,15 @@ function App() {
   const darkRoomEntryReported = useRef(false)
   const hasLoadedPlayCountsRef = useRef(false)
   useGameAudioFocus(room && page === 'room' ? room.type : page)
+  useEffect(
+    () =>
+      startAdarkRoomWakeLock({
+        active: page === 'adarkroom',
+        documentTarget: document,
+        navigatorObject: navigator,
+      }),
+    [page],
+  )
 
   function enterDarkRoom() {
     if (darkRoomEntryReported.current) return
@@ -511,16 +525,21 @@ function App() {
         }
       })
   }
-  function action(data) {
+  function action(data, onResult) {
     setError('')
     if (!socketRef.current?.connected) {
       setError('Reconnecting. Please wait before making a move.')
+      onResult?.({ error: 'Reconnecting. Please wait before making a move.' })
       return
     }
     socketRef.current.timeout(5000).emit('action', data, (timeout, result) => {
-      if (timeout)
+      if (timeout) {
         setError('The action was not acknowledged. Check the game state before retrying.')
-      else if (result.error) setError(result.error)
+        onResult?.({ error: 'The action was not acknowledged. Check the game state before retrying.', uncertain: true })
+      } else if (result.error) {
+        setError(result.error)
+        onResult?.(result)
+      } else onResult?.(result)
     })
   }
   async function copyInvite() {
@@ -685,15 +704,20 @@ function App() {
                 {darkRoomEntered ? (
                   <iframe
                     data-club-game
-                    onLoad={(e) =>
+                    onLoad={(e) => {
+                      const theme = getThemePreset(
+                        document.documentElement.dataset.palette,
+                      )
                       e.currentTarget.contentWindow.postMessage(
                         {
                           type: 'afterhours-theme',
-                          theme: document.documentElement.dataset.theme,
+                          theme: theme.id,
+                          scheme: theme.scheme,
+                          tokens: theme.tokens,
                         },
                         location.origin,
                       )
-                    }
+                    }}
                     title="A Dark Room game"
                     src="/games/adarkroom/index.html?lang=en"
                     className="embedded-game"

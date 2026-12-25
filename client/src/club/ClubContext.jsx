@@ -1,38 +1,85 @@
 import { useEffect, useMemo, useState } from 'react'
 import { usesExclusiveAudio } from '../../../shared/media-rules.mjs'
+import {
+  applyClubTheme,
+  getThemePreset,
+  normalizeThemeChoice,
+  resolveThemeId,
+  THEME_STORAGE_KEY,
+} from '../../../shared/club-themes.mjs'
 import { multiplayer, solo } from '../../../shared/catalog.mjs'
 import MediaPlayer from './MediaPlayer'
 import { ClubContext, useClub } from './club-state'
 import { ClubIcon } from './ClubIcon'
 import Notifications from './Notifications'
+import ThemePicker from './ThemePicker'
 import './notifications.css'
-function savedTheme() {
+function savedThemeChoice() {
   try {
-    return localStorage.getItem('afterhours-theme') === 'light' ? 'light' : 'dark'
+    return normalizeThemeChoice(localStorage.getItem(THEME_STORAGE_KEY))
   } catch {
-    return 'dark'
+    return 'device'
   }
 }
 export function ClubProvider({ children }) {
-  const [theme, setTheme] = useState(savedTheme),
+  const [themeChoice, setThemeChoice] = useState(savedThemeChoice),
+    [prefersDark, setPrefersDark] = useState(() => {
+      try {
+        return window.matchMedia('(prefers-color-scheme: dark)').matches
+      } catch {
+        return true
+      }
+    }),
     [playerOpen, setPlayerOpen] = useState(false),
     [activeGame, setActiveGame] = useState('hub')
   const exclusive = usesExclusiveAudio(activeGame, [...multiplayer, ...solo])
+  const theme = getThemePreset(resolveThemeId(themeChoice, prefersDark))
   useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    document.documentElement.style.colorScheme = theme
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    const updatePreference = () => setPrefersDark(media.matches)
+    const modernListener = typeof media.addEventListener === 'function'
+    if (modernListener) media.addEventListener('change', updatePreference)
+    else media.addListener?.(updatePreference)
+    updatePreference()
+    return () => {
+      if (modernListener) media.removeEventListener('change', updatePreference)
+      else media.removeListener?.(updatePreference)
+    }
+  }, [])
+  useEffect(() => {
+    const onStorage = (event) => {
+      if (event.key === THEME_STORAGE_KEY)
+        setThemeChoice(normalizeThemeChoice(event.newValue))
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
+  useEffect(() => {
+    const appliedTheme = applyClubTheme(document.documentElement, themeChoice, prefersDark)
     try {
-      localStorage.setItem('afterhours-theme', theme)
+      localStorage.setItem(THEME_STORAGE_KEY, themeChoice)
     } catch {}
+    const message = {
+      type: 'afterhours-theme',
+      theme: appliedTheme.id,
+      scheme: appliedTheme.scheme,
+      tokens: appliedTheme.tokens,
+    }
     document
       .querySelectorAll('iframe[data-club-game]')
-      .forEach((frame) =>
-        frame.contentWindow?.postMessage({ type: 'afterhours-theme', theme }, location.origin),
-      )
-  }, [theme])
+      .forEach((frame) => frame.contentWindow?.postMessage(message, location.origin))
+  }, [themeChoice, prefersDark])
   const value = useMemo(
-    () => ({ theme, setTheme, playerOpen, setPlayerOpen, setActiveGame, exclusive }),
-    [theme, playerOpen, exclusive],
+    () => ({
+      theme,
+      themeChoice,
+      setThemeChoice,
+      playerOpen,
+      setPlayerOpen,
+      setActiveGame,
+      exclusive,
+    }),
+    [theme, themeChoice, playerOpen, exclusive],
   )
   return (
     <ClubContext.Provider value={value}>
@@ -42,18 +89,11 @@ export function ClubProvider({ children }) {
   )
 }
 export function ClubControls() {
-  const { theme, setTheme, setPlayerOpen, playerOpen, exclusive } = useClub()
+  const { setThemeChoice, setPlayerOpen, playerOpen, exclusive } = useClub()
   return (
     <div className="club-controls">
       <Notifications />
-      <button
-        aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-        title="Change theme"
-        onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-      >
-        <ClubIcon name={theme === 'dark' ? 'sun' : 'moon'} size={16} />
-        <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
-      </button>
+      <ThemePicker onSelect={setThemeChoice} />
       {!exclusive && (
         <button
           aria-label="Open lobby music player"
